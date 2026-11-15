@@ -10,7 +10,7 @@ Date: 16 November 2026. Covers the handoff in `MPP_USIM_Database_Design/Claude_I
   - 38/38 indexes
   - 14/14 foreign keys (all RESTRICT)
   - 14/14 CHECK constraints
-- **Tests:** **100 passed (425 assertions)**, run against the disposable database `mpp_usim_portal_test`. This includes real parallel tests with separate OS processes.
+- **Tests:** **102 passed (441 assertions)**, run against the disposable database `mpp_usim_portal_test`. This includes real parallel tests with separate OS processes.
 - **Dev database:** `mpp_usim_portal` was backed up, then **forward-migrated** with `php artisan migrate` only (no fresh, reset, drop or truncate). All 5 demo users and 3 audit rows were kept and converted.
 
 ## 2. Final ERD
@@ -47,7 +47,7 @@ The 11 core tables follow the blueprint exactly. The framework tables (`sessions
 | Migrate from empty (disposable) | `DB_DATABASE=mpp_usim_portal_verify php artisan migrate` | 15 migrations DONE. The first attempt failed on an index name that MariaDB had already removed by itself; the migration was fixed and the throwaway DB rebuilt |
 | Rollback, then re-run | `php artisan migrate:rollback --step=11`, then `migrate` | All DONE |
 | Compare with blueprint | `schema.mysql.sql` loaded into `mpp_usim_portal_spec`; information_schema diff | 0 differences in columns, indexes, foreign keys and checks |
-| Full test suite | `php artisan test` (phpunit.xml forces `mpp_usim_portal_test`) | **100 passed, 425 assertions** |
+| Full test suite | `php artisan test` (phpunit.xml forces `mpp_usim_portal_test`) | **102 passed, 441 assertions** |
 | Parallel tests, repeated | `php artisan test --filter=ConcurrencyTest` ×3 | 3/3 runs passed |
 | Mutation check | Removed the volunteer row locks temporarily | The race test **failed** (deadlocks and a wrong outcome), showing it detects missing locking. Code restored |
 | Dev DB | backup with `mysqldump`, then `php artisan migrate` | 11 forward migrations DONE. 19 tables in total. Data kept |
@@ -162,14 +162,21 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - Owner role changes between student and admin stay.
 
 **Still open (need your or your supervisor's input):**
-1. **Upload limits** in `config/portal.php` are provisional:
+1. **Upload limits** in `config/portal.php`: **confirmed as-is on 16 Nov 2026**:
    - proposal: PDF/DOCX, 10 MB, 1 file
    - E-Aduan: JPG/PNG/PDF, 5 MB, 3 files
    - letterhead support: 2 files
    - issued letter: PDF, 10 MB
-2. **Letterhead PDF:** generated from a template or uploaded by an admin? `issue()` accepts a prepared PDF, so either works.
-3. **Retention and anonymisation policy:** nothing is deleted. The blueprint says this needs a separately confirmed policy.
-4. **Reason-code list** (`duplicate`, `invalid`, `out_of_scope`, `incomplete`, `other`): confirm or adjust.
+2. **Letterhead PDF: decided 16 Nov 2026, uploaded by the administrator.** The admin prepares the official letter outside the portal and uploads the PDF when issuing (`LetterheadService::issue()`). No template generation is built.
+3. **Retention: decided 16 Nov 2026, 1 week maximum for temporary data only.**
+   - `php artisan portal:prune-temporary` (scheduled daily at 03:00 Kuala Lumpur time; `--dry-run` previews) deletes items older than 7 days:
+     - read notifications
+     - expired sessions
+     - orphaned upload files that no record references
+   - Proposals, reviews, reports, letterheads, registrations, accounts, audit logs, unread notifications and every referenced file are kept.
+   - Tested in `RetentionTest`.
+   - The schedule only runs while the Laravel scheduler runs: `php artisan schedule:work` during development, or a Windows Task / cron calling `php artisan schedule:run` every minute on the server.
+4. **Reason codes: decided 16 Nov 2026.** Separate lists, stored in audit metadata only and not shown to students. E-Aduan closing without resolving: `duplicate`, `invalid`, `out_of_scope`, `other`. Letterhead rejection: `incomplete`, `not_eligible`, `insufficient_time`, `duplicate`, `other`. A code from the other module is refused.
 5. **MySQL 8:** if deployment uses MySQL instead of MariaDB, the test suite must be rerun there.
 6. **Disposable databases** `mpp_usim_portal_verify` and `mpp_usim_portal_spec` are left in place for inspection and can be dropped. `mpp_usim_portal_test` is used by `php artisan test`.
 7. **Backup:** the dev database backup taken before migrating is in the session scratchpad (temporary). Copy it somewhere permanent if you want to keep it.

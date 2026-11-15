@@ -3,14 +3,25 @@
 /*
 | Upload limits per module.
 |
-| PROVISIONAL: the storyboard leaves "exact per-module file limits" as an open
-| implementation decision. These values are placeholders to confirm with the
-| supervisor/MPP before release. MIME types are checked on the server from the
+| CONFIRMED by the project owner on 16 Nov 2026 (storyboard listed "exact per-module file limits" as an open
+| implementation decision; these values were reviewed and kept as-is).
+| MIME types are checked on the server from the
 | file contents (finfo), never from the client-supplied name or header.
 */
 
 return [
     'storage_disk' => 'local', // storage/app/private — never publicly served
+
+    /*
+    | Retention (decided 16 Nov 2026): TEMPORARY data only is removed after
+    | 7 days — read notifications, expired sessions and orphaned upload files
+    | that no record references. Proposals, reviews, reports, letterheads,
+    | registrations, accounts and audit logs are NOT deleted.
+    | Run by `php artisan portal:prune-temporary` (scheduled daily).
+    */
+    'retention' => [
+        'temporary_days' => 7,
+    ],
 
     'uploads' => [
         'proposal' => [

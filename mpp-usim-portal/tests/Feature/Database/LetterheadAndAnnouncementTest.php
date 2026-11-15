@@ -80,7 +80,14 @@ class LetterheadAndAnnouncementTest extends TestCase
     {
         $service = app(LetterheadService::class);
         $request = $service->request(User::factory()->create(), ['purpose' => 'P', 'template_type' => 'general']);
-        $service->reject(User::factory()->admin()->create(), $request->request_id, 'incomplete');
+        try {
+            // An E-Aduan-only reason is not valid for letterheads.
+            $service->reject(User::factory()->admin()->create(), $request->request_id, 'out_of_scope');
+            $this->fail('E-Aduan reason must be refused for letterheads');
+        } catch (\InvalidArgumentException) {
+        }
+
+        $service->reject(User::factory()->admin()->create(), $request->request_id, 'insufficient_time');
 
         $this->assertSame(LetterheadStatus::Rejected, $request->fresh()->status);
         $this->assertNull($request->fresh()->issued_by);

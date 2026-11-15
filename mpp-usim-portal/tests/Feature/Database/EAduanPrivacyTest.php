@@ -142,6 +142,13 @@ class EAduanPrivacyTest extends TestCase
         } catch (InvalidArgumentException) {
         }
 
+        try {
+            // A letterhead-only reason is not valid for E-Aduan.
+            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, AduanStatus::Closed, null, 'insufficient_time');
+            $this->fail('Letterhead reason must be refused for E-Aduan');
+        } catch (InvalidArgumentException) {
+        }
+
         $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, AduanStatus::Closed, null, 'duplicate');
         $this->assertSame(AduanStatus::Closed, $report->fresh()->status);
 

@@ -44,8 +44,16 @@ class AuditLogger
         'via', 'ip',
     ];
 
-    /** Reason codes accepted for closing reports or rejecting requests. */
-    public const REASON_CODES = ['duplicate', 'invalid', 'out_of_scope', 'incomplete', 'other'];
+    /**
+     * Reason codes per module (decided 16 Nov 2026). Stored only in audit
+     * metadata; never free text, never shown to students in this version.
+     */
+    public const E_ADUAN_CLOSE_REASONS = ['duplicate', 'invalid', 'out_of_scope', 'other'];
+
+    public const LETTERHEAD_REJECT_REASONS = ['incomplete', 'not_eligible', 'insufficient_time', 'duplicate', 'other'];
+
+    /** Union of all module lists (final safety check in log()). */
+    public const REASON_CODES = ['duplicate', 'invalid', 'out_of_scope', 'incomplete', 'not_eligible', 'insufficient_time', 'other'];
 
     public static function log(?User $actor, string $action, Model $target, array $details = []): AuditLog
     {

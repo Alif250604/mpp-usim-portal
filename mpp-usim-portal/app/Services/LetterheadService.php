@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\DB;
  * Issued rows always carry issuer, time and private PDF path together
  * (also enforced by ck_letterhead_issuance).
  *
- * Open decision kept open: whether the PDF is generated from a template or
- * uploaded by the administrator. issue() accepts an already-prepared PDF, so
- * either approach can feed it.
+ * Decided 16 Nov 2026: the MPP administrator prepares the official letter
+ * outside the portal and UPLOADS the PDF when issuing. The portal does not
+ * generate letters from templates. The upload is checked as a real PDF
+ * (config portal.uploads.letterhead_issued) before the request is locked.
  */
 class LetterheadService
 {
@@ -88,6 +89,10 @@ class LetterheadService
     /** Rejection details go to restricted audit metadata as a reason code (no user-visible comment feature). */
     public function reject(User $admin, int $requestId, string $reasonCode): LetterheadRequest
     {
+        if (! in_array($reasonCode, AuditLogger::LETTERHEAD_REJECT_REASONS, true)) {
+            throw new \InvalidArgumentException('Unknown reason for rejecting a letterhead request.');
+        }
+
         return DB::transaction(function () use ($admin, $requestId, $reasonCode) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $request = LetterheadRequest::query()->whereKey($requestId)->lockForUpdate()->firstOrFail();

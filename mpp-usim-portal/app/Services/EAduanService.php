@@ -91,6 +91,10 @@ class EAduanService
                 throw new InvalidArgumentException('A reason code is required to close a report that was not resolved.');
             }
 
+            if ($reasonCode !== null && ! in_array($reasonCode, AuditLogger::E_ADUAN_CLOSE_REASONS, true)) {
+                throw new InvalidArgumentException('Unknown reason for closing a report.');
+            }
+
             $fromPriority = $report->priority;
             $report->status = $newStatus;
             if ($priority) {

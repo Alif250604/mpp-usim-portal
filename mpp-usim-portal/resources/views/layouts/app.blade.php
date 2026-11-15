@@ -17,10 +17,12 @@
                 ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
                 ['label' => 'Announcements', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'My proposals', 'route' => 'proposals.index', 'active' => 'proposals.*'],
+                ['label' => 'Letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
             ],
             'admin' => [
                 ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
                 ['label' => 'Event proposals', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
+                ['label' => 'Letterhead requests', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
                 ['label' => 'Announcements', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],

@@ -19,7 +19,7 @@
         $modules = [
             ['title' => 'Campus announcements', 'text' => 'Browse every current official MPP notice.', 'action' => 'View announcements', 'route' => 'announcements.index'],
             ['title' => 'My proposals', 'text' => 'Submit Kertas Kerja and track their review status.', 'action' => 'Open my proposals', 'route' => 'proposals.index'],
-            ['title' => 'Letterhead requests', 'text' => 'Request an official MPP letterhead and download it once issued.', 'action' => 'Open letterhead', 'route' => null],
+            ['title' => 'Letterhead requests', 'text' => 'Request an official MPP letterhead and download it once issued.', 'action' => 'Open letterhead', 'route' => 'letterheads.index'],
             ['title' => 'Volunteer programs', 'text' => 'Find MPP programs that need volunteers and register.', 'action' => 'Browse programs', 'route' => null],
             ['title' => 'My E-Aduan', 'text' => 'Submit a private complaint or feedback and follow its progress.', 'action' => 'Open E-Aduan', 'route' => null],
         ];

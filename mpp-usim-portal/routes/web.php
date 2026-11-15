@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\LetterheadProcessController;
 use App\Http\Controllers\Admin\ProposalReviewController;
+use App\Http\Controllers\Student\LetterheadController as StudentLetterheadController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Student\ProposalController as StudentProposalController;
@@ -43,6 +45,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/proposals/{proposal}/revise', [StudentProposalController::class, 'edit'])->name('proposals.edit');
         Route::post('/proposals/{proposal}/resubmit', [StudentProposalController::class, 'resubmit'])
             ->middleware('throttle:20,1')->name('proposals.resubmit');
+
+        // Journey 3: LTR-01, 02, 03, 05, 06
+        Route::get('/letterheads', [StudentLetterheadController::class, 'index'])->name('letterheads.index');
+        Route::get('/letterheads/new', [StudentLetterheadController::class, 'create'])->name('letterheads.create');
+        Route::post('/letterheads', [StudentLetterheadController::class, 'store'])
+            ->middleware('throttle:20,1')->name('letterheads.store');
+        Route::get('/letterheads/{letterhead}', [StudentLetterheadController::class, 'show'])->name('letterheads.show');
     });
 
     // MPP Administrator
@@ -54,6 +63,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/proposals/{proposal}', [ProposalReviewController::class, 'show'])->name('admin.proposals.show');
         Route::post('/admin/proposals/{proposal}/start-review', [ProposalReviewController::class, 'startReview'])->name('admin.proposals.start-review');
         Route::post('/admin/proposals/{proposal}/decision', [ProposalReviewController::class, 'decide'])->name('admin.proposals.decide');
+
+        // Journey 3: LTR-04
+        Route::get('/admin/letterheads', [LetterheadProcessController::class, 'index'])->name('admin.letterheads.index');
+        Route::get('/admin/letterheads/{letterhead}', [LetterheadProcessController::class, 'show'])->name('admin.letterheads.show');
+        Route::post('/admin/letterheads/{letterhead}/issue', [LetterheadProcessController::class, 'issue'])->name('admin.letterheads.issue');
+        Route::post('/admin/letterheads/{letterhead}/reject', [LetterheadProcessController::class, 'reject'])->name('admin.letterheads.reject');
 
         // Journey 4: ANN-01, ANN-02, ANN-05
         Route::get('/admin/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');

@@ -8,7 +8,8 @@
 
     @php
         $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
-        $modules = ['Letterhead requests', 'Volunteer programs', 'E-Aduan'];
+        $modules = ['Volunteer programs', 'E-Aduan'];
+        $pendingLetters = \App\Models\LetterheadRequest::where('status', 'pending')->count();
         $published = \App\Models\Announcement::query()->activeFeed()->count();
         $drafts = \App\Models\Announcement::where('status', 'draft')->count();
     @endphp
@@ -21,6 +22,16 @@
                     <div class="stat-value">{{ $awaiting }}</div>
                     <div class="small text-secondary mb-2">awaiting a decision</div>
                     <a href="{{ route('admin.proposals.index') }}" class="btn btn-primary btn-sm">Review proposals</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="card stat-card module-tile {{ $pendingLetters ? 'border-warning' : '' }}">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">Letterhead requests</h2>
+                    <div class="stat-value">{{ $pendingLetters }}</div>
+                    <div class="small text-secondary mb-2">waiting to be processed</div>
+                    <a href="{{ route('admin.letterheads.index') }}" class="btn btn-primary btn-sm">Process requests</a>
                 </div>
             </div>
         </div>

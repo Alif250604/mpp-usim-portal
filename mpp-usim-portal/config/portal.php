@@ -33,6 +33,28 @@ return [
     */
     'proposal_min_notice_days' => 14,
 
+    /*
+    | Letterhead templates a student can request (Journey 3 form).
+    | PROVISIONAL: the thesis stores template_type as text and names no official
+    | list. Keys are stored; labels are shown. Confirm with the MPP office.
+    */
+    'letterhead_templates' => [
+        'general' => 'General official letter',
+        'sponsorship' => 'Sponsorship request',
+        'invitation' => 'Invitation letter',
+        'permission' => 'Permission / venue or facility request',
+        'confirmation' => 'Confirmation of participation',
+    ],
+
+    /** Reason labels shown to administrators for letterhead rejection (codes stored in audit only). */
+    'letterhead_reject_reasons' => [
+        'incomplete' => 'Request is incomplete',
+        'not_eligible' => 'Not eligible for an MPP letterhead',
+        'insufficient_time' => 'Not enough time before the date needed',
+        'duplicate' => 'Duplicate request',
+        'other' => 'Other',
+    ],
+
     'retention' => [
         'temporary_days' => 7,
     ],

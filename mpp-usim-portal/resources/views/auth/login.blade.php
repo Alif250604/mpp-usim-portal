@@ -37,7 +37,7 @@
                    class="form-control @error('login') is-invalid @enderror"
                    autocomplete="username" autocapitalize="characters" required autofocus
                    aria-describedby="login-help @error('login') login-error @enderror">
-            <div id="login-help" class="form-text">For example 1230576, or ADM0001 for administrators.</div>
+            <div id="login-help" class="form-text">For example 1234567, or ADM0001 for administrators.</div>
             @error('login')
                 <div id="login-error" class="invalid-feedback d-block">{{ $message }}</div>
             @enderror

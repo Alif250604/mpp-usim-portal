@@ -46,6 +46,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
         Route::put('/users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
+        Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
     });
 
     // OWN-06 Audit log (admin + owner, thesis Table 4.1)

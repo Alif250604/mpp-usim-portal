@@ -41,9 +41,10 @@ All screenshots are in `docs/screenshots/journey-1/` and use fictional sample da
 
 ## Validation
 
-- `php artisan test`: **46 passed (196 assertions)**. The tests cover TC-01 to TC-04, TC-14, role separation, the audit log and the owner setup command.
-- Manual run on MySQL in the browser: register, pending block, owner approve (student and admin), suspend, audit log, student sign-in, mobile layout.
+- `php artisan test`: **57 passed (252 assertions)**. The tests cover TC-01 to TC-04, TC-14, role separation, role changes, USIM email and matric rules, the audit log and the owner setup command.
+- Manual run on MySQL in the browser: register, pending block, owner approve (student and admin), suspend, audit log, student sign-in, mobile layout. After your answers: USIM email and matric errors on registration, and changing a student to MPP Administrator.
 - Bug found during the manual run and fixed: `portal:create-owner --password-stdin` kept a Windows byte-order mark in the password. It is now stripped.
+- The first 18 screenshots were taken before the email and matric rules were added, so they show `example.test` emails. The three newer screenshots (`AUTH-02_usim-email-and-matric-rules.jpg` and the two `OWN-05_*role*` files) show the current rules.
 
 ## Decisions applied
 
@@ -57,13 +58,21 @@ Other choices made:
 - Admins can see the audit log, as thesis Table 4.1 allows.
 - Audit entries record the action, who did it, the target and the IP address. They never contain passwords.
 
-## Unresolved decisions (need your input)
+## Decisions made on 16 November 2026 (your answers)
 
-1. **How new admins receive their portal ID.** Right now it is only shown to the owner on screen and in the audit log, because there is no email delivery yet. Should SMTP email be added, or is passing it on manually acceptable?
-2. **Email domain.** Any valid email is accepted. Should registration require a USIM address?
-3. **Matric number format.** Currently letters and digits, up to 20 characters. Confirm the real USIM format, for example 7 digits.
-4. **MPP USIM logo.** A placeholder "MPP" mark is used. Provide the official logo file if you are allowed to use it.
-5. **Role changes.** The owner cannot change an account's role, for example from student to admin. The storyboard leaves "controlled assignment of privileged roles" open.
+1. **Portal ID delivery:** the Owner passes it on. It appears in the approval message and in the audit log, and no email is sent. Unchanged.
+2. **USIM email only:** registration and the owner setup command accept only addresses ending in `usim.edu.my` or one of its subdomains, for example `@raudah.usim.edu.my`. Look-alike domains such as `usim.edu.my.evil.com` are rejected.
+3. **Matric number:** exactly 7 digits, checked on the server. The example text on screen now uses 1234567.
+4. **Role change:** on an account's page, the Owner can switch a non-pending account between Student and MPP Administrator.
+   - The Owner role can never be given or taken away.
+   - Moving to MPP Administrator assigns a portal ID if the account doesn't have one. Moving back to Student keeps that ID, so it is reused if the account becomes an admin again.
+   - An account without a matric number cannot become a Student, because students sign in with it.
+   - Open sessions are ended.
+   - The change is recorded as `account_role_changed`, and a role change made in the meantime by another action is refused.
+
+## Still open
+
+- **MPP USIM logo:** a placeholder "MPP" mark is used. Provide the official logo file if you are allowed to use it.
 
 ## How to run locally
 

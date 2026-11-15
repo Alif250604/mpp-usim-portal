@@ -43,7 +43,7 @@ class OwnerAccountManagementTest extends TestCase
 
     public function test_owner_approves_student_who_can_then_sign_in(): void
     {
-        $student = User::factory()->pending()->create(['matric_no' => '1230576']);
+        $student = User::factory()->pending()->create(['matric_no' => '1234567']);
 
         $this->actingAs($this->owner)
             ->post(route('owner.verifications.decide', $student), ['decision' => 'approve'])
@@ -62,7 +62,7 @@ class OwnerAccountManagementTest extends TestCase
         ]);
 
         $this->post('/logout');
-        $this->post('/login', ['login' => '1230576', 'password' => 'password']);
+        $this->post('/login', ['login' => '1234567', 'password' => 'password']);
         $this->assertAuthenticatedAs($student);
     }
 
@@ -168,6 +168,103 @@ class OwnerAccountManagementTest extends TestCase
         $this->assertSame('active', $this->owner->refresh()->status);
     }
 
+    public function test_owner_promotes_student_to_admin_who_then_signs_in_with_portal_id(): void
+    {
+        $student = User::factory()->create(['matric_no' => '1234567']);
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
+            ->assertRedirect(route('owner.users.show', $student))
+            ->assertSessionHas('success', fn ($m) => str_contains($m, 'ADM0001'));
+
+        $student->refresh();
+        $this->assertSame('admin', $student->role);
+        $this->assertSame('ADM0001', $student->portal_id);
+        $this->assertDatabaseHas('audit_logs', ['action_performed' => 'account_role_changed', 'target_id' => $student->user_id]);
+
+        $this->post('/logout');
+        // Matric number no longer works; portal ID does.
+        $this->post('/login', ['login' => '1234567', 'password' => 'password'])->assertSessionHasErrors('login');
+        $this->post('/login', ['login' => 'ADM0001', 'password' => 'password']);
+        $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_owner_changes_admin_back_to_student_and_portal_id_is_kept_for_reuse(): void
+    {
+        $admin = User::factory()->admin('ADM0003')->create(['matric_no' => '1234568']);
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $admin), ['expected_role' => 'admin', 'role' => 'student']);
+
+        $admin->refresh();
+        $this->assertSame('student', $admin->role);
+        $this->assertSame('ADM0003', $admin->portal_id);
+
+        $this->put(route('owner.users.role', $admin), ['expected_role' => 'student', 'role' => 'admin']);
+        $this->assertSame('ADM0003', $admin->refresh()->portal_id);
+    }
+
+    public function test_admin_without_matric_cannot_become_student(): void
+    {
+        $admin = User::factory()->admin()->create(['matric_no' => null]);
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $admin), ['expected_role' => 'admin', 'role' => 'student'])
+            ->assertSessionHasErrors('role');
+
+        $this->assertSame('admin', $admin->refresh()->role);
+    }
+
+    public function test_owner_role_can_never_be_granted_or_removed(): void
+    {
+        $student = User::factory()->create();
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'owner'])
+            ->assertSessionHasErrors('role');
+        $this->put(route('owner.users.role', $this->owner), ['expected_role' => 'owner', 'role' => 'admin'])
+            ->assertSessionHasErrors('role');
+
+        $this->assertSame('student', $student->refresh()->role);
+        $this->assertSame('owner', $this->owner->refresh()->role);
+    }
+
+    public function test_stale_role_change_is_refused(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $admin), ['expected_role' => 'student', 'role' => 'admin'])
+            ->assertSessionHas('warning');
+
+        $this->assertSame(0, AuditLog::where('action_performed', 'account_role_changed')->count());
+    }
+
+    public function test_pending_account_role_cannot_be_changed(): void
+    {
+        $pending = User::factory()->pending()->create();
+
+        $this->actingAs($this->owner)
+            ->put(route('owner.users.role', $pending), ['expected_role' => 'student', 'role' => 'admin'])
+            ->assertSessionHasErrors('role');
+
+        $this->assertSame('student', $pending->refresh()->role);
+    }
+
+    public function test_non_owners_cannot_change_roles(): void
+    {
+        $student = User::factory()->create();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
+            ->assertForbidden();
+        $this->actingAs($student)
+            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
+            ->assertForbidden();
+
+        $this->assertSame('student', $student->refresh()->role);
+    }
+
     public function test_manage_users_search_and_filters(): void
     {
         User::factory()->create(['first_name' => 'Zulaikha']);
@@ -224,7 +321,7 @@ class OwnerAccountManagementTest extends TestCase
     {
         $this->post('/register', [
             'first_name' => 'Nur', 'last_name' => 'Iman', 'role' => 'student', 'matric_no' => '1239999',
-            'email' => 'nur@example.test', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
+            'email' => 'nur@raudah.usim.edu.my', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
         ]);
 
         foreach (AuditLog::all() as $log) {

@@ -54,8 +54,10 @@ class CreateOwner extends Command
         ], [
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:255', User::EMAIL_RULE, 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], [
+            'email.regex' => User::EMAIL_RULE_MESSAGE,
         ]);
 
         if ($validator->fails()) {

@@ -54,16 +54,18 @@
         <div class="mb-3">
             <label for="matric_no" class="form-label">Matric number</label>
             <input type="text" id="matric_no" name="matric_no" value="{{ old('matric_no') }}"
-                   class="form-control {{ $field('matric_no') }}" maxlength="20" autocapitalize="characters"
+                   class="form-control {{ $field('matric_no') }}" maxlength="7" inputmode="numeric" pattern="[0-9]{7}"
                    aria-describedby="matric-help">
-            <div id="matric-help" class="form-text">Required for students. Optional for MPP administrators.</div>
+            <div id="matric-help" class="form-text">7 digits, for example 1234567. Required for students; optional for MPP administrators.</div>
             @error('matric_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
         <div class="mb-3">
             <label for="email" class="form-label">Email address</label>
             <input type="email" id="email" name="email" value="{{ old('email') }}"
-                   class="form-control {{ $field('email') }}" autocomplete="email" maxlength="255" required>
+                   class="form-control {{ $field('email') }}" autocomplete="email" maxlength="255" required
+                   aria-describedby="email-help">
+            <div id="email-help" class="form-text">Your USIM email address, ending in usim.edu.my (for example @raudah.usim.edu.my).</div>
             @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 

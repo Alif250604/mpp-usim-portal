@@ -36,13 +36,15 @@ class RegisterController extends Controller
             'role' => ['required', Rule::in([User::ROLE_STUDENT, User::ROLE_ADMIN])],
             'matric_no' => [
                 Rule::requiredIf($request->input('role') === User::ROLE_STUDENT),
-                'nullable', 'alpha_num', 'max:20',
+                'nullable', User::MATRIC_RULE,
                 Rule::unique('users', 'matric_no'),
             ],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
+            'email' => ['required', 'string', 'email', 'max:255', User::EMAIL_RULE, Rule::unique('users', 'email')],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'matric_no.required' => 'Students must enter their matric number.',
+            'matric_no.digits' => User::MATRIC_RULE_MESSAGE,
+            'email.regex' => User::EMAIL_RULE_MESSAGE,
             'matric_no.unique' => 'This matric number is already registered.',
             'email.unique' => 'This email address is already registered.',
             'role.in' => 'Choose Student or MPP Administrator.',

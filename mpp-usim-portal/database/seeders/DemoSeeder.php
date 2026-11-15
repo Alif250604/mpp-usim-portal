@@ -32,11 +32,11 @@ class DemoSeeder extends Seeder
         };
 
         // Awaiting verification
-        $make(['first_name' => 'Hakim', 'last_name' => 'Ismail', 'matric_no' => null, 'email' => 'hakim.demo@example.test'], 'admin', 'pending');
-        $make(['first_name' => 'Nurul', 'last_name' => 'Huda', 'matric_no' => '1231002', 'email' => 'nurul.demo@example.test'], 'student', 'pending');
+        $make(['first_name' => 'Hakim', 'last_name' => 'Ismail', 'matric_no' => null, 'email' => 'hakim.demo@raudah.usim.edu.my'], 'admin', 'pending');
+        $make(['first_name' => 'Nurul', 'last_name' => 'Huda', 'matric_no' => '1231002', 'email' => 'nurul.demo@raudah.usim.edu.my'], 'student', 'pending');
 
         // Existing accounts
-        $make(['first_name' => 'Farid', 'last_name' => 'Zakaria', 'matric_no' => '1220456', 'email' => 'farid.demo@example.test'], 'student', 'active');
-        $make(['first_name' => 'Liyana', 'last_name' => 'Omar', 'matric_no' => '1210789', 'email' => 'liyana.demo@example.test'], 'student', 'suspended');
+        $make(['first_name' => 'Farid', 'last_name' => 'Zakaria', 'matric_no' => '1220456', 'email' => 'farid.demo@raudah.usim.edu.my'], 'student', 'active');
+        $make(['first_name' => 'Liyana', 'last_name' => 'Omar', 'matric_no' => '1210789', 'email' => 'liyana.demo@raudah.usim.edu.my'], 'student', 'suspended');
     }
 }

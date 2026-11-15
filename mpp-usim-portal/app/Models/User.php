@@ -24,6 +24,19 @@ class User extends Authenticatable
     public const ROLES = [self::ROLE_STUDENT, self::ROLE_ADMIN, self::ROLE_OWNER];
     public const STATUSES = [self::STATUS_PENDING, self::STATUS_ACTIVE, self::STATUS_REJECTED, self::STATUS_SUSPENDED];
 
+    /**
+     * USIM email addresses only: usim.edu.my and its subdomains
+     * (e.g. raudah.usim.edu.my for students). Decided 16 Nov 2026.
+     */
+    public const EMAIL_RULE = 'regex:/@([a-z0-9-]+\.)*usim\.edu\.my$/i';
+
+    public const EMAIL_RULE_MESSAGE = 'Use your USIM email address (ending in usim.edu.my, for example @raudah.usim.edu.my).';
+
+    /** USIM matric numbers are exactly 7 digits, e.g. 1234567. */
+    public const MATRIC_RULE = 'digits:7';
+
+    public const MATRIC_RULE_MESSAGE = 'The matric number must be exactly 7 digits, for example 1234567.';
+
     protected $primaryKey = 'user_id';
 
     /** Thesis column name for the hashed password. */

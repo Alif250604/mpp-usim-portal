@@ -17,8 +17,8 @@ class RegistrationTest extends TestCase
             'first_name' => 'Aisyah',
             'last_name' => 'Rahman',
             'role' => 'student',
-            'matric_no' => '1230576',
-            'email' => 'aisyah@example.test',
+            'matric_no' => '1234567',
+            'email' => 'aisyah@raudah.usim.edu.my',
             'password' => 'Secret123',
             'password_confirmation' => 'Secret123',
         ], $overrides);
@@ -31,7 +31,7 @@ class RegistrationTest extends TestCase
 
         $this->assertGuest();
 
-        $user = User::where('email', 'aisyah@example.test')->firstOrFail();
+        $user = User::where('email', 'aisyah@raudah.usim.edu.my')->firstOrFail();
         $this->assertSame('student', $user->role);
         $this->assertSame('pending', $user->status);
         $this->assertNull($user->portal_id);
@@ -65,10 +65,10 @@ class RegistrationTest extends TestCase
 
     public function test_admin_registration_does_not_require_matric_number(): void
     {
-        $this->post('/register', $this->validStudent(['role' => 'admin', 'matric_no' => '', 'email' => 'admin@example.test']))
+        $this->post('/register', $this->validStudent(['role' => 'admin', 'matric_no' => '', 'email' => 'admin@raudah.usim.edu.my']))
             ->assertRedirect(route('register.submitted'));
 
-        $this->assertDatabaseHas('users', ['email' => 'admin@example.test', 'role' => 'admin', 'status' => 'pending', 'matric_no' => null]);
+        $this->assertDatabaseHas('users', ['email' => 'admin@raudah.usim.edu.my', 'role' => 'admin', 'status' => 'pending', 'matric_no' => null]);
     }
 
     public function test_nobody_can_register_as_owner(): void
@@ -90,7 +90,7 @@ class RegistrationTest extends TestCase
 
     public function test_duplicate_email_and_matric_are_rejected(): void
     {
-        User::factory()->create(['email' => 'aisyah@example.test', 'matric_no' => '1230576']);
+        User::factory()->create(['email' => 'aisyah@raudah.usim.edu.my', 'matric_no' => '1234567']);
 
         $this->post('/register', $this->validStudent())
             ->assertSessionHasErrors([
@@ -117,5 +117,36 @@ class RegistrationTest extends TestCase
             ->assertSee('Matric number')
             ->assertSee('Email address')
             ->assertSee('Submit registration');
+    }
+
+    public function test_non_usim_email_is_rejected(): void
+    {
+        foreach (['aisyah@gmail.com', 'aisyah@usim.edu.my.evil.com', 'aisyah@notusim.edu.my'] as $email) {
+            $this->post('/register', $this->validStudent(['email' => $email]))
+                ->assertSessionHasErrors(['email' => User::EMAIL_RULE_MESSAGE]);
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_usim_staff_and_student_domains_are_accepted(): void
+    {
+        $this->post('/register', $this->validStudent(['email' => 'aisyah@RAUDAH.usim.edu.my']))->assertSessionHasNoErrors();
+        $this->post('/register', $this->validStudent([
+            'role' => 'admin', 'matric_no' => '', 'email' => 'hakim@usim.edu.my',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['email' => 'aisyah@raudah.usim.edu.my']);
+        $this->assertDatabaseCount('users', 2);
+    }
+
+    public function test_matric_number_must_be_exactly_seven_digits(): void
+    {
+        foreach (['123456', '12345678', 'A123456', '123 456'] as $matric) {
+            $this->post('/register', $this->validStudent(['matric_no' => $matric]))
+                ->assertSessionHasErrors(['matric_no' => User::MATRIC_RULE_MESSAGE]);
+        }
+
+        $this->assertDatabaseCount('users', 0);
     }
 }

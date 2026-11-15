@@ -21,9 +21,9 @@ class AuthenticationTest extends TestCase
 
     public function test_tc01_active_student_signs_in_with_matric_number_and_reaches_student_home(): void
     {
-        $student = User::factory()->create(['matric_no' => '1230576']);
+        $student = User::factory()->create(['matric_no' => '1234567']);
 
-        $this->post('/login', ['login' => '1230576', 'password' => 'password'])
+        $this->post('/login', ['login' => '1234567', 'password' => 'password'])
             ->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($student);
@@ -35,9 +35,9 @@ class AuthenticationTest extends TestCase
 
     public function test_tc02_wrong_password_shows_generic_message(): void
     {
-        User::factory()->create(['matric_no' => '1230576']);
+        User::factory()->create(['matric_no' => '1234567']);
 
-        $this->from('/login')->post('/login', ['login' => '1230576', 'password' => 'wrong-pass1'])
+        $this->from('/login')->post('/login', ['login' => '1234567', 'password' => 'wrong-pass1'])
             ->assertRedirect('/login')
             ->assertSessionHasErrors(['login' => 'Invalid credentials. Check your details and try again.']);
 
@@ -54,9 +54,9 @@ class AuthenticationTest extends TestCase
 
     public function test_tc03_pending_account_is_refused_after_correct_credentials(): void
     {
-        User::factory()->pending()->create(['matric_no' => '1230576']);
+        User::factory()->pending()->create(['matric_no' => '1234567']);
 
-        $this->from('/login')->post('/login', ['login' => '1230576', 'password' => 'password'])
+        $this->from('/login')->post('/login', ['login' => '1234567', 'password' => 'password'])
             ->assertRedirect('/login')
             ->assertSessionHas('account_status', 'pending');
 
@@ -78,9 +78,9 @@ class AuthenticationTest extends TestCase
 
     public function test_pending_status_is_not_revealed_when_password_is_wrong(): void
     {
-        User::factory()->pending()->create(['matric_no' => '1230576']);
+        User::factory()->pending()->create(['matric_no' => '1234567']);
 
-        $this->post('/login', ['login' => '1230576', 'password' => 'wrong-pass1'])
+        $this->post('/login', ['login' => '1234567', 'password' => 'wrong-pass1'])
             ->assertSessionHasErrors('login')
             ->assertSessionMissing('account_status');
     }
@@ -113,14 +113,14 @@ class AuthenticationTest extends TestCase
 
     public function test_sign_in_is_rate_limited_after_five_failed_attempts(): void
     {
-        User::factory()->create(['matric_no' => '1230576']);
+        User::factory()->create(['matric_no' => '1234567']);
 
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/login', ['login' => '1230576', 'password' => 'wrong-pass1']);
+            $this->post('/login', ['login' => '1234567', 'password' => 'wrong-pass1']);
         }
 
         // Even the correct password is refused while locked out.
-        $this->post('/login', ['login' => '1230576', 'password' => 'password'])
+        $this->post('/login', ['login' => '1234567', 'password' => 'password'])
             ->assertSessionHasErrors('login');
 
         $this->assertStringContainsString('Too many sign-in attempts', session('errors')->first('login'));

@@ -49,9 +49,10 @@ class UserController extends Controller
         return view('owner.users.show', [
             'user' => $user,
             'targets' => AccountService::allowedTargets($user),
+            'roleTargets' => AccountService::allowedRoleTargets($user),
             'history' => AuditLog::with('user')
                 ->where('target_entity', 'users')->where('target_id', $user->getKey())
-                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_status_changed', 'owner_created'])
+                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_status_changed', 'account_role_changed', 'owner_created'])
                 ->orderByDesc('timestamp')->orderByDesc('log_id')
                 ->limit(10)->get(),
         ]);
@@ -78,6 +79,33 @@ class UserController extends Controller
         $message = "Account status for {$updated->fullName()} is now ".User::statusLabel($updated->status).'.';
         if ($updated->status === User::STATUS_ACTIVE && $updated->portal_id && $user->portal_id === null) {
             $message .= " Portal ID {$updated->portal_id} has been assigned.";
+        }
+
+        return redirect()->route('owner.users.show', $updated)->with('success', $message);
+    }
+
+    public function updateRole(Request $request, User $user, AccountService $accounts): RedirectResponse
+    {
+        $data = $request->validate([
+            'expected_role' => ['required', Rule::in(User::ROLES)],
+            'role' => ['required', Rule::in([User::ROLE_STUDENT, User::ROLE_ADMIN])],
+        ], [
+            'role.required' => 'Choose the new role.',
+            'role.in' => 'Only Student and MPP Administrator can be assigned here.',
+        ]);
+
+        try {
+            $updated = $accounts->changeRole($request->user(), $user->getKey(), $data['expected_role'], $data['role']);
+        } catch (StaleAccountException) {
+            return redirect()->route('owner.users.show', $user)
+                ->with('warning', 'This account was changed by another action after you opened it. Its latest details are shown below.');
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['role' => $e->getMessage()]);
+        }
+
+        $message = "{$updated->fullName()} is now ".User::roleLabel($updated->role).'.';
+        if ($updated->loginIdentifier()) {
+            $message .= " They now sign in with {$updated->loginIdentifier()}.";
         }
 
         return redirect()->route('owner.users.show', $updated)->with('success', $message);

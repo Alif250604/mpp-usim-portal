@@ -53,6 +53,8 @@
                                     By {{ $log->user?->fullName() ?? 'System' }}
                                     @if (isset($log->details['from'], $log->details['to']))
                                         · {{ ucfirst($log->details['from']) }} → {{ ucfirst($log->details['to']) }}
+                                    @elseif (isset($log->details['from_role'], $log->details['to_role']))
+                                        · {{ \App\Models\User::roleLabel($log->details['from_role']) }} → {{ \App\Models\User::roleLabel($log->details['to_role']) }}
                                     @endif
                                 </div>
                             </li>
@@ -98,6 +100,36 @@
                     @endif
                 </div>
             </div>
+
+            @if (! empty($roleTargets))
+                @php $newRole = $roleTargets[0]; @endphp
+                <div class="card mt-4">
+                    <div class="card-header">Change role</div>
+                    <div class="card-body">
+                        <p class="mb-2">Current role: <strong>{{ \App\Models\User::roleLabel($user->role) }}</strong></p>
+                        <p class="text-secondary small">
+                            @if ($newRole === 'admin')
+                                As an MPP Administrator they will sign in with a portal ID
+                                ({{ $user->portal_id ?? 'a new one will be assigned' }}) instead of their matric number.
+                            @else
+                                As a Student they will sign in with their matric number
+                                ({{ $user->matric_no ?? 'none recorded — this change is not possible' }}).
+                            @endif
+                            Any open sessions are ended. The change is recorded in the audit log.
+                        </p>
+                        <form method="POST" action="{{ route('owner.users.role', $user) }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="expected_role" value="{{ $user->role }}">
+                            <input type="hidden" name="role" value="{{ $newRole }}">
+                            @error('role') <div class="alert alert-danger py-2" role="alert">{{ $message }}</div> @enderror
+                            <button type="submit" class="btn btn-outline-primary w-100"
+                                    data-confirm="Change {{ $user->fullName() }} to {{ \App\Models\User::roleLabel($newRole) }}?"
+                                    data-loading-text="Saving…">Change to {{ \App\Models\User::roleLabel($newRole) }}</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 @endsection

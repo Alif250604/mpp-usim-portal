@@ -97,6 +97,26 @@ class ProposalJourneyTest extends TestCase
         $this->assertDatabaseCount('proposals', 0);
     }
 
+    /** Confirmed rule: at least 14 days' notice, counted in Kuala Lumpur campus dates. */
+    public function test_event_needs_at_least_fourteen_days_notice_in_campus_time(): void
+    {
+        // 23:30 on 1 Dec in Kuala Lumpur = 15:30 UTC on 1 Dec; the campus "today" is 1 Dec.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-01 15:30:00', 'UTC'));
+        $this->actingAs($this->student);
+
+        $this->post(route('proposals.store'), $this->form(['event_date' => '2026-12-14']))
+            ->assertSessionHasErrors(['event_date' => 'The event must be at least 14 days from today (on or after 15 Dec 2026).']);
+        $this->assertDatabaseCount('proposals', 0);
+
+        $this->post(route('proposals.store'), $this->form(['event_date' => '2026-12-15']))->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('proposals', 1);
+
+        // 00:30 on 2 Dec in Kuala Lumpur (16:30 UTC on 1 Dec): 15 Dec is now only 13 days away.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-12-01 16:30:00', 'UTC'));
+        $this->post(route('proposals.store'), $this->form(['event_date' => '2026-12-15']))->assertSessionHasErrors('event_date');
+        $this->get(route('proposals.create'))->assertSee('min="2026-12-16"', false)->assertSee('on or after 16 Dec 2026');
+    }
+
     /** TC-07 */
     public function test_tc07_admin_approves_and_student_sees_green_approved_label(): void
     {

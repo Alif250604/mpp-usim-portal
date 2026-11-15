@@ -30,14 +30,14 @@ class ProposalFormRequest extends FormRequest
     public function rules(): array
     {
         $upload = config('portal.uploads.proposal');
-        $todayCampus = now()->setTimezone(config('app.display_timezone'))->toDateString();
+        $earliest = self::earliestEventDate();
         $isResubmission = $this->routeIs('proposals.resubmit');
 
         return [
             'title' => ['required', 'string', 'max:255'],
             'category' => ['required', Rule::in(config('portal.proposal_categories'))],
             'budget' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
-            'event_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$todayCampus],
+            'event_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$earliest],
             'venue' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:10000'],
             'document' => [
@@ -57,7 +57,8 @@ class ProposalFormRequest extends FormRequest
             'document.required' => 'Attach your Kertas Kerja (PDF or DOCX).',
             'document.mimetypes' => 'Invalid file type. Upload a PDF or DOCX file.',
             'document.max' => "File too large. The maximum is {$max} MB.",
-            'event_date.after_or_equal' => 'The event date cannot be in the past.',
+            'event_date.after_or_equal' => 'The event must be at least '.config('portal.proposal_min_notice_days').' days from today (on or after '
+                .\Illuminate\Support\Carbon::parse(self::earliestEventDate())->format('d M Y').').',
             'budget.decimal' => 'Enter the budget in RM with at most 2 decimal places, e.g. 1500.50.',
             'category.in' => 'Choose a category from the list.',
         ];
@@ -66,6 +67,15 @@ class ProposalFormRequest extends FormRequest
     public function attributes(): array
     {
         return ['event_date' => 'event date', 'document' => 'Kertas Kerja'];
+    }
+
+    /** Earliest allowed event date: today (campus time) + minimum notice, as Y-m-d. */
+    public static function earliestEventDate(): string
+    {
+        return now()->setTimezone(config('app.display_timezone'))
+            ->startOfDay()
+            ->addDays((int) config('portal.proposal_min_notice_days'))
+            ->toDateString();
     }
 
     /** Proposal fields only (the file is handled separately). */

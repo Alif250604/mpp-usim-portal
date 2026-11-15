@@ -20,14 +20,18 @@ return [
     | Run by `php artisan portal:prune-temporary` (scheduled daily).
     */
     /*
-    | Event proposal categories (Journey 2 form).
-    | PROVISIONAL: the thesis stores category as free text (VARCHAR) and gives no
-    | official list. Confirm these with the MPP before release.
+    | Event proposal categories (Journey 2 form). CONFIRMED 16 Nov 2026.
     */
     'proposal_categories' => [
         'Academic', 'Community Service', 'Sports', 'Religious', 'Cultural',
         'Entrepreneurship', 'Leadership', 'Welfare', 'Other',
     ],
+
+    /*
+    | Minimum notice for an event proposal (CONFIRMED 16 Nov 2026): the event date
+    | must be at least this many campus days after the day of (re)submission.
+    */
+    'proposal_min_notice_days' => 14,
 
     'retention' => [
         'temporary_days' => 7,

@@ -25,7 +25,7 @@ The full flow was walked in the browser on the dev database with synthetic demo 
 
 | Path | Result |
 |---|---|
-| Invalid or missing fields, past event date, negative budget | Errors appear beside the fields; safe values are kept; nothing is created. A note explains that the file must be chosen again |
+| Invalid or missing fields, event less than 14 days away, negative budget | Errors appear beside the fields; safe values are kept; nothing is created. A note explains that the file must be chosen again |
 | Unsupported, oversized or renamed executable file (TC-06) | Field error ("Invalid file type…" / "File too large…"); nothing is saved |
 | Revision or rejection without a comment (TC-08) | Refused; status is unchanged |
 | Direct approval from Pending | Allowed (TC-07) |
@@ -44,7 +44,7 @@ The full flow was walked in the browser on the dev database with synthetic demo 
 
 ## Validation
 
-- `php artisan test`: **114 passed (546 assertions)** on the disposable MariaDB test database.
+- `php artisan test`: **115 passed (555 assertions)** on the disposable MariaDB test database.
   - The 12 new tests in `ProposalJourneyTest` cover TC-05, TC-06, TC-07, TC-08, TC-09, TC-15, role boundaries, the stale decision, "opening never changes status" and XSS.
   - All earlier tests still pass.
 - Fixed after the browser check:
@@ -53,6 +53,10 @@ The full flow was walked in the browser on the dev database with synthetic demo 
 
 ## Unresolved or provisional
 
-1. **Proposal categories** (`config/portal.php` → `proposal_categories`) are **provisional**: Academic, Community Service, Sports, Religious, Cultural, Entrepreneurship, Leadership, Welfare, Other. The thesis gives no official list.
-2. **Event date rule:** the date cannot be in the past (campus date). Confirm whether MPP needs a minimum lead time (UUM SAMS uses 14 days); none is enforced now.
+1. **Proposal categories: confirmed 16 Nov 2026.** Academic, Community Service, Sports, Religious, Cultural, Entrepreneurship, Leadership, Welfare, Other (`config/portal.php` → `proposal_categories`).
+2. **Minimum notice: confirmed 16 Nov 2026, 14 days.**
+   - The event date must be at least 14 campus days (Kuala Lumpur) after the day of submission or resubmission.
+   - The form shows the earliest allowed date and sets it as the date picker's minimum, and the server enforces it.
+   - Tested around midnight in Kuala Lumpur.
+   - Setting: `proposal_min_notice_days`.
 3. **Notifications:** status-change notifications are stored for the student and admins, but the notification list screen is Journey 8. For now the student home shows a banner when a revision is requested.

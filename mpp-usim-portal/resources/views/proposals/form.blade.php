@@ -81,9 +81,14 @@
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label for="event_date" class="form-label">Event date</label>
-                <input type="date" id="event_date" name="event_date" required
+                @php $earliest = \App\Http\Requests\ProposalFormRequest::earliestEventDate(); @endphp
+                <input type="date" id="event_date" name="event_date" required min="{{ $earliest }}"
                        value="{{ $value('event_date', $proposal?->event_date?->toDateString()) }}"
+                       aria-describedby="event-date-help"
                        class="form-control @error('event_date') is-invalid @enderror">
+                <div id="event-date-help" class="form-text">
+                    At least {{ config('portal.proposal_min_notice_days') }} days' notice: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('d M Y') }}.
+                </div>
                 @error('event_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">

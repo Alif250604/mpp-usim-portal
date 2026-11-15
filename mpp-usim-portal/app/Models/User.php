@@ -2,16 +2,29 @@
 
 namespace App\Models;
 
+use App\Enums\AccountStatus;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
+/**
+ * One login identity (schema.mysql.sql: users).
+ *
+ * Authentication mapping: the password column is `password_hash`
+ * ($authPasswordName); sign-in accepts a normalised email OR matric number
+ * (decision 16 Nov 2026). Laravel's Notifiable trait is deliberately NOT
+ * used: in-app notifications use the blueprint `notifications` table via
+ * App\Services\NotificationService.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory;
 
+    // Role and status stay plain strings on this model (used widely by Journey 1
+    // code); the allowed values are centralised in the UserRole/AccountStatus enums.
     public const ROLE_STUDENT = 'student';
     public const ROLE_ADMIN = 'admin';
     public const ROLE_OWNER = 'owner';
@@ -39,15 +52,12 @@ class User extends Authenticatable
 
     protected $primaryKey = 'user_id';
 
-    /** Thesis column name for the hashed password. */
+    /** Blueprint column name for the hashed password. */
     protected $authPasswordName = 'password_hash';
 
-    /** "Remember me" is not offered, so no remember-token column exists. */
-    protected $rememberTokenName = '';
-
     /**
-     * Role, status and portal_id are deliberately NOT mass assignable:
-     * they are only set through explicit, authorised code paths.
+     * Role, status and verification fields are deliberately NOT mass assignable:
+     * they are only set through explicit, authorised service code paths.
      */
     protected $fillable = [
         'first_name',
@@ -59,13 +69,40 @@ class User extends Authenticatable
 
     protected $hidden = [
         'password_hash',
+        'remember_token',
     ];
 
     protected function casts(): array
     {
         return [
             'password_hash' => 'hashed',
+            'verified_at' => 'datetime',
         ];
+    }
+
+    /** Store absent matric numbers as NULL and trim them (blueprint conventions). */
+    protected function setMatricNoAttribute(?string $value): void
+    {
+        $value = $value === null ? null : trim($value);
+        $this->attributes['matric_no'] = $value === '' ? null : $value;
+    }
+
+    /** Emails are normalised (trimmed, lower-case) before uniqueness checks. */
+    protected function setEmailAttribute(string $value): void
+    {
+        $this->attributes['email'] = self::normaliseEmail($value);
+    }
+
+    public static function normaliseEmail(string $value): string
+    {
+        return mb_strtolower(trim($value));
+    }
+
+    // ---- Relationships ---------------------------------------------------
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by', 'user_id');
     }
 
     public function auditLogs(): HasMany
@@ -73,15 +110,68 @@ class User extends Authenticatable
         return $this->hasMany(AuditLog::class, 'user_id', 'user_id');
     }
 
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(Proposal::class, 'user_id', 'user_id');
+    }
+
+    /** Decisions recorded by this administrator. */
+    public function proposalReviews(): HasMany
+    {
+        return $this->hasMany(ProposalReview::class, 'reviewer_id', 'user_id');
+    }
+
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class, 'published_by', 'user_id');
+    }
+
+    public function eAduanReports(): HasMany
+    {
+        return $this->hasMany(EAduan::class, 'user_id', 'user_id');
+    }
+
+    public function letterheadRequests(): HasMany
+    {
+        return $this->hasMany(LetterheadRequest::class, 'user_id', 'user_id');
+    }
+
+    public function issuedLetterheads(): HasMany
+    {
+        return $this->hasMany(LetterheadRequest::class, 'issued_by', 'user_id');
+    }
+
+    public function volunteerProgramsCreated(): HasMany
+    {
+        return $this->hasMany(VolunteerProgram::class, 'created_by', 'user_id');
+    }
+
+    public function volunteerRegistrations(): HasMany
+    {
+        return $this->hasMany(VolunteerRegistration::class, 'user_id', 'user_id');
+    }
+
+    public function uploadedAttachments(): HasMany
+    {
+        return $this->hasMany(Attachment::class, 'uploaded_by', 'user_id');
+    }
+
+    public function portalNotifications(): HasMany
+    {
+        return $this->hasMany(UserNotification::class, 'user_id', 'user_id');
+    }
+
+    // ---- Helpers ---------------------------------------------------------
+
     public function fullName(): string
     {
         return trim($this->first_name.' '.$this->last_name);
     }
 
-    /** The identifier this user signs in with. */
-    public function loginIdentifier(): ?string
+    /** What to show as this person's sign-in identifier. */
+    public function loginIdentifier(): string
     {
-        return $this->role === self::ROLE_STUDENT ? $this->matric_no : $this->portal_id;
+        return $this->role === self::ROLE_STUDENT && $this->matric_no ? $this->matric_no : $this->email;
     }
 
     public function isActive(): bool
@@ -94,37 +184,39 @@ class User extends Authenticatable
         return in_array($this->role, $roles, true);
     }
 
+    /** Active account with the given role: the check every service operation uses. */
+    private function activeWithRole(string $role): bool
+    {
+        return $this->isActive() && $this->role === $role;
+    }
+
+    public function isActiveStudent(): bool
+    {
+        return $this->activeWithRole(self::ROLE_STUDENT);
+    }
+
+    public function isActiveAdmin(): bool
+    {
+        return $this->activeWithRole(self::ROLE_ADMIN);
+    }
+
+    public function isActiveOwner(): bool
+    {
+        return $this->activeWithRole(self::ROLE_OWNER);
+    }
+
     public static function roleLabel(string $role): string
     {
         return match ($role) {
-            self::ROLE_STUDENT => 'Student',
-            self::ROLE_ADMIN => 'MPP Administrator',
-            self::ROLE_OWNER => 'System Owner',
+            UserRole::Student->value => 'Student',
+            UserRole::Admin->value => 'MPP Administrator',
+            UserRole::Owner->value => 'System Owner',
             default => ucfirst($role),
         };
     }
 
     public static function statusLabel(string $status): string
     {
-        return ucfirst($status);
-    }
-
-    /**
-     * Next portal ID for a privileged role, e.g. ADM0001 / OWN0001.
-     * Called inside a transaction with a lock by the caller.
-     */
-    public static function nextPortalId(string $role): string
-    {
-        $prefix = $role === self::ROLE_OWNER ? 'OWN' : 'ADM';
-
-        $last = static::query()
-            ->where('portal_id', 'like', $prefix.'%')
-            ->lockForUpdate()
-            ->orderByDesc('portal_id')
-            ->value('portal_id');
-
-        $next = $last ? ((int) substr($last, 3)) + 1 : 1;
-
-        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return AccountStatus::labelFor($status);
     }
 }

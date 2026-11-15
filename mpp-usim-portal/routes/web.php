@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
@@ -54,4 +55,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
         Route::get('/audit-log/{log}', [AuditLogController::class, 'show'])->name('audit.show');
     });
+
+    // Protected downloads: authorised per record by policy, never public URLs.
+    Route::get('/files/{attachment}', [DownloadController::class, 'attachment'])->name('files.download');
+    Route::get('/letterheads/{letterhead}/pdf', [DownloadController::class, 'issuedLetterhead'])->name('letterheads.download');
 });

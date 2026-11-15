@@ -6,15 +6,14 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Sample accounts for local demos and screenshots only. Never run in production.
- * All names are fictional. Every demo account uses DemoSeeder::PASSWORD.
+ * Synthetic accounts for local demos and screenshots only. All names are
+ * fictional and no password is committed: set DEMO_SEED_PASSWORD in your
+ * local .env (never commit it) before running
  *
  *   php artisan db:seed --class=DemoSeeder
  */
 class DemoSeeder extends Seeder
 {
-    public const PASSWORD = 'Demo12345';
-
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -23,16 +22,23 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $make = function (array $attrs, string $role, string $status, ?string $portalId = null) {
-            $user = new User($attrs + ['password_hash' => self::PASSWORD]);
+        $password = (string) env('DEMO_SEED_PASSWORD', '');
+
+        if (strlen($password) < 8) {
+            $this->command?->error('Set DEMO_SEED_PASSWORD (8+ characters) in your local .env first. Nothing was seeded.');
+
+            return;
+        }
+
+        $make = function (array $attrs, string $role, string $status) use ($password) {
+            $user = new User($attrs + ['password_hash' => $password]);
             $user->role = $role;
             $user->status = $status;
-            $user->portal_id = $portalId;
             $user->save();
         };
 
         // Awaiting verification
-        $make(['first_name' => 'Hakim', 'last_name' => 'Ismail', 'matric_no' => null, 'email' => 'hakim.demo@raudah.usim.edu.my'], 'admin', 'pending');
+        $make(['first_name' => 'Hakim', 'last_name' => 'Ismail', 'matric_no' => null, 'email' => 'hakim.demo@usim.edu.my'], 'admin', 'pending');
         $make(['first_name' => 'Nurul', 'last_name' => 'Huda', 'matric_no' => '1231002', 'email' => 'nurul.demo@raudah.usim.edu.my'], 'student', 'pending');
 
         // Existing accounts

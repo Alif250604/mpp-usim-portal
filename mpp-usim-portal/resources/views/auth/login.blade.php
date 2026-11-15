@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="h4 page-title mb-1">Sign in</h1>
-    <p class="text-secondary mb-4">Students sign in with their matric number. MPP administrators and the System Owner sign in with their portal ID.</p>
+    <p class="text-secondary mb-4">Sign in with your matric number or your USIM email address.</p>
 
     @include('partials.flash')
 
@@ -32,12 +32,12 @@
     <form method="POST" action="{{ route('login.store') }}" novalidate>
         @csrf
         <div class="mb-3">
-            <label for="login" class="form-label">Matric number / Portal ID</label>
+            <label for="login" class="form-label">Matric number or email</label>
             <input type="text" id="login" name="login" value="{{ old('login') }}"
                    class="form-control @error('login') is-invalid @enderror"
-                   autocomplete="username" autocapitalize="characters" required autofocus
+                   autocomplete="username" autocapitalize="none" required autofocus
                    aria-describedby="login-help @error('login') login-error @enderror">
-            <div id="login-help" class="form-text">For example 1234567, or ADM0001 for administrators.</div>
+            <div id="login-help" class="form-text">For example 1234567 or name@raudah.usim.edu.my. Administrators without a matric number use their email.</div>
             @error('login')
                 <div id="login-error" class="invalid-feedback d-block">{{ $message }}</div>
             @enderror

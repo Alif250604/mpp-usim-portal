@@ -30,7 +30,7 @@
                         <dt class="col-sm-4">Email</dt>
                         <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
                         <dt class="col-sm-4">Registered</dt>
-                        <dd class="col-sm-8 mb-0">{{ $user->created_at->format('d M Y, g:i A') }}</dd>
+                        <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y, g:i A') }}</dd>
                     </dl>
                 </div>
             </div>
@@ -42,9 +42,6 @@
                 <div class="card-body">
                     <p class="text-secondary">
                         Approving gives this person access as <strong>{{ \App\Models\User::roleLabel($user->role) }}</strong>.
-                        @if ($user->role === 'admin')
-                            A portal ID will be generated for them to sign in with.
-                        @endif
                         Rejecting blocks sign-in. The decision is recorded in the audit log.
                     </p>
 

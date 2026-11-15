@@ -35,7 +35,7 @@
                             <td data-label="Matric number">{{ $user->matric_no ?? '—' }}</td>
                             <td data-label="Email" class="text-break">{{ $user->email }}</td>
                             <td data-label="Requested role">{{ \App\Models\User::roleLabel($user->role) }}</td>
-                            <td data-label="Registered">{{ $user->created_at->format('d M Y, g:i A') }}</td>
+                            <td data-label="Registered">{{ $user->created_at->local()->format('d M Y, g:i A') }}</td>
                             <td class="cell-actions text-end">
                                 <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review account</a>
                             </td>

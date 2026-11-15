@@ -11,7 +11,7 @@
             <div class="col-md-5">
                 <label for="q" class="form-label">Search</label>
                 <input type="search" id="q" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
-                       placeholder="Name, email, matric number or portal ID" maxlength="100">
+                       placeholder="Name, email or matric number" maxlength="100">
             </div>
             <div class="col-6 col-md-2">
                 <label for="role" class="form-label">Role</label>

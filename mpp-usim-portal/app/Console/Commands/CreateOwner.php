@@ -32,7 +32,7 @@ class CreateOwner extends Command
         }
 
         $firstName = $this->option('first-name') ?: $this->ask('First name');
-        $lastName = $this->option('last-name') ?: $this->ask('Last name');
+        $lastName = $this->option('last-name') ?: $this->ask('Last name (optional)', '');
         $email = strtolower(trim((string) ($this->option('email') ?: $this->ask('Email address'))));
 
         if ($this->option('password-stdin')) {
@@ -52,9 +52,9 @@ class CreateOwner extends Command
             'password' => $password,
             'password_confirmation' => $confirmation,
         ], [
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255', User::EMAIL_RULE, 'unique:users,email'],
+            'first_name' => ['required', 'string', 'max:150'],
+            'last_name' => ['nullable', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:254', User::EMAIL_RULE, 'unique:users,email'],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'email.regex' => User::EMAIL_RULE_MESSAGE,
@@ -69,27 +69,39 @@ class CreateOwner extends Command
         }
 
         $owner = DB::transaction(function () use ($firstName, $lastName, $email, $password) {
+            // Re-check under lock so two simultaneous setup runs cannot both succeed.
+            if (User::where('role', User::ROLE_OWNER)->lockForUpdate()->exists()) {
+                return null;
+            }
+
             $owner = new User([
                 'first_name' => $firstName,
-                'last_name' => $lastName,
+                'last_name' => trim((string) $lastName) ?: null,
                 'email' => $email,
                 'password_hash' => $password,
             ]);
+            // The bootstrap owner is not verified by anyone: verified_by/verified_at stay NULL.
             $owner->role = User::ROLE_OWNER;
             $owner->status = User::STATUS_ACTIVE;
-            $owner->portal_id = User::nextPortalId(User::ROLE_OWNER);
             $owner->save();
 
-            AuditLogger::log($owner, 'owner_created', $owner, [
-                'portal_id' => $owner->portal_id,
+            AuditLogger::log(null, 'owner_created', $owner, [
+                'role' => User::ROLE_OWNER,
+                'to_status' => User::STATUS_ACTIVE,
                 'via' => 'portal:create-owner',
             ]);
 
             return $owner;
         });
 
+        if ($owner === null) {
+            $this->error('A System Owner account already exists. This setup command can only be used once.');
+
+            return self::FAILURE;
+        }
+
         $this->info("System Owner account created for {$owner->fullName()}.");
-        $this->line("Sign in with portal ID: <comment>{$owner->portal_id}</comment>");
+        $this->line("Sign in with the email address: <comment>{$owner->email}</comment>");
 
         return self::SUCCESS;
     }

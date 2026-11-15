@@ -24,14 +24,15 @@ class RegisterController extends Controller
     {
         $request->merge([
             'first_name' => trim((string) $request->input('first_name')),
-            'last_name' => trim((string) $request->input('last_name')),
-            'matric_no' => strtoupper(trim((string) $request->input('matric_no'))) ?: null,
-            'email' => strtolower(trim((string) $request->input('email'))),
+            'last_name' => trim((string) $request->input('last_name')) ?: null,
+            'matric_no' => trim((string) $request->input('matric_no')) ?: null,
+            'email' => User::normaliseEmail((string) $request->input('email')),
         ]);
 
         $data = $request->validate([
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['required', 'string', 'max:150'],
+            // Optional: a Western-style surname is not required (database blueprint).
+            'last_name' => ['nullable', 'string', 'max:150'],
             // Only Student and MPP Administrator can be requested; Owner is never self-registered.
             'role' => ['required', Rule::in([User::ROLE_STUDENT, User::ROLE_ADMIN])],
             'matric_no' => [
@@ -39,7 +40,7 @@ class RegisterController extends Controller
                 'nullable', User::MATRIC_RULE,
                 Rule::unique('users', 'matric_no'),
             ],
-            'email' => ['required', 'string', 'email', 'max:255', User::EMAIL_RULE, Rule::unique('users', 'email')],
+            'email' => ['required', 'string', 'email', 'max:254', User::EMAIL_RULE, Rule::unique('users', 'email')],
             'password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ], [
             'matric_no.required' => 'Students must enter their matric number.',
@@ -54,9 +55,12 @@ class RegisterController extends Controller
         ]);
 
         $user = DB::transaction(function () use ($data) {
+            // Public input can only create a PENDING account. A requested MPP
+            // Administrator role grants nothing until the System Owner approves
+            // the appointment (decision 16 Nov 2026).
             $user = new User([
                 'first_name' => $data['first_name'],
-                'last_name' => $data['last_name'],
+                'last_name' => $data['last_name'] ?? null,
                 'matric_no' => $data['matric_no'] ?? null,
                 'email' => $data['email'],
                 'password_hash' => $data['password'],
@@ -67,6 +71,7 @@ class RegisterController extends Controller
 
             AuditLogger::log($user, 'account_registered', $user, [
                 'requested_role' => $user->role,
+                'to_status' => User::STATUS_PENDING,
             ]);
 
             return $user;

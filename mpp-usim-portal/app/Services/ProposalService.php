@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ProposalStatus;
+use App\Enums\ReviewDecision;
+use App\Exceptions\Domain\InvalidTransitionException;
+use App\Exceptions\Domain\NotPermittedException;
+use App\Exceptions\Domain\StaleRecordException;
+use App\Models\Proposal;
+use App\Models\ProposalReview;
+use App\Models\User;
+use App\Services\Concerns\ChecksActor;
+use App\Services\Files\AttachmentService;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+
+/**
+ * Event proposal workflow (blueprint "State rules" and "Atomic operations").
+ *
+ *   (none) --submit--> pending v1
+ *   pending --startReview--> under_review
+ *   pending|under_review --decide--> approved | revision_requested | rejected  (+ review row)
+ *   revision_requested --resubmit--> pending, version + 1
+ *
+ * Every write (business row, review, attachment metadata, notification, audit)
+ * happens in one transaction; the proposal row is locked FOR UPDATE first.
+ */
+class ProposalService
+{
+    use ChecksActor;
+
+    public function __construct(
+        private readonly AttachmentService $files,
+        private readonly NotificationService $notifications,
+    ) {
+    }
+
+    /** @param array{title:string,description:string,category:string,budget:string|float,event_date:string,venue:string} $data */
+    public function submit(User $student, array $data, UploadedFile $document): Proposal
+    {
+        $staged = [$this->files->stage($document, 'proposal')];
+
+        return $this->files->withStaged($staged, function () use ($student, $data, $staged) {
+            $student = $this->requireActive($student, User::ROLE_STUDENT);
+            $now = now();
+
+            $proposal = new Proposal($data);
+            $proposal->forceFill([
+                'user_id' => $student->getKey(),
+                'status' => ProposalStatus::Pending,
+                'submission_version' => 1,
+                'submitted_at' => $now,
+                'last_submitted_at' => $now,
+            ])->save();
+
+            $this->files->record($student, $proposal, $staged[0], 1);
+
+            AuditLogger::log($student, 'proposal_submitted', $proposal, [
+                'to_status' => ProposalStatus::Pending->value,
+                'submission_version' => 1,
+            ]);
+            $this->notifications->notifyActiveAdmins('proposal_submitted', $this->ref($proposal));
+
+            return $proposal;
+        });
+    }
+
+    /** Explicit "Start review" — the only way into under_review. Opening a page never changes status. */
+    public function startReview(User $admin, int $proposalId, int $expectedVersion): Proposal
+    {
+        return DB::transaction(function () use ($admin, $proposalId, $expectedVersion) {
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+            $proposal = $this->lock($proposalId);
+
+            if ($proposal->submission_version !== $expectedVersion) {
+                throw new StaleRecordException;
+            }
+            if ($proposal->status !== ProposalStatus::Pending) {
+                throw new StaleRecordException;
+            }
+
+            $proposal->status = ProposalStatus::UnderReview;
+            $proposal->save();
+
+            AuditLogger::log($admin, 'proposal_review_started', $proposal, [
+                'from_status' => ProposalStatus::Pending->value,
+                'to_status' => ProposalStatus::UnderReview->value,
+                'submission_version' => $proposal->submission_version,
+            ]);
+
+            return $proposal;
+        });
+    }
+
+    /**
+     * Record one decision for the version the administrator was reviewing.
+     * Returns a conflict (StaleRecordException) if status or version moved on.
+     */
+    public function decide(
+        User $admin,
+        int $proposalId,
+        ProposalStatus $expectedStatus,
+        int $expectedVersion,
+        ReviewDecision $decision,
+        ?string $comments,
+    ): ProposalReview {
+        $comments = $comments === null ? null : trim($comments);
+
+        if ($decision !== ReviewDecision::Approved && ($comments === null || $comments === '')) {
+            throw new InvalidArgumentException('A comment is required to request a revision or reject a proposal.');
+        }
+
+        return DB::transaction(function () use ($admin, $proposalId, $expectedStatus, $expectedVersion, $decision, $comments) {
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+            $proposal = $this->lock($proposalId);
+
+            if ($proposal->status !== $expectedStatus
+                || $proposal->submission_version !== $expectedVersion
+                || ! $proposal->isReviewable()) {
+                throw new StaleRecordException;
+            }
+
+            // Snapshot from the locked database row, never from browser input.
+            $attachmentIds = $proposal->currentAttachments()->pluck('attachment_id')->all();
+            $snapshot = [
+                'schema_version' => 1,
+                'title' => $proposal->title,
+                'description' => $proposal->description,
+                'category' => $proposal->category,
+                'budget' => (string) $proposal->budget,
+                'event_date' => $proposal->event_date->toDateString(),
+                'venue' => $proposal->venue,
+                'submitted_at' => $proposal->submitted_at->utc()->toIso8601String(),
+                'last_submitted_at' => $proposal->last_submitted_at->utc()->toIso8601String(),
+                'attachment_ids' => $attachmentIds,
+            ];
+
+            $from = $proposal->status;
+
+            $review = new ProposalReview;
+            $review->forceFill([
+                'proposal_id' => $proposal->getKey(),
+                'reviewer_id' => $admin->getKey(),
+                'submission_version' => $proposal->submission_version,
+                'decision' => $decision,
+                'comments' => $comments === '' ? null : $comments,
+                'submission_snapshot' => $snapshot,
+                'reviewed_at' => now(),
+            ]);
+
+            try {
+                $review->save();
+            } catch (UniqueConstraintViolationException) {
+                // uq_review_per_version: a second decision for the same version.
+                throw new StaleRecordException;
+            }
+
+            $proposal->status = ProposalStatus::from($decision->value);
+            $proposal->save();
+
+            $this->notifications->notify($proposal->user_id, 'proposal_decided', $this->ref($proposal) + [
+                'status' => $proposal->status->value,
+            ]);
+            AuditLogger::log($admin, 'proposal_'.$decision->value, $proposal, [
+                'from_status' => $from->value,
+                'to_status' => $proposal->status->value,
+                'submission_version' => $proposal->submission_version,
+                'decision' => $decision->value,
+            ]);
+
+            return $review;
+        });
+    }
+
+    /** Owning student resubmits after a revision request: version + 1, back to pending. */
+    public function resubmit(User $student, int $proposalId, int $expectedVersion, array $data, UploadedFile $document): Proposal
+    {
+        $staged = [$this->files->stage($document, 'proposal')];
+
+        return $this->files->withStaged($staged, function () use ($student, $proposalId, $expectedVersion, $data, $staged) {
+            $student = $this->requireActive($student, User::ROLE_STUDENT);
+            $proposal = $this->lock($proposalId);
+
+            if ($proposal->user_id !== $student->getKey()) {
+                throw new NotPermittedException;
+            }
+            if ($proposal->submission_version !== $expectedVersion) {
+                throw new StaleRecordException;
+            }
+            if ($proposal->status !== ProposalStatus::RevisionRequested) {
+                throw new InvalidTransitionException('Only a proposal with a requested revision can be resubmitted.');
+            }
+
+            $proposal->fill($data);
+            $proposal->forceFill([
+                'status' => ProposalStatus::Pending,
+                'submission_version' => $proposal->submission_version + 1,
+                'last_submitted_at' => now(),
+            ])->save();
+
+            // New immutable file for the new version; earlier files stay untouched.
+            $this->files->record($student, $proposal, $staged[0], $proposal->submission_version);
+
+            AuditLogger::log($student, 'proposal_resubmitted', $proposal, [
+                'from_status' => ProposalStatus::RevisionRequested->value,
+                'to_status' => ProposalStatus::Pending->value,
+                'submission_version' => $proposal->submission_version,
+            ]);
+            $this->notifications->notifyActiveAdmins('proposal_resubmitted', $this->ref($proposal));
+
+            return $proposal;
+        });
+    }
+
+    private function lock(int $proposalId): Proposal
+    {
+        return Proposal::query()->whereKey($proposalId)->lockForUpdate()->firstOrFail();
+    }
+
+    private function ref(Proposal $proposal): array
+    {
+        return [
+            'entity_type' => 'proposal',
+            'entity_id' => $proposal->getKey(),
+            'submission_version' => $proposal->submission_version,
+        ];
+    }
+}

@@ -49,9 +49,6 @@ class VerificationController extends Controller
 
         if ($updated->status === User::STATUS_ACTIVE) {
             $message = "{$updated->fullName()} has been approved and can now sign in.";
-            if ($updated->portal_id) {
-                $message .= " Portal ID {$updated->portal_id} has been assigned. Share it with the administrator, who uses it to sign in.";
-            }
         } else {
             $message = "The registration for {$updated->fullName()} has been rejected.";
         }

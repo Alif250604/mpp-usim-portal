@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use App\Models\UserNotification;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/**
+ * Custom in-app notifications for the blueprint `notifications` table
+ * (notification_id CHAR(36), user_id, type, data JSON, read_at, created_at).
+ *
+ * - Call notify() inside the business transaction: a rollback removes it too.
+ * - data holds minimal navigation metadata only (no complaint text, paths, secrets).
+ * - The page that opens a notification must load the record's current status
+ *   through its policy; the notification is not a source of truth.
+ * - Optional e-mail (not enabled) must be dispatched after commit.
+ */
+class NotificationService
+{
+    /** Allowlisted event codes. */
+    public const TYPES = [
+        'proposal_submitted',     // to administrators
+        'proposal_resubmitted',   // to administrators
+        'proposal_decided',       // to the submitting student
+        'letterhead_requested',   // to administrators
+        'letterhead_processed',   // to the requesting student
+        'e_aduan_submitted',      // to administrators
+        'e_aduan_status_changed', // to the submitting student
+        'volunteer_registered',   // to the registering student
+        'account_verified',       // to the verified user
+    ];
+
+    private const ALLOWED_DATA_KEYS = ['event', 'entity_type', 'entity_id', 'submission_version', 'status'];
+
+    public function notify(User|int $recipient, string $type, array $data): UserNotification
+    {
+        if (! in_array($type, self::TYPES, true)) {
+            throw new InvalidArgumentException("Notification type [{$type}] is not allowlisted.");
+        }
+
+        $data = array_intersect_key(['event' => $type] + $data, array_flip(self::ALLOWED_DATA_KEYS));
+
+        $notification = new UserNotification;
+        $notification->forceFill([
+            'notification_id' => (string) Str::uuid(),
+            'user_id' => $recipient instanceof User ? $recipient->getKey() : $recipient,
+            'type' => $type,
+            'data' => $data,
+            'created_at' => now(),
+        ])->save();
+
+        return $notification;
+    }
+
+    /** One row per active MPP administrator. */
+    public function notifyActiveAdmins(string $type, array $data): void
+    {
+        User::query()
+            ->where('role', User::ROLE_ADMIN)
+            ->where('status', User::STATUS_ACTIVE)
+            ->pluck('user_id')
+            ->each(fn (int $adminId) => $this->notify($adminId, $type, $data));
+    }
+
+    /** Read/unread changes are recipient-only. Returns false if not the recipient. */
+    public function markRead(User $user, string $notificationId): bool
+    {
+        return DB::table('notifications')
+            ->where('notification_id', $notificationId)
+            ->where('user_id', $user->getKey())
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]) === 1;
+    }
+
+    public function unreadCount(User $user): int
+    {
+        return UserNotification::where('user_id', $user->getKey())->whereNull('read_at')->count();
+    }
+}

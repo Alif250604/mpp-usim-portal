@@ -4,7 +4,7 @@
 
 @section('content')
     <h1 class="h3 page-title mb-1">MPP Administrator dashboard</h1>
-    <p class="text-secondary mb-4">Signed in as {{ auth()->user()->fullName() }} ({{ auth()->user()->portal_id }}).</p>
+    <p class="text-secondary mb-4">Signed in as {{ auth()->user()->fullName() }} ({{ auth()->user()->email }}).</p>
 
     @php
         $modules = ['Event proposals', 'Letterhead requests', 'Announcements', 'Volunteer programs', 'E-Aduan'];

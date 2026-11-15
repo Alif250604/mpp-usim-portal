@@ -28,11 +28,11 @@ class LoginController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'login' => ['required', 'string', 'max:50'],
+            'login' => ['required', 'string', 'max:254'],
             'password' => ['required', 'string'],
-        ], [], ['login' => 'matric number or portal ID']);
+        ], [], ['login' => 'matric number or email']);
 
-        $identifier = strtoupper(trim((string) $request->input('login')));
+        $identifier = trim((string) $request->input('login'));
         $throttleKey = Str::lower($identifier).'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
@@ -43,15 +43,11 @@ class LoginController extends Controller
             ]);
         }
 
-        // Students sign in with their matric number; administrators and the owner with their portal ID.
-        $user = User::query()
-            ->where(function ($q) use ($identifier) {
-                $q->where('role', User::ROLE_STUDENT)->where('matric_no', $identifier);
-            })
-            ->orWhere(function ($q) use ($identifier) {
-                $q->whereIn('role', [User::ROLE_ADMIN, User::ROLE_OWNER])->where('portal_id', $identifier);
-            })
-            ->first();
+        // One field accepts a normalised email OR a matric number (decision 16 Nov 2026,
+        // database blueprint). Never matched by name. Admins without a matric use email.
+        $user = str_contains($identifier, '@')
+            ? User::query()->where('email', User::normaliseEmail($identifier))->first()
+            : User::query()->where('matric_no', $identifier)->first();
 
         // Always run a hash check so response time does not reveal whether the account exists.
         $hash = $user?->password_hash ?? '$2y$12$'.str_repeat('a', 53);

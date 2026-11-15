@@ -65,7 +65,10 @@ return [
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'Asia/Kuala_Lumpur'),
+    'timezone' => 'UTC',
+
+    // Times are stored in UTC and shown to users in campus time.
+    'display_timezone' => 'Asia/Kuala_Lumpur',
 
     /*
     |--------------------------------------------------------------------------

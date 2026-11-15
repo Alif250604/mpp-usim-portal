@@ -14,7 +14,7 @@
         <li class="mb-1"><strong>System Owner review</strong> — the System Owner checks your details and approves or rejects the registration.</li>
         <li class="mb-1"><strong>Access is not active yet</strong> — you cannot sign in until the account is approved.</li>
         @if ($role === 'admin')
-            <li><strong>Portal ID</strong> — once approved, you will be given a portal ID (for example ADM0001) to sign in with.</li>
+            <li><strong>After approval</strong> — sign in with your USIM email address and password.</li>
         @else
             <li><strong>After approval</strong> — sign in with your matric number and password.</li>
         @endif

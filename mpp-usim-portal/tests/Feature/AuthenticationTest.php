@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Journey 1: AUTH-01, AUTH-05, AUTH-06 and TC-01 .. TC-03 */
+/** Journey 1: AUTH-01, AUTH-05, AUTH-06, TC-01 .. TC-03, blueprint checks 4 and 18. */
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
@@ -15,7 +15,7 @@ class AuthenticationTest extends TestCase
     {
         $this->get('/login')
             ->assertOk()
-            ->assertSee('Matric number / Portal ID')
+            ->assertSee('Matric number or email')
             ->assertSee('Register an account');
     }
 
@@ -23,14 +23,40 @@ class AuthenticationTest extends TestCase
     {
         $student = User::factory()->create(['matric_no' => '1234567']);
 
-        $this->post('/login', ['login' => '1234567', 'password' => 'password'])
+        $this->post('/login', ['login' => '1234567', 'password' => $this->pw()])
             ->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($student);
-
         $this->get(route('home'))->assertRedirect(route('student.home'));
         $this->get(route('student.home'))->assertOk()->assertSee('Welcome, '.$student->first_name);
-        $this->assertDatabaseHas('audit_logs', ['user_id' => $student->user_id, 'action_performed' => 'login']);
+        $this->assertDatabaseHas('audit_logs', ['user_id' => $student->user_id, 'action_performed' => 'login', 'target_entity' => 'user']);
+    }
+
+    public function test_student_can_also_sign_in_with_email_in_any_letter_case(): void
+    {
+        $student = User::factory()->create(['email' => 'aisyah@raudah.usim.edu.my']);
+
+        $this->post('/login', ['login' => '  Aisyah@RAUDAH.usim.edu.my ', 'password' => $this->pw()]);
+
+        $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_admin_without_matric_signs_in_with_email_and_lands_on_admin_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create(['email' => 'hakim@usim.edu.my']);
+
+        $this->post('/login', ['login' => 'hakim@usim.edu.my', 'password' => $this->pw()])->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($admin);
+        $this->get(route('home'))->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_never_matches_by_name(): void
+    {
+        $user = User::factory()->create(['first_name' => 'Farid']);
+
+        $this->post('/login', ['login' => 'Farid', 'password' => $this->pw()])->assertSessionHasErrors('login');
+        $this->assertGuest();
+        $this->assertNotNull($user);
     }
 
     public function test_tc02_wrong_password_shows_generic_message(): void
@@ -46,7 +72,9 @@ class AuthenticationTest extends TestCase
 
     public function test_unknown_identifier_gets_the_same_generic_message(): void
     {
-        $this->from('/login')->post('/login', ['login' => '9999999', 'password' => 'whatever1'])
+        $this->post('/login', ['login' => '9999999', 'password' => 'whatever1'])
+            ->assertSessionHasErrors(['login' => 'Invalid credentials. Check your details and try again.']);
+        $this->post('/login', ['login' => 'nobody@usim.edu.my', 'password' => 'whatever1'])
             ->assertSessionHasErrors(['login' => 'Invalid credentials. Check your details and try again.']);
 
         $this->assertGuest();
@@ -56,7 +84,7 @@ class AuthenticationTest extends TestCase
     {
         User::factory()->pending()->create(['matric_no' => '1234567']);
 
-        $this->from('/login')->post('/login', ['login' => '1234567', 'password' => 'password'])
+        $this->from('/login')->post('/login', ['login' => '1234567', 'password' => $this->pw()])
             ->assertRedirect('/login')
             ->assertSessionHas('account_status', 'pending');
 
@@ -69,10 +97,10 @@ class AuthenticationTest extends TestCase
         User::factory()->status('rejected')->create(['matric_no' => '1111111']);
         User::factory()->status('suspended')->create(['matric_no' => '2222222']);
 
-        $this->post('/login', ['login' => '1111111', 'password' => 'password'])->assertSessionHas('account_status', 'rejected');
+        $this->post('/login', ['login' => '1111111', 'password' => $this->pw()])->assertSessionHas('account_status', 'rejected');
         $this->assertGuest();
 
-        $this->post('/login', ['login' => '2222222', 'password' => 'password'])->assertSessionHas('account_status', 'suspended');
+        $this->post('/login', ['login' => '2222222', 'password' => $this->pw()])->assertSessionHas('account_status', 'suspended');
         $this->assertGuest();
     }
 
@@ -85,28 +113,11 @@ class AuthenticationTest extends TestCase
             ->assertSessionMissing('account_status');
     }
 
-    public function test_admin_signs_in_with_portal_id_and_lands_on_admin_dashboard(): void
-    {
-        $admin = User::factory()->admin('ADM0001')->create();
-
-        $this->post('/login', ['login' => 'adm0001', 'password' => 'password'])->assertRedirect(route('home'));
-        $this->assertAuthenticatedAs($admin);
-        $this->get(route('home'))->assertRedirect(route('admin.dashboard'));
-    }
-
-    public function test_admin_cannot_sign_in_with_a_matric_number(): void
-    {
-        User::factory()->admin('ADM0001')->create(['matric_no' => '1230999']);
-
-        $this->post('/login', ['login' => '1230999', 'password' => 'password'])->assertSessionHasErrors('login');
-        $this->assertGuest();
-    }
-
     public function test_owner_lands_on_owner_dashboard(): void
     {
-        User::factory()->owner('OWN0001')->create();
+        $owner = User::factory()->owner()->create();
 
-        $this->post('/login', ['login' => 'OWN0001', 'password' => 'password']);
+        $this->post('/login', ['login' => $owner->email, 'password' => $this->pw()]);
         $this->get(route('home'))->assertRedirect(route('owner.dashboard'));
         $this->get(route('owner.dashboard'))->assertOk()->assertSee('System Owner dashboard');
     }
@@ -119,9 +130,7 @@ class AuthenticationTest extends TestCase
             $this->post('/login', ['login' => '1234567', 'password' => 'wrong-pass1']);
         }
 
-        // Even the correct password is refused while locked out.
-        $this->post('/login', ['login' => '1234567', 'password' => 'password'])
-            ->assertSessionHasErrors('login');
+        $this->post('/login', ['login' => '1234567', 'password' => $this->pw()])->assertSessionHasErrors('login');
 
         $this->assertStringContainsString('Too many sign-in attempts', session('errors')->first('login'));
         $this->assertGuest();
@@ -142,6 +151,7 @@ class AuthenticationTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['user_id' => $student->user_id, 'action_performed' => 'logout']);
     }
 
+    /** Blueprint check 4: suspended accounts lose access even with an existing session. */
     public function test_signed_in_user_suspended_mid_session_is_signed_out_on_next_request(): void
     {
         $student = User::factory()->create();
@@ -160,11 +170,19 @@ class AuthenticationTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/login')->assertRedirect(route('home'));
     }
 
-    public function test_password_hash_is_bcrypt_not_plain_text(): void
+    /** Blueprint check 18: password_hash mapping works end to end and hides credentials. */
+    public function test_password_hash_mapping_hashing_and_serialisation(): void
     {
-        $user = User::factory()->create(['password_hash' => 'Secret123']);
+        $user = User::factory()->create(['password_hash' => 'Secret123x']);
 
-        $this->assertNotSame('Secret123', $user->getRawOriginal('password_hash'));
-        $this->assertStringStartsWith('$2y$', $user->getRawOriginal('password_hash'));
+        $raw = $user->getRawOriginal('password_hash');
+        $this->assertNotSame('Secret123x', $raw);
+        $this->assertStringStartsWith('$2y$', $raw);
+        $this->assertSame('password_hash', $user->getAuthPasswordName());
+        $this->assertArrayNotHasKey('password_hash', $user->toArray());
+        $this->assertArrayNotHasKey('remember_token', $user->toArray());
+
+        $this->post('/login', ['login' => $user->email, 'password' => 'Secret123x']);
+        $this->assertAuthenticatedAs($user);
     }
 }

@@ -30,8 +30,7 @@ class UserController extends Controller
                     $w->where('first_name', 'like', $like)
                         ->orWhere('last_name', 'like', $like)
                         ->orWhere('email', 'like', $like)
-                        ->orWhere('matric_no', 'like', $like)
-                        ->orWhere('portal_id', 'like', $like);
+                        ->orWhere('matric_no', 'like', $like);
                 });
             })
             ->when($filters['role'] ?? null, fn ($query, $role) => $query->where('role', $role))
@@ -51,7 +50,7 @@ class UserController extends Controller
             'targets' => AccountService::allowedTargets($user),
             'roleTargets' => AccountService::allowedRoleTargets($user),
             'history' => AuditLog::with('user')
-                ->where('target_entity', 'users')->where('target_id', $user->getKey())
+                ->where('target_entity', 'user')->where('target_id', $user->getKey())
                 ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_status_changed', 'account_role_changed', 'owner_created'])
                 ->orderByDesc('timestamp')->orderByDesc('log_id')
                 ->limit(10)->get(),
@@ -77,9 +76,6 @@ class UserController extends Controller
         }
 
         $message = "Account status for {$updated->fullName()} is now ".User::statusLabel($updated->status).'.';
-        if ($updated->status === User::STATUS_ACTIVE && $updated->portal_id && $user->portal_id === null) {
-            $message .= " Portal ID {$updated->portal_id} has been assigned.";
-        }
 
         return redirect()->route('owner.users.show', $updated)->with('success', $message);
     }

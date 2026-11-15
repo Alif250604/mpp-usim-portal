@@ -53,7 +53,7 @@
                             <strong>{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</strong>
                             by {{ $log->user?->fullName() ?? 'System' }}
                         </span>
-                        <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->format('d M Y, g:i A') }}</a>
+                        <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('d M Y, g:i A') }}</a>
                     </li>
                 @endforeach
             </ul>

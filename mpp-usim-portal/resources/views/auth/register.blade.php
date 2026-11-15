@@ -27,13 +27,13 @@
             <div class="col-sm-6">
                 <label for="first_name" class="form-label">First name</label>
                 <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
-                       class="form-control {{ $field('first_name') }}" autocomplete="given-name" maxlength="100" required>
+                       class="form-control {{ $field('first_name') }}" autocomplete="given-name" maxlength="150" required>
                 @error('first_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-sm-6">
-                <label for="last_name" class="form-label">Last name</label>
+                <label for="last_name" class="form-label">Last name <span class="text-secondary fw-normal">(optional)</span></label>
                 <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
-                       class="form-control {{ $field('last_name') }}" autocomplete="family-name" maxlength="100" required>
+                       class="form-control {{ $field('last_name') }}" autocomplete="family-name" maxlength="150">
                 @error('last_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
         </div>
@@ -47,7 +47,7 @@
                     <label class="form-check-label" for="role_{{ $value }}">{{ $label }}</label>
                 </div>
             @endforeach
-            <div class="form-text">MPP administrator accounts receive a portal ID for signing in once they are approved.</div>
+            <div class="form-text">An MPP Administrator request gives no access until the System Owner approves the appointment.</div>
             @error('role') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
         </fieldset>
 

@@ -5,23 +5,33 @@ namespace Database\Factories;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * Synthetic users only. There is NO committed default password: a random one
+ * is generated once per PHP process; tests read it with plainPassword().
+ *
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
-    protected static ?string $password;
+    private static ?string $plainPassword = null;
+
+    private static ?string $hash = null;
+
+    public static function plainPassword(): string
+    {
+        return self::$plainPassword ??= 'T'.Str::password(15, symbols: false).'9';
+    }
 
     public function definition(): array
     {
         return [
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
-            'matric_no' => (string) fake()->unique()->numerify('12#####'),
-            'portal_id' => null,
-            'email' => fake()->unique()->safeEmail(),
-            'password_hash' => static::$password ??= Hash::make('password'),
+            'matric_no' => (string) fake()->unique()->numerify('9######'),
+            'email' => 'test.'.Str::lower(Str::random(10)).'@raudah.usim.edu.my',
+            'password_hash' => self::$hash ??= Hash::make(self::plainPassword()),
             'role' => User::ROLE_STUDENT,
             'status' => User::STATUS_ACTIVE,
         ];
@@ -37,21 +47,26 @@ class UserFactory extends Factory
         return $this->state(fn () => ['status' => $status]);
     }
 
-    public function admin(?string $portalId = null): static
+    public function admin(): static
     {
         return $this->state(fn () => [
             'role' => User::ROLE_ADMIN,
             'matric_no' => null,
-            'portal_id' => $portalId ?? 'ADM'.fake()->unique()->numerify('9###'),
+            'email' => 'admin.'.Str::lower(Str::random(10)).'@usim.edu.my',
         ]);
     }
 
-    public function owner(?string $portalId = null): static
+    public function owner(): static
     {
         return $this->state(fn () => [
             'role' => User::ROLE_OWNER,
             'matric_no' => null,
-            'portal_id' => $portalId ?? 'OWN'.fake()->unique()->numerify('9###'),
+            'email' => 'owner.'.Str::lower(Str::random(10)).'@usim.edu.my',
         ]);
+    }
+
+    public function verifiedBy(User $owner): static
+    {
+        return $this->state(fn () => ['verified_by' => $owner->getKey(), 'verified_at' => now()]);
     }
 }

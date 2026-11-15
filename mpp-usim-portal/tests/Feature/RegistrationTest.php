@@ -34,7 +34,7 @@ class RegistrationTest extends TestCase
         $user = User::where('email', 'aisyah@raudah.usim.edu.my')->firstOrFail();
         $this->assertSame('student', $user->role);
         $this->assertSame('pending', $user->status);
-        $this->assertNull($user->portal_id);
+        $this->assertNull($user->verified_by);
         $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'account_registered']);
     }
 
@@ -81,11 +81,13 @@ class RegistrationTest extends TestCase
 
     public function test_status_cannot_be_injected_through_the_form(): void
     {
-        $this->post('/register', $this->validStudent(['status' => 'active', 'portal_id' => 'OWN0001']));
+        $this->post('/register', $this->validStudent(['status' => 'active', 'verified_by' => 1, 'verified_at' => '2026-01-01 00:00:00']));
 
         $user = User::firstOrFail();
         $this->assertSame('pending', $user->status);
-        $this->assertNull($user->portal_id);
+        $this->assertSame('student', $user->role);
+        $this->assertNull($user->verified_by);
+        $this->assertNull($user->verified_at);
     }
 
     public function test_duplicate_email_and_matric_are_rejected(): void
@@ -107,6 +109,13 @@ class RegistrationTest extends TestCase
             ->assertSessionMissing('_old_input.password');
 
         $this->get('/register')->assertDontSee('value="short"', false);
+    }
+
+    public function test_last_name_is_optional(): void
+    {
+        $this->post('/register', $this->validStudent(['last_name' => '']))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('users', ['email' => 'aisyah@raudah.usim.edu.my', 'last_name' => null]);
     }
 
     public function test_registration_page_lists_required_fields(): void

@@ -2,23 +2,26 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\AppendOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * One recorded action. Append-only; written only through App\Services\AuditLogger,
+ * whose details allowlist keeps secrets and complaint content out.
+ */
 class AuditLog extends Model
 {
+    use AppendOnly;
+
+    protected $table = 'audit_logs';
+
     protected $primaryKey = 'log_id';
 
+    /** Uses the `timestamp` column instead of created_at/updated_at. */
     public $timestamps = false;
 
-    protected $fillable = [
-        'user_id',
-        'action_performed',
-        'target_entity',
-        'target_id',
-        'timestamp',
-        'details',
-    ];
+    protected $guarded = ['*'];
 
     protected function casts(): array
     {

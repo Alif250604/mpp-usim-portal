@@ -45,7 +45,7 @@
                     <tbody>
                     @foreach ($logs as $log)
                         <tr>
-                            <td data-label="Date and time">{{ $log->timestamp->format('d M Y, g:i:s A') }}</td>
+                            <td data-label="Date and time">{{ $log->timestamp->local()->format('d M Y, g:i:s A') }}</td>
                             <td data-label="Action">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
                             <td data-label="User responsible">{{ $log->user?->fullName() ?? 'System' }}</td>
                             <td data-label="Target">{{ $log->target_entity ? $log->target_entity.' #'.$log->target_id : '—' }}</td>

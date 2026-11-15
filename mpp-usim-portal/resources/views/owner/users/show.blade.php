@@ -27,12 +27,12 @@
                         <dd class="col-sm-8">@include('partials.status-badge', ['status' => $user->status])</dd>
                         <dt class="col-sm-4">Matric number</dt>
                         <dd class="col-sm-8">{{ $user->matric_no ?? 'Not provided' }}</dd>
-                        <dt class="col-sm-4">Portal ID</dt>
-                        <dd class="col-sm-8">{{ $user->portal_id ?? ($user->role === 'student' ? 'Not applicable' : 'Not assigned') }}</dd>
+                        <dt class="col-sm-4">Verified by</dt>
+                        <dd class="col-sm-8">{{ $user->verifier?->fullName() ?? '—' }}{{ $user->verified_at ? ' on '.$user->verified_at->local()->format('d M Y, g:i A') : '' }}</dd>
                         <dt class="col-sm-4">Email</dt>
                         <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
                         <dt class="col-sm-4">Registered</dt>
-                        <dd class="col-sm-8 mb-0">{{ $user->created_at->format('d M Y, g:i A') }}</dd>
+                        <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y, g:i A') }}</dd>
                     </dl>
                 </div>
             </div>
@@ -47,12 +47,12 @@
                             <li class="list-group-item">
                                 <div class="d-flex flex-wrap justify-content-between gap-2">
                                     <strong>{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</strong>
-                                    <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->format('d M Y, g:i A') }}</a>
+                                    <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('d M Y, g:i A') }}</a>
                                 </div>
                                 <div class="small text-secondary">
                                     By {{ $log->user?->fullName() ?? 'System' }}
-                                    @if (isset($log->details['from'], $log->details['to']))
-                                        · {{ ucfirst($log->details['from']) }} → {{ ucfirst($log->details['to']) }}
+                                    @if (isset($log->details['from_status'], $log->details['to_status']))
+                                        · {{ ucfirst($log->details['from_status']) }} → {{ ucfirst($log->details['to_status']) }}
                                     @elseif (isset($log->details['from_role'], $log->details['to_role']))
                                         · {{ \App\Models\User::roleLabel($log->details['from_role']) }} → {{ \App\Models\User::roleLabel($log->details['to_role']) }}
                                     @endif
@@ -109,8 +109,7 @@
                         <p class="mb-2">Current role: <strong>{{ \App\Models\User::roleLabel($user->role) }}</strong></p>
                         <p class="text-secondary small">
                             @if ($newRole === 'admin')
-                                As an MPP Administrator they will sign in with a portal ID
-                                ({{ $user->portal_id ?? 'a new one will be assigned' }}) instead of their matric number.
+                                As an MPP Administrator they will have administrator access and can sign in with their email or matric number.
                             @else
                                 As a Student they will sign in with their matric number
                                 ({{ $user->matric_no ?? 'none recorded — this change is not possible' }}).

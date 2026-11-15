@@ -4,10 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Models\UserNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Journey 1 AUTH-04 and Journey 7 OWN-01 .. OWN-06, TC-04, TC-14 */
+/** Journey 1 AUTH-04 and Journey 7 OWN-01 .. OWN-06, TC-04, TC-14, blueprint check 3. */
 class OwnerAccountManagementTest extends TestCase
 {
     use RefreshDatabase;
@@ -17,7 +18,7 @@ class OwnerAccountManagementTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->owner = User::factory()->owner('OWN0001')->create();
+        $this->owner = User::factory()->owner()->create();
     }
 
     public function test_owner_sees_pending_registrations_queue(): void
@@ -25,20 +26,15 @@ class OwnerAccountManagementTest extends TestCase
         $pending = User::factory()->pending()->create(['first_name' => 'Hakim']);
 
         $this->actingAs($this->owner)->get(route('owner.verifications.index'))
-            ->assertOk()
-            ->assertSee('Hakim')
-            ->assertSee('Review account');
+            ->assertOk()->assertSee('Hakim')->assertSee('Review account');
 
         $this->get(route('owner.verifications.show', $pending))
-            ->assertOk()
-            ->assertSee('Requested role')
-            ->assertSee('Confirm decision');
+            ->assertOk()->assertSee('Requested role')->assertSee('Confirm decision');
     }
 
     public function test_empty_queue_shows_empty_state(): void
     {
-        $this->actingAs($this->owner)->get(route('owner.verifications.index'))
-            ->assertSee('No pending registrations');
+        $this->actingAs($this->owner)->get(route('owner.verifications.index'))->assertSee('No pending registrations');
     }
 
     public function test_owner_approves_student_who_can_then_sign_in(): void
@@ -52,59 +48,47 @@ class OwnerAccountManagementTest extends TestCase
 
         $student->refresh();
         $this->assertSame('active', $student->status);
-        $this->assertNull($student->portal_id, 'Students sign in with matric number, not a portal ID');
+        $this->assertSame($this->owner->user_id, $student->verified_by);
+        $this->assertNotNull($student->verified_at);
 
         $this->assertDatabaseHas('audit_logs', [
             'user_id' => $this->owner->user_id,
             'action_performed' => 'account_approved',
-            'target_entity' => 'users',
+            'target_entity' => 'user',
             'target_id' => $student->user_id,
         ]);
+        $this->assertSame(1, UserNotification::where('user_id', $student->user_id)->where('type', 'account_verified')->count());
 
         $this->post('/logout');
-        $this->post('/login', ['login' => '1234567', 'password' => 'password']);
+        $this->post('/login', ['login' => '1234567', 'password' => $this->pw()]);
         $this->assertAuthenticatedAs($student);
     }
 
-    public function test_tc04_owner_approves_admin_and_portal_id_is_assigned(): void
+    public function test_tc04_owner_approves_admin_request_who_then_signs_in_with_email(): void
     {
-        $admin = User::factory()->pending()->create(['role' => 'admin', 'matric_no' => null]);
+        $admin = User::factory()->pending()->create(['role' => 'admin', 'matric_no' => null, 'email' => 'hakim@usim.edu.my']);
 
         $this->actingAs($this->owner)
             ->post(route('owner.verifications.decide', $admin), ['decision' => 'approve'])
-            ->assertSessionHas('success', fn ($m) => str_contains($m, 'ADM0001'));
+            ->assertSessionHas('success');
 
-        $admin->refresh();
-        $this->assertSame('active', $admin->status);
-        $this->assertSame('ADM0001', $admin->portal_id);
+        $this->assertSame('active', $admin->refresh()->status);
 
         $this->post('/logout');
-        $this->post('/login', ['login' => 'ADM0001', 'password' => 'password']);
+        $this->post('/login', ['login' => 'hakim@usim.edu.my', 'password' => $this->pw()]);
         $this->assertAuthenticatedAs($admin);
         $this->get(route('admin.dashboard'))->assertOk();
     }
 
-    public function test_portal_ids_increment(): void
-    {
-        $a = User::factory()->pending()->create(['role' => 'admin', 'matric_no' => null]);
-        $b = User::factory()->pending()->create(['role' => 'admin', 'matric_no' => null]);
-
-        $this->actingAs($this->owner);
-        $this->post(route('owner.verifications.decide', $a), ['decision' => 'approve']);
-        $this->post(route('owner.verifications.decide', $b), ['decision' => 'approve']);
-
-        $this->assertSame('ADM0001', $a->refresh()->portal_id);
-        $this->assertSame('ADM0002', $b->refresh()->portal_id);
-    }
-
-    public function test_owner_rejects_registration(): void
+    public function test_owner_rejects_registration_without_setting_verification_fields(): void
     {
         $student = User::factory()->pending()->create();
 
-        $this->actingAs($this->owner)
-            ->post(route('owner.verifications.decide', $student), ['decision' => 'reject']);
+        $this->actingAs($this->owner)->post(route('owner.verifications.decide', $student), ['decision' => 'reject']);
 
-        $this->assertSame('rejected', $student->refresh()->status);
+        $student->refresh();
+        $this->assertSame('rejected', $student->status);
+        $this->assertNull($student->verified_by);
         $this->assertDatabaseHas('audit_logs', ['action_performed' => 'account_rejected', 'target_id' => $student->user_id]);
     }
 
@@ -112,16 +96,14 @@ class OwnerAccountManagementTest extends TestCase
     {
         $student = User::factory()->pending()->create();
 
-        $this->actingAs($this->owner)
-            ->post(route('owner.verifications.decide', $student), [])
-            ->assertSessionHasErrors('decision');
+        $this->actingAs($this->owner)->post(route('owner.verifications.decide', $student), [])->assertSessionHasErrors('decision');
 
         $this->assertSame('pending', $student->refresh()->status);
     }
 
     public function test_already_decided_account_shows_latest_state_instead_of_deciding_again(): void
     {
-        $student = User::factory()->create(); // already active
+        $student = User::factory()->create();
 
         $this->actingAs($this->owner)
             ->post(route('owner.verifications.decide', $student), ['decision' => 'reject'])
@@ -130,6 +112,17 @@ class OwnerAccountManagementTest extends TestCase
 
         $this->assertSame('active', $student->refresh()->status);
         $this->assertSame(0, AuditLog::where('action_performed', 'account_rejected')->count());
+    }
+
+    public function test_suspended_owner_cannot_verify_accounts(): void
+    {
+        $student = User::factory()->pending()->create();
+        $this->actingAs($this->owner);
+        $this->owner->forceFill(['status' => 'suspended'])->save();
+
+        $this->post(route('owner.verifications.decide', $student), ['decision' => 'approve'])->assertRedirect(route('login'));
+
+        $this->assertSame('pending', $student->refresh()->status);
     }
 
     public function test_owner_suspends_and_reactivates_an_account(): void
@@ -151,7 +144,6 @@ class OwnerAccountManagementTest extends TestCase
     {
         $student = User::factory()->status('suspended')->create();
 
-        // Owner page was loaded when the account was still active.
         $this->actingAs($this->owner)
             ->put(route('owner.users.status', $student), ['expected_status' => 'active', 'status' => 'suspended'])
             ->assertSessionHas('warning');
@@ -168,45 +160,26 @@ class OwnerAccountManagementTest extends TestCase
         $this->assertSame('active', $this->owner->refresh()->status);
     }
 
-    public function test_owner_promotes_student_to_admin_who_then_signs_in_with_portal_id(): void
+    public function test_owner_promotes_student_to_admin(): void
     {
         $student = User::factory()->create(['matric_no' => '1234567']);
 
         $this->actingAs($this->owner)
             ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
             ->assertRedirect(route('owner.users.show', $student))
-            ->assertSessionHas('success', fn ($m) => str_contains($m, 'ADM0001'));
+            ->assertSessionHas('success');
 
-        $student->refresh();
-        $this->assertSame('admin', $student->role);
-        $this->assertSame('ADM0001', $student->portal_id);
+        $this->assertSame('admin', $student->refresh()->role);
         $this->assertDatabaseHas('audit_logs', ['action_performed' => 'account_role_changed', 'target_id' => $student->user_id]);
 
         $this->post('/logout');
-        // Matric number no longer works; portal ID does.
-        $this->post('/login', ['login' => '1234567', 'password' => 'password'])->assertSessionHasErrors('login');
-        $this->post('/login', ['login' => 'ADM0001', 'password' => 'password']);
-        $this->assertAuthenticatedAs($student);
-    }
-
-    public function test_owner_changes_admin_back_to_student_and_portal_id_is_kept_for_reuse(): void
-    {
-        $admin = User::factory()->admin('ADM0003')->create(['matric_no' => '1234568']);
-
-        $this->actingAs($this->owner)
-            ->put(route('owner.users.role', $admin), ['expected_role' => 'admin', 'role' => 'student']);
-
-        $admin->refresh();
-        $this->assertSame('student', $admin->role);
-        $this->assertSame('ADM0003', $admin->portal_id);
-
-        $this->put(route('owner.users.role', $admin), ['expected_role' => 'student', 'role' => 'admin']);
-        $this->assertSame('ADM0003', $admin->refresh()->portal_id);
+        $this->post('/login', ['login' => '1234567', 'password' => $this->pw()]);
+        $this->get(route('home'))->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_admin_without_matric_cannot_become_student(): void
     {
-        $admin = User::factory()->admin()->create(['matric_no' => null]);
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($this->owner)
             ->put(route('owner.users.role', $admin), ['expected_role' => 'admin', 'role' => 'student'])
@@ -251,24 +224,10 @@ class OwnerAccountManagementTest extends TestCase
         $this->assertSame('student', $pending->refresh()->role);
     }
 
-    public function test_non_owners_cannot_change_roles(): void
-    {
-        $student = User::factory()->create();
-
-        $this->actingAs(User::factory()->admin()->create())
-            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
-            ->assertForbidden();
-        $this->actingAs($student)
-            ->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])
-            ->assertForbidden();
-
-        $this->assertSame('student', $student->refresh()->role);
-    }
-
     public function test_manage_users_search_and_filters(): void
     {
         User::factory()->create(['first_name' => 'Zulaikha']);
-        User::factory()->admin('ADM0007')->create(['first_name' => 'Badrul']);
+        User::factory()->admin()->create(['first_name' => 'Badrul']);
 
         $this->actingAs($this->owner);
         $this->get(route('owner.users.index', ['q' => 'Zula']))->assertSee('Zulaikha')->assertDontSee('Badrul');
@@ -287,6 +246,7 @@ class OwnerAccountManagementTest extends TestCase
             $this->get(route('owner.verifications.index'))->assertForbidden();
             $this->post(route('owner.verifications.decide', $pending), ['decision' => 'approve'])->assertForbidden();
             $this->put(route('owner.users.status', $student), ['expected_status' => 'active', 'status' => 'suspended'])->assertForbidden();
+            $this->put(route('owner.users.role', $student), ['expected_role' => 'student', 'role' => 'admin'])->assertForbidden();
         }
 
         $this->assertSame('pending', $pending->refresh()->status);
@@ -321,11 +281,11 @@ class OwnerAccountManagementTest extends TestCase
     {
         $this->post('/register', [
             'first_name' => 'Nur', 'last_name' => 'Iman', 'role' => 'student', 'matric_no' => '1239999',
-            'email' => 'nur@raudah.usim.edu.my', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
+            'email' => 'nur@raudah.usim.edu.my', 'password' => 'Secret123x', 'password_confirmation' => 'Secret123x',
         ]);
 
         foreach (AuditLog::all() as $log) {
-            $this->assertStringNotContainsString('Secret123', json_encode($log->details));
+            $this->assertStringNotContainsString('Secret123x', json_encode($log->details));
         }
     }
 

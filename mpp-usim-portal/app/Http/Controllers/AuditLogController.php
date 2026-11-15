@@ -34,7 +34,9 @@ class AuditLogController extends Controller
         $log->load('user');
 
         $target = null;
-        if ($log->target_entity === 'users' && $log->target_id) {
+        // Only account targets are resolved to a name; other targets show their alias and ID,
+        // so audit access never reveals private record content (e.g. E-Aduan text).
+        if ($log->target_entity === 'user' && $log->target_id) {
             $target = \App\Models\User::find($log->target_id);
         }
 

@@ -6,34 +6,38 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** One-time owner setup command (Journey 7 checkpoint: no public owner registration). */
+/** Controlled initial owner setup: no public owner registration. */
 class CreateOwnerCommandTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_creates_the_first_owner_with_portal_id(): void
+    public function test_creates_the_first_owner_who_signs_in_with_email(): void
     {
-        $this->artisan('portal:create-owner', ['--first-name' => 'Siti', '--last-name' => 'Owner', '--email' => 'owner@raudah.usim.edu.my'])
-            ->expectsQuestion('Password (at least 8 characters, letters and numbers)', 'Owner1234')
-            ->expectsQuestion('Confirm password', 'Owner1234')
-            ->expectsOutputToContain('OWN0001')
+        $this->artisan('portal:create-owner', ['--first-name' => 'Siti', '--last-name' => 'Owner', '--email' => 'owner@usim.edu.my'])
+            ->expectsQuestion('Password (at least 8 characters, letters and numbers)', 'Owner1234x')
+            ->expectsQuestion('Confirm password', 'Owner1234x')
+            ->expectsOutputToContain('owner@usim.edu.my')
             ->assertSuccessful();
 
-        $owner = User::where('email', 'owner@raudah.usim.edu.my')->firstOrFail();
+        $owner = User::where('email', 'owner@usim.edu.my')->firstOrFail();
         $this->assertSame('owner', $owner->role);
         $this->assertSame('active', $owner->status);
-        $this->assertSame('OWN0001', $owner->portal_id);
-        $this->assertDatabaseHas('audit_logs', ['action_performed' => 'owner_created', 'target_id' => $owner->user_id]);
+        // The bootstrap owner is verified by nobody.
+        $this->assertNull($owner->verified_by);
+        $this->assertNull($owner->verified_at);
+        $this->assertDatabaseHas('audit_logs', [
+            'action_performed' => 'owner_created', 'target_entity' => 'user', 'target_id' => $owner->user_id, 'user_id' => null,
+        ]);
 
-        $this->post('/login', ['login' => 'OWN0001', 'password' => 'Owner1234']);
+        $this->post('/login', ['login' => 'owner@usim.edu.my', 'password' => 'Owner1234x']);
         $this->assertAuthenticatedAs($owner);
     }
 
     public function test_refuses_to_run_when_an_owner_exists(): void
     {
-        User::factory()->owner('OWN0001')->create();
+        User::factory()->owner()->create();
 
-        $this->artisan('portal:create-owner', ['--first-name' => 'A', '--last-name' => 'B', '--email' => 'x@raudah.usim.edu.my'])
+        $this->artisan('portal:create-owner', ['--first-name' => 'A', '--last-name' => 'B', '--email' => 'x@usim.edu.my'])
             ->expectsOutputToContain('already exists')
             ->assertFailed();
 
@@ -43,8 +47,8 @@ class CreateOwnerCommandTest extends TestCase
     public function test_rejects_non_usim_email(): void
     {
         $this->artisan('portal:create-owner', ['--first-name' => 'Siti', '--last-name' => 'Owner', '--email' => 'owner@gmail.com'])
-            ->expectsQuestion('Password (at least 8 characters, letters and numbers)', 'Owner1234')
-            ->expectsQuestion('Confirm password', 'Owner1234')
+            ->expectsQuestion('Password (at least 8 characters, letters and numbers)', 'Owner1234x')
+            ->expectsQuestion('Confirm password', 'Owner1234x')
             ->expectsOutputToContain('usim.edu.my')
             ->assertFailed();
 
@@ -53,7 +57,7 @@ class CreateOwnerCommandTest extends TestCase
 
     public function test_rejects_weak_password(): void
     {
-        $this->artisan('portal:create-owner', ['--first-name' => 'Siti', '--last-name' => 'Owner', '--email' => 'owner@raudah.usim.edu.my'])
+        $this->artisan('portal:create-owner', ['--first-name' => 'Siti', '--last-name' => 'Owner', '--email' => 'owner@usim.edu.my'])
             ->expectsQuestion('Password (at least 8 characters, letters and numbers)', 'short')
             ->expectsQuestion('Confirm password', 'short')
             ->assertFailed();

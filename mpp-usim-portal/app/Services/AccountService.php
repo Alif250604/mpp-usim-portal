@@ -3,24 +3,41 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Services\Concerns\ChecksActor;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
- * Account status changes made by the System Owner. All changes happen inside a
- * transaction with a row lock so that two owner actions cannot overwrite each other.
+ * Account changes by the System Owner (blueprint "Accounts" state rules).
+ *
+ *   pending -> active | rejected          (verification; sets verified_by/verified_at)
+ *   active <-> suspended                  (owner only)
+ *   rejected -> active                    (explicit, audited owner reconsideration;
+ *                                          decision kept 16 Nov 2026, no automatic shortcut)
+ *   student <-> admin role change         (owner only; never grants/removes owner)
+ *
+ * Owner accounts cannot be changed through these operations, so at least one
+ * active owner is always preserved. Each change locks the user row, checks the
+ * expected state, and writes business change + audit (+ notification) together.
  */
 class AccountService
 {
-    /**
-     * Approve or reject a pending registration (OWN-03 / AUTH-04).
-     *
-     * @throws StaleAccountException when the account is no longer pending
-     */
+    use ChecksActor;
+
+    public function __construct(private readonly NotificationService $notifications)
+    {
+    }
+
+    /** @throws StaleAccountException when the account is no longer pending */
     public function decideRegistration(User $owner, int $userId, string $decision): User
     {
+        if (! in_array($decision, ['approve', 'reject'], true)) {
+            throw new InvalidArgumentException('Unknown decision.');
+        }
+
         return DB::transaction(function () use ($owner, $userId, $decision) {
+            $owner = $this->requireActive($owner, User::ROLE_OWNER);
+
             /** @var User $user */
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
 
@@ -30,36 +47,35 @@ class AccountService
 
             if ($decision === 'approve') {
                 $user->status = User::STATUS_ACTIVE;
-                $this->assignPortalIdIfNeeded($user);
+                $this->markVerified($user, $owner);
                 $action = 'account_approved';
-            } elseif ($decision === 'reject') {
+            } else {
                 $user->status = User::STATUS_REJECTED;
                 $action = 'account_rejected';
-            } else {
-                throw new RuntimeException('Unknown decision.');
             }
 
             $user->save();
 
-            AuditLogger::log($owner, $action, $user, array_filter([
+            AuditLogger::log($owner, $action, $user, [
                 'role' => $user->role,
-                'from' => User::STATUS_PENDING,
-                'to' => $user->status,
-                'portal_id' => $user->portal_id,
-            ]));
+                'from_status' => User::STATUS_PENDING,
+                'to_status' => $user->status,
+            ]);
+
+            if ($user->status === User::STATUS_ACTIVE) {
+                $this->notifications->notify($user, 'account_verified', ['entity_type' => 'user', 'entity_id' => $user->getKey()]);
+            }
 
             return $user;
         });
     }
 
-    /**
-     * Change the status of an existing (non-pending) account (OWN-05).
-     *
-     * @throws StaleAccountException when the status changed since the owner loaded the page
-     */
+    /** @throws StaleAccountException when the status changed since the owner loaded the page */
     public function changeStatus(User $owner, int $userId, string $expectedStatus, string $newStatus): User
     {
         return DB::transaction(function () use ($owner, $userId, $expectedStatus, $newStatus) {
+            $owner = $this->requireActive($owner, User::ROLE_OWNER);
+
             /** @var User $user */
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
 
@@ -74,38 +90,36 @@ class AccountService
             $from = $user->status;
             $user->status = $newStatus;
 
-            if ($newStatus === User::STATUS_ACTIVE) {
-                $this->assignPortalIdIfNeeded($user);
+            if ($newStatus === User::STATUS_ACTIVE && $user->verified_by === null) {
+                $this->markVerified($user, $owner);
             }
 
             $user->save();
 
             if ($newStatus !== User::STATUS_ACTIVE) {
-                // End any open sessions so access stops immediately.
+                // End open sessions; EnsureAccountIsActive also blocks the next request.
                 DB::table('sessions')->where('user_id', $user->getKey())->delete();
             }
 
-            AuditLogger::log($owner, 'account_status_changed', $user, array_filter([
+            AuditLogger::log($owner, 'account_status_changed', $user, [
                 'role' => $user->role,
-                'from' => $from,
-                'to' => $newStatus,
-                'portal_id' => $user->portal_id,
-            ]));
+                'from_status' => $from,
+                'to_status' => $newStatus,
+            ]);
 
             return $user;
         });
     }
 
     /**
-     * Change an account between Student and MPP Administrator (decided 16 Nov 2026).
-     * The Owner role can never be given or removed here.
-     *
      * @throws StaleAccountException when the role changed since the owner loaded the page
      * @throws InvalidArgumentException when the change is not allowed
      */
     public function changeRole(User $owner, int $userId, string $expectedRole, string $newRole): User
     {
         return DB::transaction(function () use ($owner, $userId, $expectedRole, $newRole) {
+            $owner = $this->requireActive($owner, User::ROLE_OWNER);
+
             /** @var User $user */
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
 
@@ -117,40 +131,28 @@ class AccountService
                 throw new InvalidArgumentException('This role change is not allowed.');
             }
 
-            // Students sign in with their matric number, so one must exist.
+            // Students must have a matric number (also ck_users_student_matric).
             if ($newRole === User::ROLE_STUDENT && ! $user->matric_no) {
-                throw new InvalidArgumentException('This account has no matric number, so it cannot sign in as a student.');
+                throw new InvalidArgumentException('This account has no matric number, so it cannot become a student account.');
             }
 
             $from = $user->role;
             $user->role = $newRole;
-
-            // A portal ID is kept if the account is later changed back, so the same ID is reused.
-            if ($user->status === User::STATUS_ACTIVE) {
-                $this->assignPortalIdIfNeeded($user);
-            }
-
             $user->save();
 
-            // The sign-in identifier changes with the role, so end open sessions.
+            // Permissions change with the role, so end open sessions.
             DB::table('sessions')->where('user_id', $user->getKey())->delete();
 
-            AuditLogger::log($owner, 'account_role_changed', $user, array_filter([
+            AuditLogger::log($owner, 'account_role_changed', $user, [
                 'from_role' => $from,
                 'to_role' => $newRole,
-                'portal_id' => $newRole === User::ROLE_ADMIN ? $user->portal_id : null,
-            ]));
+            ]);
 
             return $user;
         });
     }
 
-    /**
-     * Roles the owner may move an account to. Owner accounts and pending
-     * registrations (decided through verification) are excluded.
-     *
-     * @return list<string>
-     */
+    /** @return list<string> */
     public static function allowedRoleTargets(User $user): array
     {
         if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING) {
@@ -160,13 +162,7 @@ class AccountService
         return $user->role === User::ROLE_STUDENT ? [User::ROLE_ADMIN] : [User::ROLE_STUDENT];
     }
 
-    /**
-     * Statuses the owner may move an account to from the Manage users screen.
-     * Pending accounts go through verification instead, and owner accounts
-     * cannot be changed here (prevents the owner locking themselves out).
-     *
-     * @return list<string>
-     */
+    /** @return list<string> */
     public static function allowedTargets(User $user): array
     {
         if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING) {
@@ -181,10 +177,9 @@ class AccountService
         };
     }
 
-    private function assignPortalIdIfNeeded(User $user): void
+    /** verified_by/verified_at record the successful owner verification (set as a pair). */
+    private function markVerified(User $user, User $owner): void
     {
-        if ($user->role !== User::ROLE_STUDENT && ! $user->portal_id) {
-            $user->portal_id = User::nextPortalId($user->role);
-        }
+        $user->forceFill(['verified_by' => $owner->getKey(), 'verified_at' => now()]);
     }
 }

@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureUserHasRole;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware) {
+        $middleware->alias([
+            'active' => EnsureAccountIsActive::class,
+            'role' => EnsureUserHasRole::class,
+        ]);
+
+        // Signed-out (or expired-session) users are sent to sign in with a clear message.
+        $middleware->redirectGuestsTo(function (Request $request) {
+            if (! $request->expectsJson() && $request->hasSession()) {
+                $request->session()->flash('status', 'Please sign in to continue.');
+            }
+
+            return route('login');
+        });
+
+        // Signed-in users visiting sign-in/registration go to their own dashboard.
+        $middleware->redirectUsersTo(fn () => route('home'));
+    })
+    ->withExceptions(function (Exceptions $exceptions) {
+        //
+    })->create();

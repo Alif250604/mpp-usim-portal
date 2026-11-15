@@ -1,0 +1,63 @@
+@extends('layouts.app')
+
+@section('title', 'Audit log')
+
+@section('content')
+    <h1 class="h3 page-title mb-1">Audit log</h1>
+    <p class="text-secondary mb-4">Recorded actions with the user responsible and the time. Passwords and other secrets are never recorded.</p>
+
+    <form method="GET" action="{{ route('audit.index') }}" class="card card-body mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label for="action" class="form-label">Action</label>
+                <select id="action" name="action" class="form-select">
+                    <option value="">All actions</option>
+                    @foreach ($actions as $action)
+                        <option value="{{ $action }}" @selected(($filters['action'] ?? '') === $action)>{{ \App\Models\AuditLog::actionLabel($action) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                <a href="{{ route('audit.index') }}" class="btn btn-outline-secondary flex-fill">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    @if ($logs->isEmpty())
+        <div class="card card-body text-center py-5">
+            <h2 class="h5">No entries</h2>
+            <p class="text-secondary mb-0">No recorded actions match this filter.</p>
+        </div>
+    @else
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-stack mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col">Date and time</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">User responsible</th>
+                        <th scope="col">Target</th>
+                        <th scope="col"><span class="visually-hidden">Details</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($logs as $log)
+                        <tr>
+                            <td data-label="Date and time">{{ $log->timestamp->format('d M Y, g:i:s A') }}</td>
+                            <td data-label="Action">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
+                            <td data-label="User responsible">{{ $log->user?->fullName() ?? 'System' }}</td>
+                            <td data-label="Target">{{ $log->target_entity ? $log->target_entity.' #'.$log->target_id : '—' }}</td>
+                            <td class="cell-actions text-end">
+                                <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">View log details</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mt-3">{{ $logs->links() }}</div>
+    @endif
+@endsection

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') · MPP USIM Portal</title>
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+@php
+    $authUser = auth()->user();
+    $nav = [];
+    if ($authUser) {
+        $nav = match ($authUser->role) {
+            'student' => [
+                ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
+            ],
+            'admin' => [
+                ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+                ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
+            ],
+            'owner' => [
+                ['label' => 'Dashboard', 'route' => 'owner.dashboard', 'active' => 'owner.dashboard'],
+                ['label' => 'Verify new users', 'route' => 'owner.verifications.index', 'active' => 'owner.verifications.*'],
+                ['label' => 'Manage users', 'route' => 'owner.users.*', 'active' => 'owner.users.*', 'href' => route('owner.users.index')],
+                ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
+            ],
+            default => [],
+        };
+    }
+@endphp
+
+<a href="#main" class="visually-hidden-focusable btn btn-light position-absolute m-2">Skip to main content</a>
+
+<nav class="navbar navbar-expand-lg navbar-mpp" aria-label="Main navigation">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{{ $authUser ? route('home') : route('login') }}">
+            <span class="brand-mark" aria-hidden="true">MPP</span>
+            <span>MPP USIM Portal</span>
+        </a>
+        @if ($authUser)
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false">
+                <span class="navbar-toggler-icon"></span>
+                <span class="ms-1">Menu</span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    @foreach ($nav as $item)
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs($item['active']) ? 'active' : '' }}"
+                               @if (request()->routeIs($item['active'])) aria-current="page" @endif
+                               href="{{ $item['href'] ?? route($item['route']) }}">{{ $item['label'] }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+                <div class="d-lg-flex align-items-center gap-3 py-2 py-lg-0">
+                    <div class="user-chip mb-2 mb-lg-0">
+                        {{ $authUser->fullName() }}
+                        <span class="d-block d-lg-inline small">({{ \App\Models\User::roleLabel($authUser->role) }} · {{ $authUser->loginIdentifier() }})</span>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+                    </form>
+                </div>
+            </div>
+        @endif
+    </div>
+</nav>
+
+<main id="main" class="container py-4">
+    @include('partials.flash')
+    @yield('content')
+</main>
+
+<footer class="site-footer container py-3 border-top">
+    Majlis Perwakilan Pelajar · Universiti Sains Islam Malaysia
+</footer>
+
+<script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/app.js') }}"></script>
+</body>
+</html>

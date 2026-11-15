@@ -1,0 +1,65 @@
+@extends('layouts.app')
+
+@section('title', 'Audit entry')
+
+@section('content')
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('audit.index') }}">Audit log</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Entry #{{ $log->log_id }}</li>
+        </ol>
+    </nav>
+
+    <h1 class="h3 page-title mb-4">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</h1>
+
+    <div class="card" style="max-width: 48rem">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Date and time</dt>
+                <dd class="col-sm-8">{{ $log->timestamp->format('d M Y, g:i:s A') }}</dd>
+
+                <dt class="col-sm-4">User responsible</dt>
+                <dd class="col-sm-8">
+                    @if ($log->user)
+                        {{ $log->user->fullName() }}
+                        <span class="text-secondary">({{ \App\Models\User::roleLabel($log->user->role) }} · {{ $log->user->loginIdentifier() ?? 'no ID' }})</span>
+                    @else
+                        System
+                    @endif
+                </dd>
+
+                <dt class="col-sm-4">Action</dt>
+                <dd class="col-sm-8"><code>{{ $log->action_performed }}</code></dd>
+
+                <dt class="col-sm-4">Target</dt>
+                <dd class="col-sm-8">
+                    @if ($target)
+                        {{ $target->fullName() }} ({{ \App\Models\User::roleLabel($target->role) }})
+                        @if (auth()->user()->role === 'owner')
+                            · <a href="{{ route('owner.users.show', $target) }}">Open account</a>
+                        @endif
+                    @elseif ($log->target_entity)
+                        {{ $log->target_entity }} #{{ $log->target_id }}
+                    @else
+                        —
+                    @endif
+                </dd>
+
+                <dt class="col-sm-4">Details</dt>
+                <dd class="col-sm-8 mb-0">
+                    @if (empty($log->details))
+                        —
+                    @else
+                        <ul class="list-unstyled mb-0">
+                            @foreach ($log->details as $key => $value)
+                                <li><span class="text-secondary">{{ str_replace('_', ' ', $key) }}:</span> {{ is_scalar($value) ? $value : json_encode($value) }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <a href="{{ route('audit.index') }}" class="btn btn-outline-primary mt-3">Back to audit log</a>
+@endsection

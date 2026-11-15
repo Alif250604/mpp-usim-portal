@@ -1,0 +1,92 @@
+@extends('layouts.auth')
+
+@section('title', 'Create account')
+
+@php
+    $field = function (string $name) use ($errors) {
+        return $errors->has($name) ? 'is-invalid' : '';
+    };
+@endphp
+
+@section('content')
+    <h1 class="h4 page-title mb-1">Create account</h1>
+    <p class="text-secondary mb-4">
+        All fields are required unless marked optional. Your account stays <strong>pending</strong> until the System Owner verifies it.
+    </p>
+
+    @if ($errors->any())
+        <div class="alert alert-danger" role="alert">
+            Please correct the {{ $errors->count() === 1 ? 'field' : $errors->count().' fields' }} marked below.
+        </div>
+    @endif
+
+    <form method="POST" action="{{ route('register.store') }}" novalidate>
+        @csrf
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label for="first_name" class="form-label">First name</label>
+                <input type="text" id="first_name" name="first_name" value="{{ old('first_name') }}"
+                       class="form-control {{ $field('first_name') }}" autocomplete="given-name" maxlength="100" required>
+                @error('first_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+            <div class="col-sm-6">
+                <label for="last_name" class="form-label">Last name</label>
+                <input type="text" id="last_name" name="last_name" value="{{ old('last_name') }}"
+                       class="form-control {{ $field('last_name') }}" autocomplete="family-name" maxlength="100" required>
+                @error('last_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+        </div>
+
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6 mb-2">Account type</legend>
+            @foreach (['student' => 'Student', 'admin' => 'MPP Administrator'] as $value => $label)
+                <div class="form-check">
+                    <input class="form-check-input {{ $field('role') }}" type="radio" name="role" id="role_{{ $value }}"
+                           value="{{ $value }}" @checked(old('role', 'student') === $value)>
+                    <label class="form-check-label" for="role_{{ $value }}">{{ $label }}</label>
+                </div>
+            @endforeach
+            <div class="form-text">MPP administrator accounts receive a portal ID for signing in once they are approved.</div>
+            @error('role') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+        </fieldset>
+
+        <div class="mb-3">
+            <label for="matric_no" class="form-label">Matric number</label>
+            <input type="text" id="matric_no" name="matric_no" value="{{ old('matric_no') }}"
+                   class="form-control {{ $field('matric_no') }}" maxlength="20" autocapitalize="characters"
+                   aria-describedby="matric-help">
+            <div id="matric-help" class="form-text">Required for students. Optional for MPP administrators.</div>
+            @error('matric_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" id="email" name="email" value="{{ old('email') }}"
+                   class="form-control {{ $field('email') }}" autocomplete="email" maxlength="255" required>
+            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" name="password"
+                   class="form-control {{ $field('password') }}" autocomplete="new-password" required
+                   aria-describedby="password-help">
+            <div id="password-help" class="form-text">At least 8 characters, including letters and numbers.</div>
+            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
+
+        <div class="mb-4">
+            <label for="password_confirmation" class="form-label">Confirm password</label>
+            <input type="password" id="password_confirmation" name="password_confirmation"
+                   class="form-control" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" data-loading-text="Submitting…">Submit registration</button>
+    </form>
+
+    <hr class="my-4">
+    <p class="mb-0 text-center">
+        Already registered? <a href="{{ route('login') }}" class="fw-semibold">Back to sign in</a>
+    </p>
+@endsection

@@ -1,0 +1,103 @@
+@extends('layouts.app')
+
+@section('title', 'Account status')
+
+@section('content')
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('owner.users.index') }}">Manage users</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $user->fullName() }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <h1 class="h3 page-title mb-0">{{ $user->fullName() }}</h1>
+        @include('partials.status-badge', ['status' => $user->status])
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-header">Account details</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Role</dt>
+                        <dd class="col-sm-8">{{ \App\Models\User::roleLabel($user->role) }}</dd>
+                        <dt class="col-sm-4">Current status</dt>
+                        <dd class="col-sm-8">@include('partials.status-badge', ['status' => $user->status])</dd>
+                        <dt class="col-sm-4">Matric number</dt>
+                        <dd class="col-sm-8">{{ $user->matric_no ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Portal ID</dt>
+                        <dd class="col-sm-8">{{ $user->portal_id ?? ($user->role === 'student' ? 'Not applicable' : 'Not assigned') }}</dd>
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
+                        <dt class="col-sm-4">Registered</dt>
+                        <dd class="col-sm-8 mb-0">{{ $user->created_at->format('d M Y, g:i A') }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Account history</div>
+                @if ($history->isEmpty())
+                    <div class="card-body text-secondary">No account actions recorded.</div>
+                @else
+                    <ul class="list-group list-group-flush">
+                        @foreach ($history as $log)
+                            <li class="list-group-item">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <strong>{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</strong>
+                                    <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->format('d M Y, g:i A') }}</a>
+                                </div>
+                                <div class="small text-secondary">
+                                    By {{ $log->user?->fullName() ?? 'System' }}
+                                    @if (isset($log->details['from'], $log->details['to']))
+                                        · {{ ucfirst($log->details['from']) }} → {{ ucfirst($log->details['to']) }}
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Change access</div>
+                <div class="card-body">
+                    @if ($user->status === 'pending')
+                        <p class="mb-3">This registration has not been verified yet.</p>
+                        <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary w-100">Review registration</a>
+                    @elseif ($user->role === 'owner')
+                        <p class="text-secondary mb-0">System Owner accounts cannot be changed from this screen.</p>
+                    @elseif (empty($targets))
+                        <p class="text-secondary mb-0">No status changes are available for this account.</p>
+                    @else
+                        <form method="POST" action="{{ route('owner.users.status', $user) }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="expected_status" value="{{ $user->status }}">
+                            <p>Current status: @include('partials.status-badge', ['status' => $user->status])</p>
+                            <div class="mb-3">
+                                <label for="status" class="form-label">New status</label>
+                                <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
+                                    @foreach ($targets as $target)
+                                        <option value="{{ $target }}">
+                                            {{ \App\Models\User::statusLabel($target) }}
+                                            — {{ $target === 'active' ? 'allow sign-in' : 'block sign-in' }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100"
+                                    data-confirm="Change the account status for {{ $user->fullName() }}?"
+                                    data-loading-text="Saving…">Save account status</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection

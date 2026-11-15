@@ -15,9 +15,11 @@
         $nav = match ($authUser->role) {
             'student' => [
                 ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
+                ['label' => 'My proposals', 'route' => 'proposals.index', 'active' => 'proposals.*'],
             ],
             'admin' => [
                 ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+                ['label' => 'Event proposals', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
             'owner' => [

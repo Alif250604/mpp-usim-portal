@@ -175,10 +175,27 @@ class ProposalService
         });
     }
 
-    /** Owning student resubmits after a revision request: version + 1, back to pending. */
-    public function resubmit(User $student, int $proposalId, int $expectedVersion, array $data, UploadedFile $document): Proposal
+    /**
+     * Owning student resubmits after a revision request: version + 1, back to pending.
+     *
+     * With a new $document, that file becomes the new version's Kertas Kerja.
+     * Without one, the previous version's file(s) are reused as IMMUTABLE COPIES
+     * under new private paths (blueprint): old rows/files are never moved.
+     */
+    public function resubmit(User $student, int $proposalId, int $expectedVersion, array $data, ?UploadedFile $document = null): Proposal
     {
-        $staged = [$this->files->stage($document, 'proposal')];
+        if ($document) {
+            $staged = [$this->files->stage($document, 'proposal')];
+        } else {
+            $previous = Proposal::query()->whereKey($proposalId)->firstOrFail()->attachments()
+                ->where('submission_version', $expectedVersion)->orderBy('attachment_id')->get();
+
+            if ($previous->isEmpty()) {
+                throw new InvalidTransitionException('Please attach the Kertas Kerja document.');
+            }
+
+            $staged = $this->files->stageCopies($previous->all(), 'proposal');
+        }
 
         return $this->files->withStaged($staged, function () use ($student, $proposalId, $expectedVersion, $data, $staged) {
             $student = $this->requireActive($student, User::ROLE_STUDENT);
@@ -201,8 +218,10 @@ class ProposalService
                 'last_submitted_at' => now(),
             ])->save();
 
-            // New immutable file for the new version; earlier files stay untouched.
-            $this->files->record($student, $proposal, $staged[0], $proposal->submission_version);
+            // New immutable file(s) for the new version; earlier files stay untouched.
+            foreach ($staged as $file) {
+                $this->files->record($student, $proposal, $file, $proposal->submission_version);
+            }
 
             AuditLogger::log($student, 'proposal_resubmitted', $proposal, [
                 'from_status' => ProposalStatus::RevisionRequested->value,

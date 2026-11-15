@@ -1,0 +1,97 @@
+@extends('layouts.app')
+
+@section('title', 'Proposal review')
+
+@section('content')
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('admin.proposals.index') }}">Event proposals</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ $proposal->title }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <h1 class="h3 page-title mb-0">{{ $proposal->title }}</h1>
+        @include('partials.proposal-status', ['status' => $proposal->status])
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-header">Applicant</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Name</dt>
+                        <dd class="col-sm-8">{{ $proposal->user->fullName() }}</dd>
+                        <dt class="col-sm-4">Matric number</dt>
+                        <dd class="col-sm-8">{{ $proposal->user->matric_no ?? '—' }}</dd>
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8 mb-0 text-break">{{ $proposal->user->email }}</dd>
+                    </dl>
+                </div>
+            </div>
+            @include('proposals.partials.details')
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header">Decision</div>
+                <div class="card-body">
+                    @if (! $proposal->isReviewable())
+                        <p class="mb-0">
+                            @if ($proposal->status === \App\Enums\ProposalStatus::RevisionRequested)
+                                Waiting for the student to resubmit a corrected version. No decision can be made until then.
+                            @else
+                                The final decision has been recorded. This workflow has ended.
+                            @endif
+                        </p>
+                    @else
+                        @if ($proposal->status === \App\Enums\ProposalStatus::Pending)
+                            <form method="POST" action="{{ route('admin.proposals.start-review', $proposal) }}" class="mb-3">
+                                @csrf
+                                <input type="hidden" name="expected_version" value="{{ $proposal->submission_version }}">
+                                <button type="submit" class="btn btn-outline-primary w-100" data-loading-text="Starting…">Start review</button>
+                                <div class="form-text">Optional: marks the proposal Under Review so the student sees it is being looked at.</div>
+                            </form>
+                        @endif
+
+                        <form method="POST" action="{{ route('admin.proposals.decide', $proposal) }}" novalidate>
+                            @csrf
+                            {{-- The decision applies only to the status and version shown on this page. --}}
+                            <input type="hidden" name="expected_status" value="{{ $proposal->status->value }}">
+                            <input type="hidden" name="expected_version" value="{{ $proposal->submission_version }}">
+
+                            <fieldset class="mb-3">
+                                <legend class="form-label fs-6">Decision for version {{ $proposal->submission_version }}</legend>
+                                @foreach (['approved' => 'Approve', 'revision_requested' => 'Request revision', 'rejected' => 'Reject'] as $value => $label)
+                                    <div class="form-check mb-1">
+                                        <input class="form-check-input @error('decision') is-invalid @enderror" type="radio" name="decision"
+                                               id="decision_{{ $value }}" value="{{ $value }}" @checked(old('decision') === $value)>
+                                        <label class="form-check-label" for="decision_{{ $value }}">{{ $label }}</label>
+                                    </div>
+                                @endforeach
+                                @error('decision') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                            </fieldset>
+
+                            <div class="mb-3">
+                                <label for="comments" class="form-label">Comment for the student</label>
+                                <textarea id="comments" name="comments" rows="4" maxlength="5000"
+                                          aria-describedby="comments-help"
+                                          class="form-control @error('comments') is-invalid @enderror">{{ old('comments') }}</textarea>
+                                <div id="comments-help" class="form-text">Required for Request revision and Reject. Optional for Approve.</div>
+                                @error('comments') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" data-loading-text="Saving decision…"
+                                    data-confirm="Save this decision? It is recorded permanently and the student is notified.">Submit decision</button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+
+            @include('proposals.partials.history', ['showReviewer' => true])
+        </div>
+    </div>
+
+    <a href="{{ route('admin.proposals.index') }}" class="btn btn-outline-primary mt-4">Back to event proposals</a>
+@endsection

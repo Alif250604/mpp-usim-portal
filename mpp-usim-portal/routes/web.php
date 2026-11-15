@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ProposalReviewController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Student\ProposalController as StudentProposalController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -29,11 +31,27 @@ Route::middleware(['auth', 'active'])->group(function () {
     // AUTH-06 Student home
     Route::middleware('role:student')->group(function () {
         Route::get('/student', [HomeController::class, 'student'])->name('student.home');
+
+        // Journey 2: PROP-01, 02, 04, 05, 06
+        Route::get('/proposals', [StudentProposalController::class, 'index'])->name('proposals.index');
+        Route::get('/proposals/new', [StudentProposalController::class, 'create'])->name('proposals.create');
+        Route::post('/proposals', [StudentProposalController::class, 'store'])
+            ->middleware('throttle:20,1')->name('proposals.store');
+        Route::get('/proposals/{proposal}', [StudentProposalController::class, 'show'])->name('proposals.show');
+        Route::get('/proposals/{proposal}/revise', [StudentProposalController::class, 'edit'])->name('proposals.edit');
+        Route::post('/proposals/{proposal}/resubmit', [StudentProposalController::class, 'resubmit'])
+            ->middleware('throttle:20,1')->name('proposals.resubmit');
     });
 
     // MPP Administrator
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin', [HomeController::class, 'admin'])->name('admin.dashboard');
+
+        // Journey 2: PROP-03
+        Route::get('/admin/proposals', [ProposalReviewController::class, 'index'])->name('admin.proposals.index');
+        Route::get('/admin/proposals/{proposal}', [ProposalReviewController::class, 'show'])->name('admin.proposals.show');
+        Route::post('/admin/proposals/{proposal}/start-review', [ProposalReviewController::class, 'startReview'])->name('admin.proposals.start-review');
+        Route::post('/admin/proposals/{proposal}/decision', [ProposalReviewController::class, 'decide'])->name('admin.proposals.decide');
     });
 
     // OWN-01 .. OWN-05 System Owner

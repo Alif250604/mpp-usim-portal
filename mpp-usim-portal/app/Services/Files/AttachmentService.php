@@ -109,6 +109,36 @@ class AttachmentService
     }
 
     /**
+     * Reuse existing stored files for a new submission version by copying them to
+     * new random private paths (stored files are immutable; never re-pointed).
+     *
+     * @param  list<Attachment>  $attachments
+     * @return list<StagedFile>
+     */
+    public function stageCopies(array $attachments, string $module): array
+    {
+        $staged = [];
+
+        try {
+            foreach ($attachments as $attachment) {
+                $extension = pathinfo($attachment->storage_path, PATHINFO_EXTENSION);
+                $path = sprintf('%s/%s/%s.%s', $module, now()->format('Y/m'), Str::uuid(), $extension);
+
+                if (! $this->disk()->exists($attachment->storage_path) || ! $this->disk()->copy($attachment->storage_path, $path)) {
+                    throw new InvalidUploadException('The previous document could not be reused. Please attach it again.');
+                }
+
+                $staged[] = new StagedFile($path, $attachment->file_name, $attachment->mime_type, $attachment->file_size);
+            }
+        } catch (Throwable $e) {
+            $this->discard(...$staged);
+            throw $e;
+        }
+
+        return $staged;
+    }
+
+    /**
      * Insert attachment metadata for an existing parent. Call inside the
      * business transaction (the parent row should already be locked or new).
      */

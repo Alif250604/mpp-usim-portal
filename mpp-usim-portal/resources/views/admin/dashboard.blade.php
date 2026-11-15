@@ -7,10 +7,21 @@
     <p class="text-secondary mb-4">Signed in as {{ auth()->user()->fullName() }} ({{ auth()->user()->email }}).</p>
 
     @php
-        $modules = ['Event proposals', 'Letterhead requests', 'Announcements', 'Volunteer programs', 'E-Aduan'];
+        $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
+        $modules = ['Letterhead requests', 'Announcements', 'Volunteer programs', 'E-Aduan'];
     @endphp
 
     <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-4">
+            <div class="card stat-card module-tile {{ $awaiting ? 'border-warning' : '' }}">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">Event proposals</h2>
+                    <div class="stat-value">{{ $awaiting }}</div>
+                    <div class="small text-secondary mb-2">awaiting a decision</div>
+                    <a href="{{ route('admin.proposals.index') }}" class="btn btn-primary btn-sm">Review proposals</a>
+                </div>
+            </div>
+        </div>
         @foreach ($modules as $module)
             <div class="col-sm-6 col-lg-4">
                 <div class="card module-tile is-unavailable">

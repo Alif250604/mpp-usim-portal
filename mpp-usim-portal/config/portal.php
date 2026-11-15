@@ -19,6 +19,16 @@ return [
     | registrations, accounts and audit logs are NOT deleted.
     | Run by `php artisan portal:prune-temporary` (scheduled daily).
     */
+    /*
+    | Event proposal categories (Journey 2 form).
+    | PROVISIONAL: the thesis stores category as free text (VARCHAR) and gives no
+    | official list. Confirm these with the MPP before release.
+    */
+    'proposal_categories' => [
+        'Academic', 'Community Service', 'Sports', 'Religious', 'Cultural',
+        'Entrepreneurship', 'Leadership', 'Welfare', 'Other',
+    ],
+
     'retention' => [
         'temporary_days' => 7,
     ],

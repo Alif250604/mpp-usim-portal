@@ -40,6 +40,12 @@ main { flex: 1 0 auto; }
     --bs-btn-active-bg: var(--mpp-navy-dark);
 }
 
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--mpp-navy);
+    --bs-nav-link-color: var(--mpp-navy);
+    --bs-nav-link-hover-color: var(--mpp-navy-dark);
+}
+
 /* Visible keyboard focus everywhere */
 a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
     outline: 3px solid var(--mpp-gold);

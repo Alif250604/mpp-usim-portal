@@ -17,7 +17,7 @@
 
         // 'route' => null means the module is built in a later journey.
         $modules = [
-            ['title' => 'Latest announcements', 'text' => 'Official MPP notices for the student body.', 'action' => 'View announcements', 'route' => null],
+            ['title' => 'Campus announcements', 'text' => 'Browse every current official MPP notice.', 'action' => 'View announcements', 'route' => 'announcements.index'],
             ['title' => 'My proposals', 'text' => 'Submit Kertas Kerja and track their review status.', 'action' => 'Open my proposals', 'route' => 'proposals.index'],
             ['title' => 'Letterhead requests', 'text' => 'Request an official MPP letterhead and download it once issued.', 'action' => 'Open letterhead', 'route' => null],
             ['title' => 'Volunteer programs', 'text' => 'Find MPP programs that need volunteers and register.', 'action' => 'Browse programs', 'route' => null],
@@ -31,6 +31,26 @@
             <a href="{{ route('proposals.index') }}" class="btn btn-sm btn-primary">View my proposals</a>
         </div>
     @endif
+
+    @php $latest = \App\Models\Announcement::query()->activeFeed()->limit(3)->get(); @endphp
+    <section class="card mb-4" aria-labelledby="latest-heading">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 id="latest-heading" class="h6 mb-0">Latest announcements</h2>
+            <a href="{{ route('announcements.index') }}" class="small">View all</a>
+        </div>
+        @if ($latest->isEmpty())
+            <div class="card-body text-secondary">No announcements right now.</div>
+        @else
+            <ul class="list-group list-group-flush">
+                @foreach ($latest as $a)
+                    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                        <a href="{{ route('announcements.show', $a) }}" class="fw-semibold">{{ $a->title }}</a>
+                        <span class="small text-secondary">{{ $a->published_at->local()->format('d M Y') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
 
     <div class="row g-3">
         @foreach ($modules as $module)

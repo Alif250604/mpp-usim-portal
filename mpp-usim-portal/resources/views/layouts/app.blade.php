@@ -15,17 +15,20 @@
         $nav = match ($authUser->role) {
             'student' => [
                 ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
+                ['label' => 'Announcements', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'My proposals', 'route' => 'proposals.index', 'active' => 'proposals.*'],
             ],
             'admin' => [
                 ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
                 ['label' => 'Event proposals', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
+                ['label' => 'Announcements', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
             'owner' => [
                 ['label' => 'Dashboard', 'route' => 'owner.dashboard', 'active' => 'owner.dashboard'],
                 ['label' => 'Verify new users', 'route' => 'owner.verifications.index', 'active' => 'owner.verifications.*'],
                 ['label' => 'Manage users', 'route' => 'owner.users.*', 'active' => 'owner.users.*', 'href' => route('owner.users.index')],
+                ['label' => 'Announcements', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
             default => [],
@@ -58,9 +61,11 @@
                     @endforeach
                 </ul>
                 <div class="d-lg-flex align-items-center gap-3 py-2 py-lg-0">
-                    <div class="user-chip mb-2 mb-lg-0">
-                        {{ $authUser->fullName() }}
-                        <span class="d-block d-lg-inline small">({{ \App\Models\User::roleLabel($authUser->role) }} · {{ $authUser->loginIdentifier() }})</span>
+                    <div class="user-chip mb-2 mb-lg-0 text-lg-end" title="{{ $authUser->loginIdentifier() }}">
+                        <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
+                        <span class="d-block small">
+                            {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-lg-none"> · {{ $authUser->loginIdentifier() }}</span>
+                        </span>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

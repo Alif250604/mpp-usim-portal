@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\ProposalReviewController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Student\ProposalController as StudentProposalController;
 use App\Http\Controllers\DownloadController;
@@ -52,7 +54,19 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/proposals/{proposal}', [ProposalReviewController::class, 'show'])->name('admin.proposals.show');
         Route::post('/admin/proposals/{proposal}/start-review', [ProposalReviewController::class, 'startReview'])->name('admin.proposals.start-review');
         Route::post('/admin/proposals/{proposal}/decision', [ProposalReviewController::class, 'decide'])->name('admin.proposals.decide');
+
+        // Journey 4: ANN-01, ANN-02, ANN-05
+        Route::get('/admin/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
+        Route::get('/admin/announcements/new', [AdminAnnouncementController::class, 'create'])->name('admin.announcements.create');
+        Route::post('/admin/announcements', [AdminAnnouncementController::class, 'store'])->name('admin.announcements.store');
+        Route::get('/admin/announcements/{announcement}/edit', [AdminAnnouncementController::class, 'edit'])->name('admin.announcements.edit');
+        Route::put('/admin/announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('admin.announcements.update');
+        Route::post('/admin/announcements/{announcement}/archive', [AdminAnnouncementController::class, 'archive'])->name('admin.announcements.archive');
     });
+
+    // Journey 4: ANN-03, ANN-04 — every active role reads the feed (thesis Table 4.1).
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
 
     // OWN-01 .. OWN-05 System Owner
     Route::middleware('role:owner')->prefix('owner')->name('owner.')->group(function () {

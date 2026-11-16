@@ -104,6 +104,12 @@ Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-impl
 - **Targets (Table 5.2 placeholder; confirm with supervisor):** 95% of requests under **3 s**, error rate under **1%** at 50 users.
 - **Report:** JMeter HTML dashboard (`jmeter -n -t plan.jmx -l results.jtl -e -o report/`) and the test machine's specification.
 
+**Test plan ready (16 Nov 2026):** `mpp-usim-portal/tests/Performance/`. It contains the plan, the run script, `PerformanceSeeder` (works only on `*_perf` databases), and a README with the procedure.
+
+Smoke check: 2 users for 30 s per scenario, against `php -S` on the disposable `mpp_usim_portal_perf` database. All three scenarios ran with **0 % errors**, and their checks confirmed real sign-ins, pages and saved proposals.
+
+These smoke numbers are **not results**. The real 50-user runs still need the agreed test server or Apache.
+
 ## Part D: User acceptance testing (thesis 3.5.4)
 
 ### D1. Participants and ethics

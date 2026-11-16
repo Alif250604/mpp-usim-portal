@@ -65,7 +65,7 @@ class ProposalService
             $this->notifications->notifyActiveAdmins('proposal_submitted', $this->ref($proposal));
 
             return $proposal;
-        });
+        }, $student);
     }
 
     /** Explicit "Start review" — the only way into under_review. Opening a page never changes status. */
@@ -231,7 +231,7 @@ class ProposalService
             $this->notifications->notifyActiveAdmins('proposal_resubmitted', $this->ref($proposal));
 
             return $proposal;
-        });
+        }, $student);
     }
 
     private function lock(int $proposalId): Proposal

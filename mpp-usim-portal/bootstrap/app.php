@@ -15,8 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Global, so error pages (403/404/419/500) carry the headers too.
-        $middleware->append(SecurityHeaders::class);
+        // Global and OUTERMOST (prepend), so every response carries the headers, including error
+        // responses produced by other global middleware such as the 413 from ValidatePostSize
+        // (found 17 Nov 2026: appended last, it never saw those responses).
+        $middleware->prepend(SecurityHeaders::class);
 
         // Same CSRF check, without the script-readable XSRF-TOKEN cookie (Nikto finding).
         $middleware->web(replace: [

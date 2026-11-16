@@ -42,7 +42,7 @@ class HomeController extends Controller
                 ->groupBy('role', 'status')
                 ->get(),
             'recentLogs' => AuditLog::with('user')
-                ->whereIn('action_performed', ['account_approved', 'account_rejected', 'account_status_changed', 'account_role_changed', 'account_registered', 'owner_created'])
+                ->whereIn('action_performed', ['account_approved', 'account_rejected', 'account_identifiers_released', 'account_status_changed', 'account_role_changed', 'account_registered', 'owner_created'])
                 ->latest('timestamp')->latest('log_id')
                 ->limit(5)->get(),
         ]);

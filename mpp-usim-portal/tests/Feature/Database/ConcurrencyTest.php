@@ -116,6 +116,30 @@ class ConcurrencyTest extends TestCase
         $this->assertSame(1, \App\Models\AuditLog::where('action_performed', 'announcement_updated')->count(), 'only the winning edit is audited');
     }
 
+    /** Review 17 Nov 2026: two uploads from one account at the same instant cannot overshoot the allowance together. */
+    public function test_concurrent_uploads_near_the_allowance_store_only_what_fits(): void
+    {
+        $student = User::factory()->create();
+        $root = sys_get_temp_dir().DIRECTORY_SEPARATOR.'mpp-quota-'.getmypid().'-'.uniqid();
+        mkdir($root);
+        $pdf = $root.DIRECTORY_SEPARATOR.'source.pdf';
+        file_put_contents($pdf, "%PDF-1.4\n".str_repeat('0', 60 * 1024 - 9)); // 60 KB; allowance 100 KB fits one
+
+        try {
+            $args = ['student_id' => $student->user_id, 'storage_root' => $root.DIRECTORY_SEPARATOR.'store', 'quota_kb' => 100, 'pdf' => $pdf];
+            $results = $this->race('aduan_submit', [$args, $args, $args]);
+
+            $this->assertSame(['ok' => 1, 'over_quota' => 2], $this->counts($results), json_encode($results));
+            $this->assertSame(1, \App\Models\EAduan::where('user_id', $student->user_id)->count());
+            $this->assertSame(60 * 1024, (int) \App\Models\Attachment::where('uploaded_by', $student->user_id)->sum('file_size'));
+
+            $stored = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.DIRECTORY_SEPARATOR.'store', \FilesystemIterator::SKIP_DOTS));
+            $this->assertSame(1, iterator_count($stored), 'refused uploads left no files behind');
+        } finally {
+            \Illuminate\Support\Facades\File::deleteDirectory($root);
+        }
+    }
+
     /** Check 11: many students compete for the last place; exactly one gets it. */
     public function test_students_racing_for_the_final_slot_yield_exactly_one_registration(): void
     {

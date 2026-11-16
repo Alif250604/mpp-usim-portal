@@ -71,6 +71,23 @@ try {
             $result = 'ok';
             break;
 
+        case 'aduan_submit':
+            // Private storage goes to a throwaway folder; the quota is the test's value.
+            config([
+                'filesystems.disks.local.root' => $args['storage_root'],
+                'portal.quota.per_account_kb' => $args['quota_kb'],
+            ]);
+            $tmp = tempnam(sys_get_temp_dir(), 'pdf');
+            copy($args['pdf'], $tmp);
+            App\Models\Attachment::creating($hold); // keep the transaction (and quota lock) open a little longer
+            app(App\Services\EAduanService::class)->submit(
+                User::findOrFail($args['student_id']),
+                ['title' => 'Parallel upload', 'description' => 'Concurrent quota check.', 'category' => 'Other'],
+                [new Illuminate\Http\UploadedFile($tmp, 'evidence.pdf', 'application/pdf', null, true)],
+            );
+            $result = 'ok';
+            break;
+
         case 'register':
             VolunteerRegistration::saving($hold);
             app(VolunteerService::class)->register(User::findOrFail($args['student_id']), $args['program_id']);
@@ -86,6 +103,8 @@ try {
     $result = 'full';
 } catch (AlreadyRegisteredException) {
     $result = 'already';
+} catch (App\Exceptions\Domain\InvalidUploadException $e) {
+    $result = str_contains($e->getMessage(), 'storage allowance') ? 'over_quota' : 'upload_refused: '.$e->getMessage();
 } catch (Throwable $e) {
     $result = 'error: '.get_class($e).': '.$e->getMessage();
 }

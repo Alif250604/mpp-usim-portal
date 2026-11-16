@@ -51,7 +51,7 @@ class UserController extends Controller
             'roleTargets' => AccountService::allowedRoleTargets($user),
             'history' => AuditLog::with('user')
                 ->where('target_entity', 'user')->where('target_id', $user->getKey())
-                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_status_changed', 'account_role_changed', 'owner_created'])
+                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_identifiers_released', 'account_status_changed', 'account_role_changed', 'owner_created'])
                 ->orderByDesc('timestamp')->orderByDesc('log_id')
                 ->limit(10)->get(),
         ]);
@@ -78,6 +78,27 @@ class UserController extends Controller
         $message = "Account status for {$updated->fullName()} is now ".User::statusLabel($updated->status).'.';
 
         return redirect()->route('owner.users.show', $updated)->with('success', $message);
+    }
+
+    /** Release a rejected account's matric number and email (impersonated registration). */
+    public function releaseIdentifiers(Request $request, User $user, AccountService $accounts): RedirectResponse
+    {
+        $request->validate(
+            ['confirm_identity_checked' => ['accepted']],
+            ['confirm_identity_checked.accepted' => 'Confirm that you have checked the genuine student\'s identity before releasing.'],
+        );
+
+        try {
+            $accounts->releaseIdentifiers($request->user(), $user->getKey());
+        } catch (StaleAccountException) {
+            return redirect()->route('owner.users.show', $user)
+                ->with('warning', 'Only a rejected account can have its matric number and email released, and only once. Its latest details are shown below.');
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['confirm_identity_checked' => $e->getMessage()]);
+        }
+
+        return redirect()->route('owner.users.show', $user)->with('success',
+            'The matric number and email are released. The genuine student can now register with them; the new registration will wait for your approval as usual.');
     }
 
     public function updateRole(Request $request, User $user, AccountService $accounts): RedirectResponse

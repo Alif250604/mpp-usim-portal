@@ -72,7 +72,7 @@ class EAduanService
             $this->notifications->notifyActiveAdmins('e_aduan_submitted', $this->ref($report));
 
             return $report;
-        });
+        }, $student);
     }
 
     /**

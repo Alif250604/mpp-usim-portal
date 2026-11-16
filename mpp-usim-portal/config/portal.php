@@ -73,6 +73,23 @@ return [
         'other' => 'Other',
     ],
 
+    /*
+    | Cumulative upload limits (review 17 Nov 2026, storage exhaustion).
+    |
+    | DECIDED 17 Nov 2026: build the mechanism, leave it OFF until the project owner and
+    | supervisor choose the sizes. No size is assumed here. Set in .env when agreed:
+    |   PORTAL_UPLOAD_QUOTA_KB    total stored files one account may upload (all modules,
+    |                             every version; reused copies on resubmission count but are
+    |                             never refused). Empty = not enforced.
+    |   PORTAL_MIN_FREE_DISK_KB   refuse new files when the server would have less free space
+    |                             than this. Empty = not enforced.
+    | Administrator-issued letterhead PDFs are not counted against any account.
+    */
+    'quota' => [
+        'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB'),
+        'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB'),
+    ],
+
     'retention' => [
         'temporary_days' => 7,
     ],

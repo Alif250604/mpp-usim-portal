@@ -46,6 +46,14 @@ class User extends Authenticatable
     public const EMAIL_RULE_MESSAGE = 'Use your USIM email address (ending in usim.edu.my, for example @raudah.usim.edu.my).';
 
     /** USIM matric numbers are exactly 7 digits, e.g. 1234567. */
+    /**
+     * Placeholder domain for a rejected account whose matric number and email the Owner released
+     * (review 17 Nov 2026, impersonated registrations). ".invalid" is reserved and never
+     * deliverable (RFC 2606), and public registration only accepts usim.edu.my, so no real
+     * account can ever have it.
+     */
+    public const RELEASED_EMAIL_DOMAIN = 'released.invalid';
+
     public const MATRIC_RULE = 'digits:7';
 
     public const MATRIC_RULE_MESSAGE = 'The matric number must be exactly 7 digits, for example 1234567.';
@@ -177,6 +185,12 @@ class User extends Authenticatable
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /** True once the Owner released this rejected account's matric number and email. */
+    public function identifiersReleased(): bool
+    {
+        return str_ends_with((string) $this->email, '@'.self::RELEASED_EMAIL_DOMAIN);
     }
 
     public function hasRole(string ...$roles): bool

@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -73,6 +74,8 @@ class AttachmentService
             throw new InvalidUploadException('File too large. The maximum is '.round($rules['max_kb'] / 1024, 1).' MB.');
         }
 
+        $this->assertDiskHasRoomFor($size);
+
         // Random, server-generated path; never derived from the original file name.
         $path = sprintf('%s/%s/%s.%s', $module, now()->format('Y/m'), Str::uuid(), $extension);
 
@@ -128,7 +131,7 @@ class AttachmentService
                     throw new InvalidUploadException('The previous document could not be reused. Please attach it again.');
                 }
 
-                $staged[] = new StagedFile($path, $attachment->file_name, $attachment->mime_type, $attachment->file_size);
+                $staged[] = new StagedFile($path, $attachment->file_name, $attachment->mime_type, $attachment->file_size, reused: true);
             }
         } catch (Throwable $e) {
             $this->discard(...$staged);
@@ -194,19 +197,94 @@ class AttachmentService
     /**
      * Run $work inside a transaction; if it throws, delete the staged files.
      *
+     * When $quotaOwner is given and a per-account quota is configured, the owner's new files are
+     * checked against it first. A per-account named database lock (GET_LOCK) is held from before
+     * the transaction until after it ends, so two uploads from the same account at the same moment
+     * are checked one after the other and cannot overshoot the quota together. A named lock is used
+     * instead of locking the users row because other transactions take foreign-key locks on that
+     * row (for example notifications), which could deadlock. A refused or failed upload commits
+     * nothing and its staged files are deleted, so it never counts towards usage.
+     *
      * @template T
      *
      * @param  list<StagedFile>  $staged
      * @param  callable(): T  $work
      * @return T
      */
-    public function withStaged(array $staged, callable $work): mixed
+    public function withStaged(array $staged, callable $work, ?User $quotaOwner = null): mixed
     {
+        $newBytes = array_sum(array_map(fn (StagedFile $f) => $f->reused ? 0 : $f->fileSize, $staged));
+        $lock = ($quotaOwner && $newBytes > 0 && self::quotaBytes() !== null) ? 'mpp_upload_quota_'.$quotaOwner->getKey() : null;
+
         try {
-            return DB::transaction($work);
+            if ($lock !== null && (int) DB::scalar('SELECT GET_LOCK(?, 10)', [$lock]) !== 1) {
+                throw new InvalidUploadException('Another upload from your account is still being processed. Please try again in a moment.');
+            }
+
+            return DB::transaction(function () use ($work, $quotaOwner, $newBytes, $lock) {
+                if ($lock !== null) {
+                    $this->assertWithinQuota($quotaOwner, $newBytes);
+                }
+
+                return $work();
+            });
         } catch (Throwable $e) {
             $this->discard(...$staged);
             throw $e;
+        } finally {
+            if ($lock !== null) {
+                DB::scalar('SELECT RELEASE_LOCK(?)', [$lock]);
+            }
         }
+    }
+
+    /** Bytes of stored files this account has uploaded (every version, including reused copies). */
+    public function usageBytes(User $user): int
+    {
+        return (int) Attachment::query()->where('uploaded_by', $user->getKey())->sum('file_size');
+    }
+
+    /** Per-account upload allowance in bytes, or null when not enforced (config portal.quota). */
+    public static function quotaBytes(): ?int
+    {
+        $kb = config('portal.quota.per_account_kb');
+
+        return is_numeric($kb) && (int) $kb > 0 ? (int) $kb * 1024 : null;
+    }
+
+    private function assertWithinQuota(User $owner, int $newBytes): void
+    {
+        $quota = self::quotaBytes();
+        $used = $this->usageBytes($owner);
+
+        if ($quota !== null && $used + $newBytes > $quota) {
+            throw new InvalidUploadException(sprintf(
+                'This upload (%s) would go over your account\'s file storage allowance: %s of %s already used. Please contact the MPP if you need more space.',
+                self::mb($newBytes), self::mb($used), self::mb($quota),
+            ));
+        }
+    }
+
+    /** Refuse new files when the server would drop below the configured free-space floor. */
+    private function assertDiskHasRoomFor(int $bytes): void
+    {
+        $floorKb = config('portal.quota.min_free_disk_kb');
+        if (! is_numeric($floorKb) || (int) $floorKb <= 0) {
+            return;
+        }
+
+        $free = @disk_free_space($this->disk()->path(''));
+        if ($free !== false && $free - $bytes < (int) $floorKb * 1024) {
+            Log::warning('Upload refused: server storage below the configured free-space floor.', ['free_bytes' => $free]);
+
+            throw new InvalidUploadException('The portal cannot accept files right now because server storage is nearly full. Please try again later or contact the MPP.');
+        }
+    }
+
+    private static function mb(int $bytes): string
+    {
+        return $bytes < 1048576
+            ? max(1, (int) round($bytes / 1024)).' KB'
+            : number_format($bytes / 1048576, 1).' MB';
     }
 }

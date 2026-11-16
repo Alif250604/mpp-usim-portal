@@ -14,6 +14,8 @@ use InvalidArgumentException;
  *   active <-> suspended                  (owner only)
  *   rejected -> active                    (explicit, audited owner reconsideration;
  *                                          decision kept 16 Nov 2026, no automatic shortcut)
+ *   rejected -> rejected + released       (owner releases matric/email after an impersonated
+ *                                          registration; decision 17 Nov 2026; final)
  *   student <-> admin role change         (owner only; never grants/removes owner)
  *
  * Owner accounts cannot be changed through these operations, so at least one
@@ -152,10 +154,58 @@ class AccountService
         });
     }
 
+    /**
+     * Release a REJECTED account's matric number and email so the genuine student can register
+     * (review 17 Nov 2026: someone can register with another student's identifiers, and a
+     * rejected row kept them blocked forever). Decision 17 Nov 2026: an explicit, audited Owner
+     * action, used only after the Owner has confirmed the real student's identity through the
+     * MPP's own process. The rejected record and its audit history are kept; only its identifiers
+     * are replaced by unusable placeholders. A released account can never be reactivated.
+     *
+     * @throws StaleAccountException when the account is no longer rejected or was already released
+     * @throws InvalidArgumentException for owner accounts
+     */
+    public function releaseIdentifiers(User $owner, int $userId): User
+    {
+        return DB::transaction(function () use ($owner, $userId) {
+            $owner = $this->requireActive($owner, User::ROLE_OWNER);
+
+            /** @var User $user */
+            $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+
+            if ($user->role === User::ROLE_OWNER) {
+                throw new InvalidArgumentException('Owner accounts cannot be changed here.');
+            }
+            if ($user->status !== User::STATUS_REJECTED || $user->identifiersReleased()) {
+                throw new StaleAccountException($user);
+            }
+
+            $id = $user->getKey();
+            $user->forceFill([
+                'email' => "released-{$id}@".User::RELEASED_EMAIL_DOMAIN,
+                // Students must keep a non-empty matric (ck_users_student_matric); this one can never
+                // match a real 7-digit matric number or be typed into registration.
+                'matric_no' => $user->matric_no === null ? null : "RELEASED-{$id}",
+                'remember_token' => null,
+            ])->save();
+
+            DB::table('sessions')->where('user_id', $id)->delete();
+
+            // No identifiers in the audit details (they belong to the genuine student).
+            AuditLogger::log($owner, 'account_identifiers_released', $user, [
+                'role' => $user->role,
+                'from_status' => User::STATUS_REJECTED,
+                'to_status' => User::STATUS_REJECTED,
+            ]);
+
+            return $user;
+        });
+    }
+
     /** @return list<string> */
     public static function allowedRoleTargets(User $user): array
     {
-        if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING) {
+        if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING || $user->identifiersReleased()) {
             return [];
         }
 
@@ -165,7 +215,8 @@ class AccountService
     /** @return list<string> */
     public static function allowedTargets(User $user): array
     {
-        if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING) {
+        // A released account holds placeholder identifiers: reactivating it is never allowed.
+        if ($user->role === User::ROLE_OWNER || $user->status === User::STATUS_PENDING || $user->identifiersReleased()) {
             return [];
         }
 

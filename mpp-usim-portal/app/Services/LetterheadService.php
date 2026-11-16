@@ -53,7 +53,7 @@ class LetterheadService
             $this->notifications->notifyActiveAdmins('letterhead_requested', $this->ref($request));
 
             return $request;
-        });
+        }, $student);
     }
 
     /** Issue a prepared PDF. A stale second issuance can never replace an issued document. */

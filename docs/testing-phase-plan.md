@@ -123,12 +123,15 @@ Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-impl
 | T5 | Student | Register for a volunteer program | VOL-02..04 |
 | T6 | Student | Submit an E-Aduan report with a photo | ADU-02 |
 | T7 | Student | Check a notification and open the related record | SUP-01..02 |
-| T8 | Admin | Review a pending proposal and request a revision with a comment | PROP-03 |
-| T9 | Admin | Issue a letterhead by uploading a PDF | LTR-04 |
-| T10 | Admin | Publish an announcement with an expiry date | ANN-01..02 |
-| T11 | Admin | Create a volunteer program and view its registrations | VOL-01, VOL-05 |
-| T12 | Admin | Move an E-Aduan report to In Progress with High priority | ADU-04 |
-| T13 | Owner (1–2 people) | Approve a pending account | OWN-02..03 |
+| T8 | Admin | Review and approve a pending proposal (thesis 3.5.4 example) | PROP-03 |
+| T9 | Admin | Request a revision with a comment on a second proposal | PROP-03 |
+| T10 | Admin | Issue a letterhead by uploading a PDF | LTR-04 |
+| T11 | Admin | Publish an announcement with an expiry date | ANN-01..02 |
+| T12 | Admin | Create a volunteer program and view its registrations | VOL-01, VOL-05 |
+| T13 | Admin | Move an E-Aduan report to In Progress with High priority | ADU-04 |
+| T14 | Owner (1–2 people) | Approve a pending account | OWN-02..03 |
+
+**The UAT pack is ready (16 Nov 2026), as a draft for the supervisor:** `docs/uat/`. See its README. The admin tasks now run from T8 to T14: the thesis example "review and approve" became its own task, separate from requesting a revision.
 
 For each task, record: completed (yes/no), time taken, errors, and whether help was needed.
 

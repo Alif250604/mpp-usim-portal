@@ -1,0 +1,128 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Http\Middleware\SecurityHeaders;
+use App\Models\User;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/** TC-16 and the pre-scan hardening from the testing-phase plan (Part B1). */
+class SecurityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Laravel skips CSRF checking while unit tests run. Swap in the real middleware with only
+     * that skip removed, so the check below exercises the same code the live server runs.
+     */
+    private function enforceCsrf(): void
+    {
+        $this->app->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app->make(Encrypter::class)) extends ValidateCsrfToken
+        {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        });
+    }
+
+    /** TC-16 (Table 5.1): a form submitted without a CSRF token is refused with 419 and nothing happens. */
+    public function test_tc16_form_without_csrf_token_is_refused_with_419(): void
+    {
+        $this->enforceCsrf();
+        User::factory()->create(['matric_no' => '1234567']);
+
+        $this->withSession(['_token' => 'real-session-token'])
+            ->post('/login', ['login' => '1234567', 'password' => $this->pw()])
+            ->assertStatus(419);
+        $this->assertGuest();
+        $this->assertDatabaseMissing('audit_logs', ['action_performed' => 'login']);
+
+        // A wrong token is refused the same way.
+        $this->post('/login', ['_token' => 'forged-token', 'login' => '1234567', 'password' => $this->pw()])
+            ->assertStatus(419);
+        $this->assertGuest();
+    }
+
+    public function test_tc16_signed_in_action_without_token_saves_nothing(): void
+    {
+        $this->enforceCsrf();
+        Storage::fake('local');
+        $student = User::factory()->create();
+
+        $this->actingAs($student)->withSession(['_token' => 'real-session-token'])
+            ->post(route('aduan.store'), [
+                'title' => 'Forged report', 'category' => 'Other', 'description' => 'Sent from another site without a token',
+            ])->assertStatus(419);
+        $this->assertDatabaseCount('e_aduan', 0);
+    }
+
+    /** Control case: the same requests succeed with the session's token, so the 419 above is the CSRF check. */
+    public function test_tc16_control_with_valid_token_succeeds(): void
+    {
+        $this->enforceCsrf();
+        $student = User::factory()->create(['matric_no' => '1234567']);
+
+        $this->withSession(['_token' => 'real-session-token'])
+            ->post('/login', ['_token' => 'real-session-token', 'login' => '1234567', 'password' => $this->pw()])
+            ->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_security_headers_on_pages_errors_and_downloads(): void
+    {
+        Storage::fake('local');
+        $student = User::factory()->create();
+        $this->actingAs($student)->post(route('aduan.store'), [
+            'title' => 'T', 'category' => 'Other', 'description' => 'Long enough description here',
+            'attachments' => [$this->fakePdf('evidence.pdf')],
+        ]);
+        $file = \App\Models\Attachment::firstOrFail();
+
+        $responses = [
+            'sign-in page' => $this->get('/login'),
+            'signed-in page' => $this->get(route('student.home')),
+            'file download' => $this->get(route('files.download', $file)),
+            '403 page' => $this->get(route('admin.dashboard')),
+            '404 page' => $this->get('/no-such-page'),
+        ];
+
+        foreach ($responses as $label => $response) {
+            $this->assertSame(SecurityHeaders::CONTENT_SECURITY_POLICY, $response->headers->get('Content-Security-Policy'), $label);
+            $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'), $label);
+            $this->assertSame('DENY', $response->headers->get('X-Frame-Options'), $label);
+            $this->assertSame('strict-origin-when-cross-origin', $response->headers->get('Referrer-Policy'), $label);
+            $this->assertNotNull($response->headers->get('Permissions-Policy'), $label);
+            $this->assertNull($response->headers->get('X-Powered-By'), $label);
+            $this->assertNull($response->headers->get('Strict-Transport-Security'), $label.' (plain HTTP)');
+        }
+        $responses['file download']->assertOk();
+        $responses['403 page']->assertForbidden();
+        $responses['404 page']->assertNotFound();
+    }
+
+    public function test_hsts_is_sent_only_over_https(): void
+    {
+        $this->get('https://localhost/login')
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+
+    /** The CSP forbids inline script, so no view may rely on it. */
+    public function test_no_view_contains_inline_script_or_event_handlers(): void
+    {
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
+        foreach ($files as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+            $html = file_get_contents($file->getPathname());
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/i', $html, $file->getFilename().' has an inline <script>');
+            $this->assertDoesNotMatchRegularExpression('/\son[a-z]+\s*=/i', $html, $file->getFilename().' has an inline event handler');
+            $this->assertStringNotContainsString('javascript:', $html, $file->getFilename());
+        }
+    }
+}

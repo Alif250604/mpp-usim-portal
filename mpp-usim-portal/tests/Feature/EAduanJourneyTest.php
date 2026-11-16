@@ -178,6 +178,33 @@ class EAduanJourneyTest extends TestCase
         $this->assertSame(AduanStatus::Open, $r->fresh()->status);
     }
 
+    /** TC-17 (Table 5.1): a script typed into an E-Aduan report is stored as text and shown as text, never run. */
+    public function test_tc17_script_in_eaduan_is_displayed_as_text_not_executed(): void
+    {
+        $payload = '<script>alert("xss")</script>';
+        $r = $this->submit([
+            'title' => 'Lamp '.$payload,
+            'description' => 'Description with '.$payload.' and <img src=x onerror=alert(1)> inside.',
+        ]);
+
+        // Stored exactly as typed: nothing is stripped or altered on the way in.
+        $this->assertStringContainsString($payload, $r->description);
+
+        $escaped = '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;';
+        $pages = [
+            $this->actingAs($this->student)->get(route('aduan.show', $r)),
+            $this->get(route('aduan.index')),
+            $this->actingAs($this->admin)->get(route('admin.aduan.index')),
+            $this->get(route('admin.aduan.show', $r)),
+        ];
+        foreach ($pages as $page) {
+            $page->assertOk()
+                ->assertDontSee($payload, false)
+                ->assertDontSee('<img src=x onerror=alert(1)>', false)
+                ->assertSee($escaped, false);
+        }
+    }
+
     public function test_report_text_never_reaches_audit_or_notifications_and_is_escaped(): void
     {
         $r = $this->submit(['description' => '<script>alert(1)</script> SECRET-DETAIL about the issue']);

@@ -25,12 +25,28 @@ All storyboard journeys (1–8) are built. **166 automated tests pass** on a dis
 | TC-13 | E-Aduan saved, in admin list | `test_tc13_…` (EAduanJourneyTest) | Pass |
 | TC-14 | Student opens admin URL: 403 | `test_tc14_…` (OwnerAccountManagementTest) | Pass |
 | TC-15 | IDOR on proposal, E-Aduan, file | `test_tc15_…` (ProposalJourneyTest, EAduanJourneyTest) | Pass |
-| TC-16 | Form without CSRF token: 419 | Manual check only (Journey 1). Laravel switches CSRF checking off in automated tests | **To do:** scripted check against the running server (Part B) |
-| TC-17 | Script in E-Aduan description is shown as text | Covered by XSS tests (e.g. `test_report_text_never_reaches_audit_or_notifications_and_is_escaped`) | **To do:** rename or add an explicit `test_tc17_…`, plus a manual browser check (Part B) |
+| TC-16 | Form without CSRF token: 419 | `test_tc16_…` ×3 (SecurityTest) re-enable Laravel's real CSRF check, which is normally off in tests. Also `tests/Security/live-checks.ps1` against the running server | Pass (automated and live) |
+| TC-17 | Script in E-Aduan description is shown as text | `test_tc17_script_in_eaduan_is_displayed_as_text_not_executed` (EAduanJourneyTest) checks the student and admin pages | Pass. Manual browser check still in S4 |
 
 Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-implementation-report.md`).
 
-## Part A: Developer testing (thesis 3.5.1). Mostly done; small gaps
+## Progress log
+
+**16 Nov 2026: parts that need no installs**
+
+| Item | Result | Evidence |
+|---|---|---|
+| A1 TC-16 | 3 automated tests pass. The live script on the dev server gives 419 without a token and 419 with a forged token; the control with the real token is accepted (302) | `SecurityTest.php`; `docs/testing/evidence/B_live-csrf-and-headers_dev-server_2026-11-16.txt` |
+| A1 TC-17 | Pass: `<script>` and `<img onerror>` are stored as typed and shown escaped on four pages | `EAduanJourneyTest.php` |
+| A2 report | **173 tests, 1,169 assertions, 0 failures, 0 skipped**; every TC-01..TC-17 has a named test | `docs/testing/evidence/A2_phpunit-results_2026-11-16.xml` (JUnit) |
+| B1 security headers | `SecurityHeaders` middleware (global, so error pages and downloads get the headers too): CSP (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, HSTS on HTTPS only; `X-Powered-By` removed. Tested on pages, a file download, 403 and 404, and confirmed live | `SecurityTest.php`; the live script |
+| B1 CSP safety | A test fails if any view gains an inline `<script>`, an `on…=` handler or `javascript:`. In the browser, the sign-in page loads both stylesheets with no console errors | `test_no_view_contains_inline_script_or_event_handlers` |
+
+**Still open in B1:** this needs the test server: `APP_ENV=production`, `APP_DEBUG=false`, a DB password, HTTPS with `SESSION_SECURE_COOKIE=true`, and `public/` as the document root.
+
+**Known limitation:** the CSP keeps `style-src 'unsafe-inline'` because some views use inline `style=""` for layout. Nikto or a reviewer may flag this. Moving those styles into `app.css` would let us remove it.
+
+## Part A: Developer testing (thesis 3.5.1). Done except optional coverage
 
 | Task | Effort | Output |
 |---|---|---|

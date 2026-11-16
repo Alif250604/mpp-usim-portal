@@ -1,0 +1,153 @@
+# Testing phase plan
+
+Date: 16 November 2026. This plan follows thesis **Section 3.5 (Testing and Evaluation Plan)**, **Table 5.1 (TC-01 to TC-17)** and **Table 5.2 (Evaluation Criteria)**. It has four parts, as the thesis says: developer testing, system and security testing, performance testing, and user acceptance testing (UAT). Nothing here invents results. Every result must come from an actual run.
+
+## 0. Where we are now
+
+All storyboard journeys (1–8) are built. **166 automated tests pass** on a disposable MariaDB test database (`php artisan test`), including real parallel-process tests for race conditions.
+
+### Thesis test cases (Table 5.1) → current evidence
+
+| TC | Scenario | Automated test (file) | Status |
+|---|---|---|---|
+| TC-01 | Active student signs in | `test_tc01_…` (AuthenticationTest) | Pass |
+| TC-02 | Wrong password: generic message | `test_tc02_…` (AuthenticationTest) | Pass |
+| TC-03 | Pending account refused | `test_tc03_…` (AuthenticationTest) | Pass |
+| TC-04 | Owner approves an admin | `test_tc04_…` (OwnerAccountManagementTest) | Pass |
+| TC-05 | Valid proposal: Pending, admins notified | `test_tc05_…` (ProposalJourneyTest) | Pass |
+| TC-06 | Unsupported or oversized file refused | `test_tc06_…` (ProposalJourneyTest) | Pass |
+| TC-07 | Approve: green label, review, audit, notify | `test_tc07_…` (ProposalJourneyTest) | Pass |
+| TC-08 | Revision without comment refused | `test_tc08_…` (ProposalJourneyTest) | Pass |
+| TC-09 | Resubmit after revision: Pending again | `test_tc09_…` (ProposalJourneyTest) | Pass |
+| TC-10 | Letterhead issued, student downloads | `test_tc10_…` (LetterheadJourneyTest) | Pass |
+| TC-11 | Announcement at top of feed | `test_tc11_…` (AnnouncementJourneyTest) | Pass |
+| TC-12 | Volunteer: once only, full blocked | `test_tc12_…` (VolunteerJourneyTest) | Pass |
+| TC-13 | E-Aduan saved, in admin list | `test_tc13_…` (EAduanJourneyTest) | Pass |
+| TC-14 | Student opens admin URL: 403 | `test_tc14_…` (OwnerAccountManagementTest) | Pass |
+| TC-15 | IDOR on proposal, E-Aduan, file | `test_tc15_…` (ProposalJourneyTest, EAduanJourneyTest) | Pass |
+| TC-16 | Form without CSRF token: 419 | Manual check only (Journey 1). Laravel switches CSRF checking off in automated tests | **To do:** scripted check against the running server (Part B) |
+| TC-17 | Script in E-Aduan description is shown as text | Covered by XSS tests (e.g. `test_report_text_never_reaches_audit_or_notifications_and_is_escaped`) | **To do:** rename or add an explicit `test_tc17_…`, plus a manual browser check (Part B) |
+
+Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-implementation-report.md`).
+
+## Part A: Developer testing (thesis 3.5.1). Mostly done; small gaps
+
+| Task | Effort | Output |
+|---|---|---|
+| A1. Add explicit `test_tc17_*` and a TC-16 script (`curl` POST without a token must give 419) | Small | TC-01..TC-17 all have a named check |
+| A2. Generate a test report file: `php artisan test --log-junit storage/test-results.xml` | Small | Evidence file for the appendix |
+| A3. Optional: code coverage (needs Xdebug or PCOV, not installed) | Medium | Coverage % for Chapter 5. Skip if not required |
+
+## Part B: System and security testing (thesis 3.5.2)
+
+### B1. Pre-scan hardening (before Nikto, so the scan measures the deployed configuration)
+
+- Production settings on the test server: `APP_ENV=production`, `APP_DEBUG=false`, real `APP_KEY`, strong DB password (XAMPP's root has none).
+- Add a small **security-headers** middleware: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (or a CSP `frame-ancestors`), `Referrer-Policy`, a basic `Content-Security-Policy`. Nikto reports missing headers, and the thesis says findings are fixed and the scan re-run.
+- Serve over **HTTPS** on the test server (thesis 4.2.2), with `SESSION_SECURE_COOKIE=true`.
+- Turn off directory listing and block `/.env`, `/storage`, `/vendor` (Apache, `public/` as document root).
+
+### B2. Manual security test script (recorded in a table with screenshots)
+
+| ID | Test | How | Expected |
+|---|---|---|---|
+| S1 | RBAC by URL | As a student, open `/admin/*` and `/owner/*` | 403 |
+| S2 | IDOR | As student B, change IDs in `/proposals/{id}`, `/aduan/{id}`, `/letterheads/{id}`, `/files/{id}` | 403 or 404, no content |
+| S3 | CSRF (TC-16) | POST a form without `_token` (curl) | 419, nothing saved |
+| S4 | XSS (TC-17) | Enter `<script>alert(1)</script>` in E-Aduan, announcement and proposal fields | Shown as text, no alert |
+| S5 | SQL injection | `' OR 1=1 --` in the login and search fields | Generic error or no match; no SQL error |
+| S6 | File upload | Renamed `.exe` as `.pdf`, oversized file, wrong type, 4+ files | Refused; nothing stored |
+| S7 | Direct file URL | Try `/storage/...` paths | Not served |
+| S8 | Brute force | 6 wrong logins | "Too many sign-in attempts" |
+| S9 | Session | Suspend a signed-in user, then reload | Signed out |
+| S10 | Owner privacy | Owner opens E-Aduan audit entry and file URL | Metadata only; 403 on the file |
+
+### B3. Nikto scan
+
+- **Tool:** Nikto (open source, Perl). XAMPP already includes Perl (`C:\xampp\perl`). Nikto itself must be downloaded from its official GitHub release. **Not done yet; needs your approval to download.**
+- **Run:** `perl nikto.pl -h https://<test-server> -o nikto-report.html -Format htm` before and after fixes.
+- **Record:** every finding, its severity, the fix, and the re-scan result. The thesis 3.5.2 wording stays: Nikto finds *known* issues only and is not proof of security.
+
+## Part C: Performance testing (thesis 3.5.3)
+
+- **Tool:** Apache JMeter 5.6.x. **Needs Java 17+ (not installed).** Both need approval to install.
+- **Environment:** run against the **test server or XAMPP Apache**, never `php artisan serve`, which is single-threaded and would give meaningless numbers. Enable OPcache, `APP_DEBUG=false`, `php artisan config:cache route:cache view:cache`.
+- **Test data:** a separate performance database seeded with synthetic users (e.g. 60 students, 3 admins) and records. Never the real or dev database.
+- **Scenarios** (thesis: login page, announcement feed, proposal submission):
+
+| Scenario | Steps | Note |
+|---|---|---|
+| P1 Login | GET `/login`, extract CSRF token, POST credentials | Each virtual user has its own synthetic account; the rate limit is per account and IP |
+| P2 Announcement feed | Signed-in GET `/announcements` and one detail page | Read-heavy |
+| P3 Proposal submission | GET form, extract token, POST with a small PDF | Write path, file upload, transaction |
+
+- **Load profile (proposed):** ramp 0 → **50 concurrent users** over 60 s, hold 5 min, 3 runs per scenario. Record the median, 90th and **95th percentile** response time, throughput and error rate.
+- **Targets (Table 5.2 placeholder; confirm with supervisor):** 95% of requests under **3 s**, error rate under **1%** at 50 users.
+- **Report:** JMeter HTML dashboard (`jmeter -n -t plan.jmx -l results.jtl -e -o report/`) and the test machine's specification.
+
+## Part D: User acceptance testing (thesis 3.5.4)
+
+### D1. Participants and ethics
+
+- **Thesis plan:** **5–10 MPP executives** and **15–20 USIM students**, voluntary, informed consent, anonymous responses.
+- **Before recruiting:** confirm with your supervisor or faculty whether **ethics approval** is required. Prepare a one-page information sheet and consent form.
+- Use a **staging copy** with synthetic data. Give each participant a test account; never use real complaints or documents.
+
+### D2. Tasks (no prior training, as in 3.5.4)
+
+| # | Role | Task | Scenes |
+|---|---|---|---|
+| T1 | Student | Register an account | AUTH-01..03 |
+| T2 | Student | Find the latest announcement and read it | ANN-03..04 |
+| T3 | Student | Submit an event proposal with a PDF | PROP-01..02 |
+| T4 | Student | Request a sponsorship letterhead | LTR-02 |
+| T5 | Student | Register for a volunteer program | VOL-02..04 |
+| T6 | Student | Submit an E-Aduan report with a photo | ADU-02 |
+| T7 | Student | Check a notification and open the related record | SUP-01..02 |
+| T8 | Admin | Review a pending proposal and request a revision with a comment | PROP-03 |
+| T9 | Admin | Issue a letterhead by uploading a PDF | LTR-04 |
+| T10 | Admin | Publish an announcement with an expiry date | ANN-01..02 |
+| T11 | Admin | Create a volunteer program and view its registrations | VOL-01, VOL-05 |
+| T12 | Admin | Move an E-Aduan report to In Progress with High priority | ADU-04 |
+| T13 | Owner (1–2 people) | Approve a pending account | OWN-02..03 |
+
+For each task, record: completed (yes/no), time taken, errors, and whether help was needed.
+
+### D3. Usability: System Usability Scale (Brooke, 1996)
+
+- Use the standard 10 items on a 5-point scale, unchanged.
+- **Scoring:** odd items give (score − 1); even items give (5 − score); sum × 2.5, for a result from 0 to 100.
+- Report the mean, SD and per-group means (MPP vs students). Compare with the commonly used **benchmark of 68**; the thesis still needs a citation for that benchmark.
+- A spreadsheet template for scoring can be prepared.
+
+### D4. Efficiency: proposal processing time (thesis 3.5.4 and 5.5)
+
+- **Manual baseline:** submission-to-decision time for **N past proposals** from MPP records, previous semester. N and the source are still to be stated in the thesis.
+- **Portal:** the same measure in a controlled exercise. The portal already records `submitted_at`, and each review's `reviewed_at`, so it can be exported straight from the database.
+- Add a short perceived-effort questionnaire for MPP executives.
+
+## Proposed schedule (testing block, fits Appendix B)
+
+| Week | Work |
+|---|---|
+| 1 | A1–A2; B1 hardening; set up the test server; install the tools (with approval) |
+| 2 | B2 manual security script; B3 Nikto scan → fix → re-scan |
+| 3 | C performance runs (3 scenarios × 3 runs), tuning, report |
+| 4 | D UAT sessions (MPP and students), SUS collection, processing-time exercise |
+| 5 | Analysis; write Chapter 5 results tables; appendix evidence |
+
+## Decisions needed (from you or your supervisor)
+
+1. **Test server:** a hosted staging server or USIM server (the thesis says to confirm), or XAMPP Apache on this laptop.
+2. **Performance targets:** confirm 50 concurrent users, 95% under 3 s, errors under 1% (Table 5.2 placeholders).
+3. **UAT:** the sample size and how participants are chosen; whether ethics approval is required; consent form wording.
+4. **Manual baseline:** how many past proposals, and from which MPP records.
+5. **Tool installs:** approval to download Java (Temurin 17), Apache JMeter 5.6.x and Nikto from their official sources.
+6. **Code coverage:** needed for Chapter 5 or not (it needs PCOV or Xdebug).
+
+## What I can do next, once approved
+
+- A1/A2 now (no installs needed).
+- B1 hardening: security headers, production config notes, Apache vhost for `public/`.
+- The JMeter test plan (`.jmx`) with the token-extraction steps, plus the performance seeder.
+- The UAT pack: task sheet, consent form draft, SUS form and scoring spreadsheet, observation log.

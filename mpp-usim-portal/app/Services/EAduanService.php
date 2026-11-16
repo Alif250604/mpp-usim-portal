@@ -38,6 +38,18 @@ class EAduanService
     ) {
     }
 
+    /** @return list<AduanStatus> statuses an administrator may move a report to from $from */
+    public static function nextStatuses(AduanStatus $from): array
+    {
+        return array_map(fn (string $s) => AduanStatus::from($s), self::TRANSITIONS[$from->value]);
+    }
+
+    /** Whether moving $from -> $to needs a close reason (closing without resolving). */
+    public static function needsReason(AduanStatus $from, AduanStatus $to): bool
+    {
+        return $to === AduanStatus::Closed && $from !== AduanStatus::Resolved;
+    }
+
     /**
      * @param  array{title:string,description:string,category:string,location?:?string}  $data
      * @param  list<UploadedFile>  $files

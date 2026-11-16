@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\AduanPriority;
+use App\Enums\AduanStatus;
+use App\Exceptions\Domain\DomainException;
+use App\Exceptions\Domain\StaleRecordException;
+use App\Http\Controllers\Controller;
+use App\Models\EAduan;
+use App\Services\EAduanService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
+use Illuminate\View\View;
+use InvalidArgumentException;
+
+/** Journey 6, administrator side: ADU-04 Review E-Aduan. */
+class EAduanReviewController extends Controller
+{
+    public function __construct(private readonly EAduanService $reports)
+    {
+    }
+
+    /** Structured queue: active reports first, highest priority then oldest. */
+    public function index(Request $request): View
+    {
+        $tab = $request->validate(['tab' => ['nullable', Rule::in(array_merge(['active', 'all'], AduanStatus::values()))]])['tab'] ?? 'active';
+
+        $query = EAduan::query()->with('user');
+        match ($tab) {
+            'all' => null,
+            'active' => $query->whereIn('status', [AduanStatus::Open->value, AduanStatus::InProgress->value]),
+            default => $query->where('status', $tab),
+        };
+
+        $query->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id');
+
+        return view('admin.aduan.index', [
+            'tab' => $tab,
+            'reports' => $query->paginate(15)->withQueryString(),
+            'counts' => EAduan::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+        ]);
+    }
+
+    public function show(EAduan $report): View
+    {
+        $this->authorize('view', $report);
+
+        return view('admin.aduan.show', [
+            'report' => $report->load('user'),
+            'files' => $report->attachments()->orderBy('attachment_id')->get(),
+            'next' => EAduanService::nextStatuses($report->status),
+        ]);
+    }
+
+    public function update(Request $request, EAduan $report): RedirectResponse
+    {
+        $this->authorize('updateStatus', $report);
+
+        $data = $request->validate([
+            'expected_status' => ['required', new Enum(AduanStatus::class)],
+            'status' => ['required', new Enum(AduanStatus::class)],
+            'priority' => ['required', new Enum(AduanPriority::class)],
+            'reason_code' => ['nullable', Rule::in(array_keys(config('portal.e_aduan_close_reasons')))],
+        ]);
+
+        $from = AduanStatus::from($data['expected_status']);
+        $to = AduanStatus::from($data['status']);
+
+        // Only send a reason when it applies (closing without resolving).
+        $reason = EAduanService::needsReason($from, $to) ? ($data['reason_code'] ?? null) : null;
+        if (EAduanService::needsReason($from, $to) && $reason === null) {
+            return back()->withInput()->withErrors(['reason_code' => 'Choose why the report is being closed without being resolved.']);
+        }
+
+        try {
+            $updated = $this->reports->updateStatus($request->user(), $report->getKey(), $from, $to, AduanPriority::from($data['priority']), $reason);
+        } catch (StaleRecordException) {
+            return redirect()->route('admin.aduan.show', $report)
+                ->with('warning', 'This report was updated by someone else after you opened it, so nothing was changed. Its latest status is shown below.');
+        } catch (InvalidArgumentException $e) {
+            return back()->withInput()->withErrors(['reason_code' => $e->getMessage()]);
+        } catch (DomainException $e) {
+            return redirect()->route('admin.aduan.show', $report)->with('warning', $e->getMessage());
+        }
+
+        $message = $updated->wasChanged('status')
+            ? 'Report updated to '.$updated->status->label().'. The student has been notified.'
+            : ($updated->wasChanged('priority') ? 'Priority updated.' : 'No changes were made.');
+
+        return redirect()->route('admin.aduan.show', $report)->with('success', $message);
+    }
+}

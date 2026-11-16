@@ -58,6 +58,24 @@ return [
         'other' => 'Other',
     ],
 
+    /*
+    | E-Aduan categories (Journey 6 form).
+    | PROVISIONAL: the thesis stores category as text ("Issue category") with no
+    | official list. Confirm with the MPP.
+    */
+    'e_aduan_categories' => [
+        'Facilities and maintenance', 'Safety and security', 'Cleanliness', 'Student welfare',
+        'Transport and parking', 'Feedback and suggestions', 'Other',
+    ],
+
+    /** Labels for closing a report without resolving it (codes stored in audit only). */
+    'e_aduan_close_reasons' => [
+        'duplicate' => 'Duplicate of another report',
+        'invalid' => 'Invalid or not enough information',
+        'out_of_scope' => 'Outside the MPP\'s scope',
+        'other' => 'Other',
+    ],
+
     'retention' => [
         'temporary_days' => 7,
     ],

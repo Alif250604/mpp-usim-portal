@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\LetterheadProcessController;
+use App\Http\Controllers\Admin\EAduanReviewController;
 use App\Http\Controllers\Admin\ProposalReviewController;
+use App\Http\Controllers\Student\EAduanController as StudentEAduanController;
 use App\Http\Controllers\Admin\VolunteerProgramController;
 use App\Http\Controllers\Student\VolunteerController as StudentVolunteerController;
 use App\Http\Controllers\Student\LetterheadController as StudentLetterheadController;
@@ -60,6 +62,13 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/volunteer/{program}', [StudentVolunteerController::class, 'show'])->name('volunteer.show');
         Route::post('/volunteer/{program}/register', [StudentVolunteerController::class, 'register'])
             ->middleware('throttle:20,1')->name('volunteer.register');
+
+        // Journey 6: ADU-01, 02, 03, 05, 06
+        Route::get('/aduan', [StudentEAduanController::class, 'index'])->name('aduan.index');
+        Route::get('/aduan/new', [StudentEAduanController::class, 'create'])->name('aduan.create');
+        Route::post('/aduan', [StudentEAduanController::class, 'store'])
+            ->middleware('throttle:10,1')->name('aduan.store');
+        Route::get('/aduan/{report}', [StudentEAduanController::class, 'show'])->name('aduan.show');
     });
 
     // MPP Administrator
@@ -85,6 +94,11 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/volunteer/{program}', [VolunteerProgramController::class, 'show'])->name('admin.volunteer.show');
         Route::post('/admin/volunteer/{program}/status', [VolunteerProgramController::class, 'changeStatus'])->name('admin.volunteer.status');
         Route::post('/admin/volunteer/{program}/slots', [VolunteerProgramController::class, 'updateSlots'])->name('admin.volunteer.slots');
+
+        // Journey 6: ADU-04
+        Route::get('/admin/aduan', [EAduanReviewController::class, 'index'])->name('admin.aduan.index');
+        Route::get('/admin/aduan/{report}', [EAduanReviewController::class, 'show'])->name('admin.aduan.show');
+        Route::post('/admin/aduan/{report}/update', [EAduanReviewController::class, 'update'])->name('admin.aduan.update');
 
         // Journey 4: ANN-01, ANN-02, ANN-05
         Route::get('/admin/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');

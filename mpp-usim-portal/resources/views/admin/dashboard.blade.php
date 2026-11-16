@@ -8,7 +8,7 @@
 
     @php
         $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
-        $modules = ['E-Aduan'];
+        $activeReports = \App\Models\EAduan::whereIn('status', ['open', 'in_progress'])->count();
         $openPrograms = \App\Models\VolunteerProgram::where('status', 'open')->count();
         $pendingLetters = \App\Models\LetterheadRequest::where('status', 'pending')->count();
         $published = \App\Models\Announcement::query()->activeFeed()->count();
@@ -56,16 +56,16 @@
                 </div>
             </div>
         </div>
-        @foreach ($modules as $module)
-            <div class="col-sm-6 col-lg-4">
-                <div class="card module-tile is-unavailable">
-                    <div class="card-body">
-                        <h2 class="h6 mb-1">{{ $module }}</h2>
-                        <span class="small text-secondary">Not available yet</span>
-                    </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="card stat-card module-tile {{ $activeReports ? 'border-warning' : '' }}">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">E-Aduan</h2>
+                    <div class="stat-value">{{ $activeReports }}</div>
+                    <div class="small text-secondary mb-2">open or in progress</div>
+                    <a href="{{ route('admin.aduan.index') }}" class="btn btn-primary btn-sm">Review reports</a>
                 </div>
             </div>
-        @endforeach
+        </div>
         <div class="col-sm-6 col-lg-4">
             <div class="card module-tile">
                 <div class="card-body">

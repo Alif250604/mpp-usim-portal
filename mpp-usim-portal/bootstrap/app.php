@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Global, so error pages (403/404/419/500) carry the headers too.
         $middleware->append(SecurityHeaders::class);
 
+        // Same CSRF check, without the script-readable XSRF-TOKEN cookie (Nikto finding).
+        $middleware->web(replace: [
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfToken::class,
+        ]);
+
         $middleware->alias([
             'active' => EnsureAccountIsActive::class,
             'role' => EnsureUserHasRole::class,

@@ -45,6 +45,46 @@ Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-impl
 
 **Still open in B1:** this needs the test server: `APP_ENV=production`, `APP_DEBUG=false`, a DB password, HTTPS with `SESSION_SECURE_COOKIE=true`, and `public/` as the document root.
 
+**16 Nov 2026: B2 security checks (S1–S10), scripted**
+
+The script `mpp-usim-portal/tests/Security/security-checks.ps1` ran against the disposable perf database through PHP's built-in server: **44 checks, 44 passed**. Evidence: `docs/testing/evidence/B2_security-checks_perf-server_2026-11-16.csv`.
+
+Each check also has a control: the right person *can* open the record, so a 403 means access was refused, not that the page was broken.
+
+| ID | Result |
+|---|---|
+| S1 | Students are refused every admin and owner page; admins are refused owner pages; a signed-out visitor is sent to sign in |
+| S2 | Student B gets 403 on student A's proposal, E-Aduan, letterhead and file, with no content shown. Student A can download their own file |
+| S3 | A signed-in POST without a token gets 419, and nothing is saved |
+| S4 | The script payload is shown escaped to both the student and the administrator |
+| S5 | `' OR 1=1 --` at sign-in gets the generic message; injection in the owner search, audit filter and proposal filter causes no SQL error and no 500, and lists nothing |
+| S6 | A renamed .exe, a 6 MB file, a .txt file and 4 attachments are each refused, and nothing is saved |
+| S7 | `.env`, logs, private storage, vendor, composer.json and artisan are not served, including `../` tricks |
+| S8 | After 5 wrong passwords, even the right password is refused with "Too many sign-in attempts" |
+| S9 | A suspended student is signed out on their next request and cannot sign in again. The script restores the account afterwards |
+| S10 | The Owner gets 403 on E-Aduan, files and proposals; the E-Aduan audit entry shows metadata only |
+
+**Repeat on the test server:** S7 depends on the web server's configuration, so it must be rerun there.
+
+**16 Nov 2026: B3 trial Nikto scan (before the real scan on the test server)**
+
+Nikto 2.6.1 scanned the perf server over plain HTTP, using PHP's built-in server. The scan was **incomplete**: it reached its 25-minute limit, because that server handles one request at a time.
+
+**Local setup note:** on Windows, Nikto could not connect until one setting in its library was changed: `LW2.pm`, `$LW_NONBLOCK_CONNECT = 0` on Windows only. This is in the local copy at `C:\Users\alif2\Tools\nikto-2.6.1`; the portal is unchanged.
+
+| Nikto item | Assessment | Action | After |
+|---|---|---|---|
+| `XSRF-TOKEN` cookie without HttpOnly | Laravel's extra token cookie, there for JavaScript frameworks; the portal never reads it | **Fixed:** `App\Http\Middleware\ValidateCsrfToken` keeps Laravel's CSRF check but stops sending this cookie. The session cookie stays HttpOnly and SameSite=Lax. A test guards this | Gone in the rescan; checked with curl |
+| `X-Powered-By: PHP/8.2.12` on a malformed URL (`/certsrv/..%c0%af..`) | The 400 response came before any middleware ran, so the header middleware never saw it | **Fixed:** `header_remove('X-Powered-By')` at the start of `public/index.php`. On the server, also set `expose_php = Off` | Gone; checked with curl |
+| No `Strict-Transport-Security` | Expected: the trial ran over HTTP. The portal sends HSTS on HTTPS only (tested) | Serve over HTTPS on the test server | — |
+| `/login/` and `/register/` "might be interesting" | Informational: the public sign-in and sign-up pages | None | — |
+| OPTIONS allows GET, HEAD | Informational | None | Still reported (harmless) |
+
+- **Rescan:** an 8-minute scan after the fixes reported only the OPTIONS note.
+- **After the fixes:** 176 tests pass, the live checks pass 10 of 10, and S1–S10 pass 44 of 44.
+- **Evidence:** `docs/testing/evidence/B3_nikto-trial_…htm` and `B3_nikto-rescan-after-fixes_…htm`.
+- **Still to do:** the full Nikto scan, on the test server over HTTPS (Part B3).
+
 **Resolved:** the earlier `style-src 'unsafe-inline'` exception has been removed (see the strict CSP row).
 
 **Not yet browser-checked:** signed-in pages under the strict CSP. They are covered by the automated tests and the view scan, but nobody has clicked through them in a browser yet. Do this during S4 or UAT setup.

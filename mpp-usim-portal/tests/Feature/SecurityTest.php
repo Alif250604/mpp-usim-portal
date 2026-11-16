@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Http\Middleware\SecurityHeaders;
 use App\Models\User;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use App\Http\Middleware\ValidateCsrfToken as PortalValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -21,7 +21,7 @@ class SecurityTest extends TestCase
      */
     private function enforceCsrf(): void
     {
-        $this->app->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app->make(Encrypter::class)) extends ValidateCsrfToken
+        $this->app->bind(PortalValidateCsrfToken::class, fn ($app) => new class($app, $app->make(Encrypter::class)) extends PortalValidateCsrfToken
         {
             protected function runningUnitTests()
             {
@@ -103,6 +103,20 @@ class SecurityTest extends TestCase
         $responses['file download']->assertOk();
         $responses['403 page']->assertForbidden();
         $responses['404 page']->assertNotFound();
+    }
+
+    /** Nikto finding (trial scan 16 Nov 2026): no script-readable XSRF-TOKEN cookie; the session cookie stays HttpOnly. */
+    public function test_no_script_readable_csrf_cookie_and_session_cookie_is_httponly(): void
+    {
+        $response = $this->get('/login')->assertOk()->assertSee('name="_token"', false);
+
+        $names = array_map(fn ($c) => $c->getName(), $response->headers->getCookies());
+        $this->assertNotContains('XSRF-TOKEN', $names);
+
+        $session = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === config('session.cookie'));
+        $this->assertNotNull($session, 'session cookie is set');
+        $this->assertTrue($session->isHttpOnly());
+        $this->assertSame('lax', $session->getSameSite());
     }
 
     public function test_hsts_is_sent_only_over_https(): void

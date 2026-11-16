@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Synthetic data for the JMeter performance tests (thesis 3.5.3). See tests/Performance/README.md.
+ * Synthetic data for the JMeter performance tests (thesis 3.5.3) and the scripted security
+ * checks (thesis 3.5.2, tests/Security/security-checks.ps1). See tests/Performance/README.md.
  *
  * Safety rules, matching the project's database guide:
  * - runs ONLY on a database whose name ends in "_perf" (never the dev, test or a real database);
@@ -48,6 +49,8 @@ class PerformanceSeeder extends Seeder
         // Two more administrators, so each proposal notifies several people, as in real use.
         $this->user(['email' => 'perf.admin2@usim.edu.my', 'first_name' => 'Perf', 'last_name' => 'Admin Two'], User::ROLE_ADMIN, $hash);
         $this->user(['email' => 'perf.admin3@usim.edu.my', 'first_name' => 'Perf', 'last_name' => 'Admin Three'], User::ROLE_ADMIN, $hash);
+        // A System Owner for the security checks (account suspension, owner privacy).
+        $this->user(['email' => 'perf.owner@usim.edu.my', 'first_name' => 'Perf', 'last_name' => 'Owner'], User::ROLE_OWNER, $hash);
 
         $rows = ['matric'];
         for ($i = 1; $i <= self::STUDENTS; $i++) {
@@ -73,7 +76,7 @@ class PerformanceSeeder extends Seeder
         File::put($csv, implode("\n", $rows)."\n");
 
         $this->command?->info(sprintf(
-            'Seeded %s: %d students, 3 administrators, %d published announcements. Wrote %s.',
+            'Seeded %s: %d students, 3 administrators, 1 owner, %d published announcements. Wrote %s.',
             $database, self::STUDENTS, Announcement::count(), 'tests/Performance/data/users.csv'
         ));
     }

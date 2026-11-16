@@ -3,7 +3,7 @@
 @php
     $upload = config('portal.uploads.letterhead_request');
     $types = strtoupper(implode(', ', array_unique(array_values($upload['mimes']))));
-    $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
+    $earliest = \App\Http\Requests\LetterheadRequestForm::earliestDateNeeded();
 @endphp
 
 @section('title', 'Request MPP letterhead')
@@ -44,8 +44,12 @@
             </div>
             <div class="col-md-5">
                 <label for="date_needed" class="form-label">Date needed</label>
-                <input type="date" id="date_needed" name="date_needed" required min="{{ $today }}" value="{{ old('date_needed') }}"
+                <input type="date" id="date_needed" name="date_needed" required min="{{ $earliest }}" value="{{ old('date_needed') }}"
+                       aria-describedby="date-needed-help"
                        class="form-control @error('date_needed') is-invalid @enderror">
+                <div id="date-needed-help" class="form-text">
+                    At least {{ config('portal.letterhead_min_notice_working_days') }} working days: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('D, d M Y') }}.
+                </div>
                 @error('date_needed') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
         </div>

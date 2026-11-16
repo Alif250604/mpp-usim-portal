@@ -35,16 +35,19 @@ return [
 
     /*
     | Letterhead templates a student can request (Journey 3 form).
-    | PROVISIONAL: the thesis stores template_type as text and names no official
-    | list. Keys are stored; labels are shown. Confirm with the MPP office.
+    | CONFIRMED 16 Nov 2026: two types only. Keys are stored; labels are shown.
     */
     'letterhead_templates' => [
         'general' => 'General official letter',
         'sponsorship' => 'Sponsorship request',
-        'invitation' => 'Invitation letter',
-        'permission' => 'Permission / venue or facility request',
-        'confirmation' => 'Confirmation of participation',
     ],
+
+    /*
+    | Minimum notice for a letterhead (CONFIRMED 16 Nov 2026): the date needed must
+    | be at least this many WORKING days (Monday–Friday, Malaysia time) after the
+    | day of the request. Public holidays are not counted separately.
+    */
+    'letterhead_min_notice_working_days' => 3,
 
     /** Reason labels shown to administrators for letterhead rejection (codes stored in audit only). */
     'letterhead_reject_reasons' => [

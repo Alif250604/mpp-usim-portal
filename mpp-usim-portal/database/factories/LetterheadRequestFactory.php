@@ -14,8 +14,8 @@ class LetterheadRequestFactory extends Factory
         return [
             'user_id' => User::factory(),
             'purpose' => 'Sample purpose for a sample recipient',
-            'template_type' => fake()->randomElement(['general', 'sponsorship', 'invitation']),
-            'date_needed' => now()->addDays(10)->toDateString(),
+            'template_type' => fake()->randomElement(['general', 'sponsorship']),
+            'date_needed' => now()->addDays(14)->toDateString(),
             'status' => LetterheadStatus::Pending,
         ];
     }

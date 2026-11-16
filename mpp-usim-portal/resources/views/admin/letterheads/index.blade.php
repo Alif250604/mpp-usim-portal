@@ -39,7 +39,7 @@
                         @php $urgent = $r->status === \App\Enums\LetterheadStatus::Pending && $r->date_needed && $r->date_needed->lte(now()->setTimezone(config('app.display_timezone'))->addDays(3)->startOfDay()); @endphp
                         <tr>
                             <td data-label="Student" class="fw-semibold">{{ $r->user->fullName() }}</td>
-                            <td data-label="Template">{{ config('portal.letterhead_templates')[$r->template_type] ?? $r->template_type }}</td>
+                            <td data-label="Template">{{ config('portal.letterhead_templates')[$r->template_type] ?? \Illuminate\Support\Str::headline($r->template_type) }}</td>
                             <td data-label="Date needed">
                                 {{ $r->date_needed?->format('d M Y') ?? '—' }}
                                 @if ($urgent) <span class="badge text-bg-warning ms-1">Due soon</span> @endif

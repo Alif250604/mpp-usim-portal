@@ -4,7 +4,7 @@
     <div class="card-body">
         <dl class="row mb-0">
             <dt class="col-sm-4">Template type</dt>
-            <dd class="col-sm-8">{{ config('portal.letterhead_templates')[$letterhead->template_type] ?? $letterhead->template_type }}</dd>
+            <dd class="col-sm-8">{{ config('portal.letterhead_templates')[$letterhead->template_type] ?? \Illuminate\Support\Str::headline($letterhead->template_type) }}</dd>
             <dt class="col-sm-4">Date needed</dt>
             <dd class="col-sm-8">{{ $letterhead->date_needed?->format('d M Y') ?? '—' }}</dd>
             <dt class="col-sm-4">Requested</dt>

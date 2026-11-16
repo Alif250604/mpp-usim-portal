@@ -56,7 +56,14 @@ Walked through in the browser:
   - XSS
 - The admin menu now has 6 items and was checked at 1280 px: it fits on one line.
 
-## Provisional (needs your confirmation)
+## Decisions confirmed on 16 November 2026
 
-1. **Letter template types** (`config/portal.php` → `letterhead_templates`): General official letter, Sponsorship request, Invitation letter, Permission / venue or facility request, Confirmation of participation. The thesis gives no official list.
-2. **Date needed rule:** today or later. There is no minimum lead time; the proposals' 14-day rule was not applied here. Say if letterheads also need notice, e.g. 3 working days.
+1. **Two template types only:** General official letter and Sponsorship request (`letterhead_templates`).
+   - Any other type is refused by the server.
+   - An older request with a retired type (one demo record) still displays readably, e.g. "Invitation".
+2. **3 working days' notice:** the date needed must be at least 3 working days (Monday–Friday, Malaysia time) after the day of the request, not counting that day. For example, Monday gives Thursday, and Friday gives the next Wednesday.
+   - The form shows the earliest date and sets it as the date picker's minimum, and the server enforces it.
+   - Tested across a weekend and around midnight in Kuala Lumpur.
+   - **Public holidays are not excluded.** If the MPP needs them counted, a holiday list would have to be maintained.
+
+Validation after these changes: `php artisan test`: **137 passed (725 assertions)**.

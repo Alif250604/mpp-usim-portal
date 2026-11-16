@@ -34,7 +34,7 @@
                     @foreach ($requests as $r)
                         <tr>
                             <td data-label="Purpose" class="fw-semibold">{{ \Illuminate\Support\Str::limit($r->purpose, 60) }}</td>
-                            <td data-label="Template">{{ config('portal.letterhead_templates')[$r->template_type] ?? $r->template_type }}</td>
+                            <td data-label="Template">{{ config('portal.letterhead_templates')[$r->template_type] ?? \Illuminate\Support\Str::headline($r->template_type) }}</td>
                             <td data-label="Requested">{{ $r->created_at->local()->format('d M Y') }}</td>
                             <td data-label="Status">@include('partials.letterhead-status', ['status' => $r->status])</td>
                             <td class="cell-actions text-end">

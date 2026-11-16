@@ -74,6 +74,47 @@ class LetterheadJourneyTest extends TestCase
         $this->assertDatabaseCount('letterhead_requests', 0);
     }
 
+    /** Confirmed: only two template types are offered and accepted. */
+    public function test_only_general_and_sponsorship_templates_are_available(): void
+    {
+        $this->actingAs($this->student)->get(route('letterheads.create'))
+            ->assertSee('General official letter')->assertSee('Sponsorship request')->assertDontSee('Invitation letter');
+
+        $this->post(route('letterheads.store'), [
+            'template_type' => 'invitation', 'date_needed' => now()->addWeeks(2)->toDateString(), 'purpose' => 'Invitation to a guest speaker',
+        ])->assertSessionHasErrors(['template_type' => 'Choose a letter type from the list.']);
+        $this->assertDatabaseCount('letterhead_requests', 0);
+    }
+
+    /** Confirmed: at least 3 working days (Mon–Fri, Malaysia time) before the date needed. */
+    public function test_date_needed_requires_three_working_days_notice(): void
+    {
+        $this->actingAs($this->student);
+        $post = fn (string $date) => $this->post(route('letterheads.store'), [
+            'template_type' => 'general', 'date_needed' => $date, 'purpose' => 'Letter to the sample faculty office',
+        ]);
+
+        // Friday 20 Nov 2026, 10:00 in Kuala Lumpur: Mon 23, Tue 24, Wed 25 -> earliest is Wed 25 Nov.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-20 02:00:00', 'UTC'));
+        $post('2026-11-24')->assertSessionHasErrors(['date_needed' => 'Allow at least 3 working days: the date needed must be on or after Wed, 25 Nov 2026.']);
+        $post('2026-11-25')->assertSessionHasNoErrors();
+        $this->get(route('letterheads.create'))->assertSee('min="2026-11-25"', false)->assertSee('on or after Wed, 25 Nov 2026');
+
+        // Monday 23 Nov 2026 -> earliest Thursday 26 Nov.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-23 02:00:00', 'UTC'));
+        $post('2026-11-25')->assertSessionHasErrors('date_needed');
+        $post('2026-11-26')->assertSessionHasNoErrors();
+
+        // 23:30 Sunday 22 Nov in KL is 15:30 UTC Sunday: earliest is still Wed 25 Nov (Mon, Tue, Wed).
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-22 15:30:00', 'UTC'));
+        $post('2026-11-24')->assertSessionHasErrors('date_needed');
+        // 00:30 Monday 23 Nov in KL is 16:30 UTC Sunday: Monday is now "today", so the earliest is Thu 26 Nov.
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-22 16:30:00', 'UTC'));
+        $post('2026-11-25')->assertSessionHasErrors('date_needed');
+
+        $this->assertDatabaseCount('letterhead_requests', 2);
+    }
+
     /** TC-10 and LTR-04/05/06 */
     public function test_tc10_admin_issues_uploaded_pdf_and_student_downloads_it(): void
     {

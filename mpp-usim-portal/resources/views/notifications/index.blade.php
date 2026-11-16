@@ -1,0 +1,66 @@
+@extends('layouts.app')
+
+@section('title', 'Notifications')
+
+@section('content')
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+            <h1 class="h3 page-title mb-1">Notifications</h1>
+            <p class="text-secondary mb-0">
+                Updates about your records, newest first.
+                New notifications appear when you load or refresh a page.
+            </p>
+        </div>
+        @if ($unread > 0)
+            <form method="POST" action="{{ route('notifications.read-all') }}">
+                @csrf
+                <button type="submit" class="btn btn-outline-primary" data-loading-text="Saving…">Mark all as read</button>
+            </form>
+        @endif
+    </div>
+
+    @if ($notifications->isEmpty())
+        <div class="card card-body text-center py-5">
+            <h2 class="h5">You are up to date</h2>
+            <p class="text-secondary mb-0">You have no notifications yet.</p>
+        </div>
+    @else
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                @foreach ($notifications as $n)
+                    @php
+                        $title = \App\Support\RecordLinks::titleFor(auth()->user(), $n->data['entity_type'] ?? null, $n->data['entity_id'] ?? null);
+                    @endphp
+                    <li class="list-group-item py-3 {{ $n->isUnread() ? 'notification-unread' : '' }}">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                            <div>
+                                <div class="small text-secondary mb-1">
+                                    {{ \App\Support\NotificationText::module($n) }}
+                                    · {{ $n->created_at->local()->format('d M Y, g:i A') }}
+                                    @if ($n->isUnread())
+                                        <span class="badge status-badge text-bg-primary ms-1">Unread</span>
+                                    @else
+                                        <span class="badge status-badge text-bg-light border ms-1">Read</span>
+                                    @endif
+                                </div>
+                                <div class="{{ $n->isUnread() ? 'fw-semibold' : '' }}">{{ \App\Support\NotificationText::message($n) }}</div>
+                                @if ($title)
+                                    <div class="small text-secondary">{{ $title }}</div>
+                                @else
+                                    <div class="small text-secondary fst-italic">Record no longer available</div>
+                                @endif
+                            </div>
+                            <form method="POST" action="{{ route('notifications.open', $n->notification_id) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm {{ $n->isUnread() ? 'btn-primary' : 'btn-outline-primary' }}">
+                                    Open<span class="visually-hidden"> notification</span>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+        <div class="mt-3">{{ $notifications->links() }}</div>
+    @endif
+@endsection

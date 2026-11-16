@@ -118,3 +118,7 @@ footer.site-footer { color: #52606d; font-size: .85rem; }
 
 /* Bootstrap 5.3 compiles .text-bg-primary with its default blue; use MPP navy. */
 .text-bg-primary { color: #fff !important; background-color: var(--mpp-navy) !important; }
+
+/* Unread notifications: a gold marker plus the word "Unread" (never colour alone). */
+.notification-unread { border-left: 4px solid var(--mpp-gold); background: #fffdf5; }
+.nav-count { font-size: .7rem; vertical-align: text-top; }

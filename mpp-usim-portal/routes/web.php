@@ -15,6 +15,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\UserController;
 use App\Http\Controllers\Owner\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -132,6 +133,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit.index');
         Route::get('/audit-log/{log}', [AuditLogController::class, 'show'])->name('audit.show');
     });
+
+    // Journey 8: SUP-01, SUP-02 — every active role has its own notification list.
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('/notifications/{notification}/open', [NotificationController::class, 'open'])
+        ->whereUuid('notification')->name('notifications.open');
 
     // Protected downloads: authorised per record by policy, never public URLs.
     Route::get('/files/{attachment}', [DownloadController::class, 'attachment'])->name('files.download');

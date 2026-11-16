@@ -8,7 +8,16 @@
 
     <form method="GET" action="{{ route('audit.index') }}" class="card card-body mb-3">
         <div class="row g-2 align-items-end">
-            <div class="col-md-5">
+            <div class="col-md-4">
+                <label for="area" class="form-label">Area</label>
+                <select id="area" name="area" class="form-select">
+                    <option value="">All areas</option>
+                    @foreach ($areas as $key => $label)
+                        <option value="{{ $key }}" @selected(($filters['area'] ?? '') === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4">
                 <label for="action" class="form-label">Action</label>
                 <select id="action" name="action" class="form-select">
                     <option value="">All actions</option>
@@ -48,7 +57,7 @@
                             <td data-label="Date and time">{{ $log->timestamp->local()->format('d M Y, g:i:s A') }}</td>
                             <td data-label="Action">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
                             <td data-label="User responsible">{{ $log->user?->fullName() ?? 'System' }}</td>
-                            <td data-label="Target">{{ $log->target_entity ? $log->target_entity.' #'.$log->target_id : '—' }}</td>
+                            <td data-label="Target">{{ $log->target_entity ? ($areas[$log->target_entity] ?? $log->target_entity).' #'.$log->target_id : '—' }}</td>
                             <td class="cell-actions text-end">
                                 <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">View log details</a>
                             </td>

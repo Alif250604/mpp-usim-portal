@@ -35,11 +35,16 @@
                 <dd class="col-sm-8">
                     @if ($target)
                         {{ $target->fullName() }} ({{ \App\Models\User::roleLabel($target->role) }})
-                        @if (auth()->user()->role === 'owner')
-                            · <a href="{{ route('owner.users.show', $target) }}">Open account</a>
+                        @if ($recordUrl)
+                            · <a href="{{ $recordUrl }}">Open account</a>
                         @endif
                     @elseif ($log->target_entity)
-                        {{ $log->target_entity }} #{{ $log->target_id }}
+                        {{ $areaLabel }} #{{ $log->target_id }}
+                        @if ($recordUrl)
+                            · <a href="{{ $recordUrl }}">Open record</a>
+                        @else
+                            <span class="small text-secondary d-block">The record itself is not shown here; audit entries hold metadata only.</span>
+                        @endif
                     @else
                         —
                     @endif

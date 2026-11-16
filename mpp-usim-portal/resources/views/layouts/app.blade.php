@@ -67,6 +67,17 @@
                     @endforeach
                 </ul>
                 <div class="d-xl-flex align-items-center gap-3 py-2 py-xl-0">
+                    @php $unreadCount = $authUser->portalNotifications()->whereNull('read_at')->count(); @endphp
+                    <a href="{{ route('notifications.index') }}"
+                       class="nav-link notification-link d-inline-flex align-items-center gap-1 mb-2 mb-xl-0 {{ request()->routeIs('notifications.*') ? 'active' : '' }}"
+                       @if (request()->routeIs('notifications.*')) aria-current="page" @endif>
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901z"/></svg>
+                        <span class="d-xl-none">Notifications</span>
+                        <span class="visually-hidden d-none d-xl-inline">Notifications</span>
+                        @if ($unreadCount > 0)
+                            <span class="badge rounded-pill text-bg-warning nav-count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}<span class="visually-hidden"> unread</span></span>
+                        @endif
+                    </a>
                     <div class="user-chip mb-2 mb-xl-0 text-xl-end" title="{{ $authUser->loginIdentifier() }}">
                         <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
                         <span class="d-block small">

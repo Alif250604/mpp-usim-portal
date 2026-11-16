@@ -18,11 +18,13 @@
                 ['label' => 'Announcements', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'My proposals', 'route' => 'proposals.index', 'active' => 'proposals.*'],
                 ['label' => 'Letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
+                ['label' => 'Volunteer', 'route' => 'volunteer.index', 'active' => 'volunteer.*'],
             ],
             'admin' => [
                 ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
-                ['label' => 'Event proposals', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
-                ['label' => 'Letterhead requests', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
+                ['label' => 'Proposals', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
+                ['label' => 'Letterheads', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
+                ['label' => 'Volunteers', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
                 ['label' => 'Announcements', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
@@ -40,7 +42,7 @@
 
 <a href="#main" class="visually-hidden-focusable btn btn-light position-absolute m-2">Skip to main content</a>
 
-<nav class="navbar navbar-expand-lg navbar-mpp" aria-label="Main navigation">
+<nav class="navbar navbar-expand-xl navbar-mpp" aria-label="Main navigation">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="{{ $authUser ? route('home') : route('login') }}">
             <span class="brand-mark" aria-hidden="true">MPP</span>
@@ -62,11 +64,11 @@
                         </li>
                     @endforeach
                 </ul>
-                <div class="d-lg-flex align-items-center gap-3 py-2 py-lg-0">
-                    <div class="user-chip mb-2 mb-lg-0 text-lg-end" title="{{ $authUser->loginIdentifier() }}">
+                <div class="d-xl-flex align-items-center gap-3 py-2 py-xl-0">
+                    <div class="user-chip mb-2 mb-xl-0 text-xl-end" title="{{ $authUser->loginIdentifier() }}">
                         <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
                         <span class="d-block small">
-                            {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-lg-none"> · {{ $authUser->loginIdentifier() }}</span>
+                            {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
                         </span>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">

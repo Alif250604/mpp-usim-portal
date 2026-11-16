@@ -1,0 +1,121 @@
+@extends('layouts.app')
+
+@section('title', 'Program registrations')
+
+@php
+    $status = $program->status;
+    $availability = $program->availabilityFor($taken);
+@endphp
+
+@section('content')
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ route('admin.volunteer.index', ['tab' => $status->value]) }}">Volunteer programs</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($program->title, 60) }}</li>
+        </ol>
+    </nav>
+
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        <h1 class="h3 page-title mb-0">{{ $program->title }}</h1>
+        @include('partials.program-availability', ['availability' => $availability])
+    </div>
+
+    <div class="row g-4">
+        <div class="col-xl-9 col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between">
+                    <span>Registered students</span>
+                    <span class="small text-secondary">{{ $taken }} of {{ $program->slots }} {{ \Illuminate\Support\Str::plural('place', $program->slots) }} taken</span>
+                </div>
+                @if ($registrations->isEmpty())
+                    <div class="card-body text-secondary">No students have registered yet.</div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-stack mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Matric number</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Registered</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach ($registrations as $i => $reg)
+                                <tr>
+                                    <td data-label="#">{{ $i + 1 }}</td>
+                                    <td data-label="Name" class="fw-semibold">{{ $reg->user->fullName() }}</td>
+                                    <td data-label="Matric number">{{ $reg->user->matric_no ?? '—' }}</td>
+                                    <td data-label="Email" class="text-break">{{ $reg->user->email }}</td>
+                                    <td data-label="Registered">{{ $reg->registered_at->local()->format('d M Y, g:i A') }}</td>
+                                    <td data-label="Status">{{ $reg->status->label() }}</td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">Program</div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt>Venue</dt><dd>{{ $program->venue }}</dd>
+                        <dt>Event date</dt><dd>{{ $program->event_date->format('l, d M Y') }}</dd>
+                        <dt>Registration deadline</dt><dd>{{ $program->deadline->format('d M Y') }}</dd>
+                        <dt>Program status</dt><dd>{{ $status->label() }}</dd>
+                        <dt>Created by</dt><dd class="mb-0">{{ $program->creator->fullName() }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if ($status !== \App\Enums\ProgramStatus::Completed)
+                <div class="card mb-4">
+                    <div class="card-header">Capacity</div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('admin.volunteer.slots', $program) }}" class="d-flex gap-2 align-items-start" novalidate>
+                            @csrf
+                            <div class="flex-grow-1">
+                                <label for="slots" class="visually-hidden">Volunteer slots</label>
+                                <input type="number" id="slots" name="slots" min="{{ max(1, $taken) }}" max="1000" value="{{ old('slots', $program->slots) }}"
+                                       class="form-control @error('slots') is-invalid @enderror">
+                                @error('slots') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary" data-loading-text="Saving…">Update slots</button>
+                        </form>
+                        <div class="form-text">Cannot be lower than the {{ $taken }} place{{ $taken === 1 ? '' : 's' }} already taken.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Recruitment</div>
+                    <div class="card-body d-grid gap-2">
+                        @if ($status === \App\Enums\ProgramStatus::Open)
+                            <form method="POST" action="{{ route('admin.volunteer.status', $program) }}">
+                                @csrf
+                                <input type="hidden" name="expected_status" value="open">
+                                <input type="hidden" name="status" value="closed">
+                                <button type="submit" class="btn btn-outline-danger w-100" data-loading-text="Closing…"
+                                        data-confirm="Close registration? Registered students keep their places.">Close registration</button>
+                            </form>
+                        @endif
+                        @if ($status === \App\Enums\ProgramStatus::Closed || $program->eventDateReached())
+                            <form method="POST" action="{{ route('admin.volunteer.status', $program) }}">
+                                @csrf
+                                <input type="hidden" name="expected_status" value="{{ $status->value }}">
+                                <input type="hidden" name="status" value="completed">
+                                <button type="submit" class="btn btn-outline-secondary w-100" data-loading-text="Saving…"
+                                        data-confirm="Mark this program as completed?">Mark program completed</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+@endsection

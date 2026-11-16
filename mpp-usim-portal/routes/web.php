@@ -3,6 +3,8 @@
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\LetterheadProcessController;
 use App\Http\Controllers\Admin\ProposalReviewController;
+use App\Http\Controllers\Admin\VolunteerProgramController;
+use App\Http\Controllers\Student\VolunteerController as StudentVolunteerController;
 use App\Http\Controllers\Student\LetterheadController as StudentLetterheadController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
@@ -52,6 +54,12 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/letterheads', [StudentLetterheadController::class, 'store'])
             ->middleware('throttle:20,1')->name('letterheads.store');
         Route::get('/letterheads/{letterhead}', [StudentLetterheadController::class, 'show'])->name('letterheads.show');
+
+        // Journey 5: VOL-02, 03, 04, 06
+        Route::get('/volunteer', [StudentVolunteerController::class, 'index'])->name('volunteer.index');
+        Route::get('/volunteer/{program}', [StudentVolunteerController::class, 'show'])->name('volunteer.show');
+        Route::post('/volunteer/{program}/register', [StudentVolunteerController::class, 'register'])
+            ->middleware('throttle:20,1')->name('volunteer.register');
     });
 
     // MPP Administrator
@@ -69,6 +77,14 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/letterheads/{letterhead}', [LetterheadProcessController::class, 'show'])->name('admin.letterheads.show');
         Route::post('/admin/letterheads/{letterhead}/issue', [LetterheadProcessController::class, 'issue'])->name('admin.letterheads.issue');
         Route::post('/admin/letterheads/{letterhead}/reject', [LetterheadProcessController::class, 'reject'])->name('admin.letterheads.reject');
+
+        // Journey 5: VOL-01, VOL-05
+        Route::get('/admin/volunteer', [VolunteerProgramController::class, 'index'])->name('admin.volunteer.index');
+        Route::get('/admin/volunteer/new', [VolunteerProgramController::class, 'create'])->name('admin.volunteer.create');
+        Route::post('/admin/volunteer', [VolunteerProgramController::class, 'store'])->name('admin.volunteer.store');
+        Route::get('/admin/volunteer/{program}', [VolunteerProgramController::class, 'show'])->name('admin.volunteer.show');
+        Route::post('/admin/volunteer/{program}/status', [VolunteerProgramController::class, 'changeStatus'])->name('admin.volunteer.status');
+        Route::post('/admin/volunteer/{program}/slots', [VolunteerProgramController::class, 'updateSlots'])->name('admin.volunteer.slots');
 
         // Journey 4: ANN-01, ANN-02, ANN-05
         Route::get('/admin/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');

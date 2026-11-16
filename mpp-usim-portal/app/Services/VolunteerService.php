@@ -98,14 +98,79 @@ class VolunteerService
     {
         return DB::transaction(function () use ($admin, $programId, $slots) {
             $program = VolunteerProgram::query()->whereKey($programId)->lockForUpdate()->firstOrFail();
-            $this->requireActive($admin, User::ROLE_ADMIN);
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
 
+            if ($program->status === ProgramStatus::Completed) {
+                throw new InvalidTransitionException('A completed program can no longer be changed.');
+            }
             if ($slots < 1 || $slots < $this->lockedCapacityCount($program)) {
                 throw new InvalidTransitionException('Slots cannot be lower than the number of students already registered.');
             }
 
             $program->slots = $slots;
             $program->save();
+
+            AuditLogger::log($admin, 'volunteer_program_slots_changed', $program, ['program_id' => $program->getKey()]);
+
+            return $program;
+        });
+    }
+
+    /** VOL-01: an administrator creates a program; it opens for registration immediately. */
+    public function createProgram(User $admin, array $data): VolunteerProgram
+    {
+        return DB::transaction(function () use ($admin, $data) {
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+
+            $program = new VolunteerProgram($data);
+            $program->forceFill(['created_by' => $admin->getKey(), 'status' => ProgramStatus::Open])->save();
+
+            AuditLogger::log($admin, 'volunteer_program_created', $program, [
+                'program_id' => $program->getKey(),
+                'to_status' => ProgramStatus::Open->value,
+            ]);
+
+            return $program;
+        });
+    }
+
+    /**
+     * Program states (blueprint): open -> closed -> completed, and open -> completed
+     * once the event date has been reached. Closing stops new registrations;
+     * existing registrations are kept.
+     */
+    public function changeProgramStatus(User $admin, int $programId, ProgramStatus $expected, ProgramStatus $to): VolunteerProgram
+    {
+        return DB::transaction(function () use ($admin, $programId, $expected, $to) {
+            $program = VolunteerProgram::query()->whereKey($programId)->lockForUpdate()->firstOrFail();
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+
+            if ($program->status !== $expected) {
+                throw new \App\Exceptions\Domain\StaleRecordException;
+            }
+
+            $allowed = match ($program->status) {
+                ProgramStatus::Open => $to === ProgramStatus::Closed
+                    || ($to === ProgramStatus::Completed && $program->eventDateReached()),
+                ProgramStatus::Closed => $to === ProgramStatus::Completed,
+                ProgramStatus::Completed => false,
+            };
+
+            if (! $allowed) {
+                throw new InvalidTransitionException($to === ProgramStatus::Completed && $program->status === ProgramStatus::Open
+                    ? 'An open program can be marked completed only on or after its event date. Close registration first if needed.'
+                    : 'This status change is not allowed.');
+            }
+
+            $from = $program->status;
+            $program->status = $to;
+            $program->save();
+
+            AuditLogger::log($admin, 'volunteer_program_'.$to->value, $program, [
+                'program_id' => $program->getKey(),
+                'from_status' => $from->value,
+                'to_status' => $to->value,
+            ]);
 
             return $program;
         });

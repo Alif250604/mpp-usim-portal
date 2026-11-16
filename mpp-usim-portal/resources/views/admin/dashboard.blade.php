@@ -8,7 +8,8 @@
 
     @php
         $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
-        $modules = ['Volunteer programs', 'E-Aduan'];
+        $modules = ['E-Aduan'];
+        $openPrograms = \App\Models\VolunteerProgram::where('status', 'open')->count();
         $pendingLetters = \App\Models\LetterheadRequest::where('status', 'pending')->count();
         $published = \App\Models\Announcement::query()->activeFeed()->count();
         $drafts = \App\Models\Announcement::where('status', 'draft')->count();
@@ -42,6 +43,16 @@
                     <div class="stat-value">{{ $published }}</div>
                     <div class="small text-secondary mb-2">in the student feed · {{ $drafts }} draft{{ $drafts === 1 ? '' : 's' }}</div>
                     <a href="{{ route('admin.announcements.index') }}" class="btn btn-outline-primary btn-sm">Manage announcements</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <div class="card stat-card module-tile">
+                <div class="card-body">
+                    <h2 class="h6 mb-1">Volunteer programs</h2>
+                    <div class="stat-value">{{ $openPrograms }}</div>
+                    <div class="small text-secondary mb-2">open for registration</div>
+                    <a href="{{ route('admin.volunteer.index') }}" class="btn btn-outline-primary btn-sm">Manage programs</a>
                 </div>
             </div>
         </div>

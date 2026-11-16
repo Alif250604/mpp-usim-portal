@@ -65,4 +65,33 @@ class VolunteerProgram extends Model
     {
         return ! now()->utc()->lt($this->registrationClosesAt());
     }
+
+    /** True from the start of the event's campus date (Asia/Kuala_Lumpur). */
+    public function eventDateReached(): bool
+    {
+        $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
+
+        return $this->event_date->toDateString() <= $today;
+    }
+
+    /** Places still available, from the actual registered + attended count. */
+    public function placesLeft(int $taken): int
+    {
+        return max(0, $this->slots - $taken);
+    }
+
+    /**
+     * What a student sees for this program (VOL-02/03/06), in priority order.
+     * Full is computed from the live count; there is no stored "full" status.
+     */
+    public function availabilityFor(int $taken): string
+    {
+        return match (true) {
+            $this->status === ProgramStatus::Completed => 'completed',
+            $this->status === ProgramStatus::Closed => 'closed',
+            $this->deadlineHasPassed() => 'deadline_passed',
+            $taken >= $this->slots => 'full',
+            default => 'open',
+        };
+    }
 }

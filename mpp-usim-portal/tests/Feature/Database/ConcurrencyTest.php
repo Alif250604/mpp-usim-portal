@@ -21,10 +21,16 @@ class ConcurrencyTest extends TestCase
 {
     use DatabaseTruncation;
 
-    /** Committed rows must not leak into later tests that use RefreshDatabase. */
+    /**
+     * Committed rows must not leak into later tests that use RefreshDatabase.
+     * PHPUnit runs tearDown even when setUp failed, so truncate only after the
+     * database guard has confirmed a disposable *_test database.
+     */
     protected function tearDown(): void
     {
-        $this->truncateTablesForAllConnections();
+        if ($this->databaseIsDisposable) {
+            $this->truncateTablesForAllConnections();
+        }
 
         parent::tearDown();
     }
@@ -90,6 +96,24 @@ class ConcurrencyTest extends TestCase
         $this->assertSame($review->decision->value, $final->value, 'status matches the single recorded decision');
         $this->assertNotSame(ProposalStatus::Pending, $final);
         $this->assertSame(1, \App\Models\UserNotification::where('type', 'proposal_decided')->count());
+    }
+
+    /** Review finding 3: two administrators save the same announcement revision at the same instant. */
+    public function test_simultaneous_announcement_edits_produce_one_save_and_one_conflict(): void
+    {
+        $announcement = \App\Models\Announcement::factory()->published()->create(['title' => 'Original']);
+        [$adminA, $adminB] = User::factory()->admin()->count(2)->create()->all();
+
+        $results = $this->race('announce_update', [
+            ['admin_id' => $adminA->user_id, 'announcement_id' => $announcement->announcement_id, 'expected_revision' => 1, 'title' => 'Edit by A', 'content' => 'A'],
+            ['admin_id' => $adminB->user_id, 'announcement_id' => $announcement->announcement_id, 'expected_revision' => 1, 'title' => 'Edit by B', 'content' => 'B'],
+        ]);
+
+        $this->assertSame(['ok' => 1, 'stale' => 1], $this->counts($results), json_encode($results));
+        $fresh = $announcement->fresh();
+        $this->assertSame(2, $fresh->revision);
+        $this->assertContains($fresh->title, ['Edit by A', 'Edit by B']);
+        $this->assertSame(1, \App\Models\AuditLog::where('action_performed', 'announcement_updated')->count(), 'only the winning edit is audited');
     }
 
     /** Check 11: many students compete for the last place; exactly one gets it. */

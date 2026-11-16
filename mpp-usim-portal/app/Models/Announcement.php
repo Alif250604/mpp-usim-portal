@@ -23,6 +23,7 @@ class Announcement extends Model
             'status' => AnnouncementStatus::class,
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'revision' => 'integer',
         ];
     }
 

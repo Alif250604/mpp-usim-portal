@@ -30,6 +30,7 @@ class EAduan extends Model
         return [
             'priority' => AduanPriority::class,
             'status' => AduanStatus::class,
+            'revision' => 'integer',
         ];
     }
 

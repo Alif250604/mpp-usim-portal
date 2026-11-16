@@ -89,6 +89,10 @@ Nikto 2.6.1 scanned the perf server over plain HTTP, using PHP's built-in server
 
 **Not yet browser-checked:** signed-in pages under the strict CSP. They are covered by the automated tests and the view scan, but nobody has clicked through them in a browser yet. Do this during S4 or UAT setup.
 
+**17 Nov 2026: third-party database review.** All 5 findings were fixed and verified; details are in `docs/database-implementation-report.md`, section 9. After the fixes:
+- **206 tests pass** (1,427 assertions); evidence: `A2_phpunit-results_2026-11-17.xml`.
+- Live checks: 10/10. S1–S10 security checks: 44/44; evidence: `..._2026-11-17` files.
+
 ## Part A: Developer testing (thesis 3.5.1). Done except optional coverage
 
 | Task | Effort | Output |

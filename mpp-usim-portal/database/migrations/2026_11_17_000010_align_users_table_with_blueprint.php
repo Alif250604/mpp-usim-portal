@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Database\CheckConstraints;
+use App\Support\Database\RollbackPreflight;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -77,8 +78,31 @@ return new class extends Migration
         CheckConstraints::addAll('users', self::CHECKS);
     }
 
+    /**
+     * What reversing this migration would lose. The old table requires a surname, allows only
+     * 100-character names and 20-character matric numbers, has no columns for verification or
+     * remember-me tokens, and stores TIMESTAMP (1970-2038 only). portal_id values were already
+     * removed by up() and cannot be restored by any rollback.
+     *
+     * @return list<string>
+     */
+    public function rollbackBlockers(): array
+    {
+        return RollbackPreflight::blockers([
+            'have no surname (last_name IS NULL); the old schema requires one' => 'SELECT COUNT(*) FROM users WHERE last_name IS NULL',
+            'have a first or last name longer than 100 characters' => 'SELECT COUNT(*) FROM users WHERE CHAR_LENGTH(first_name) > 100 OR CHAR_LENGTH(last_name) > 100',
+            'have a matric number longer than 20 characters' => 'SELECT COUNT(*) FROM users WHERE CHAR_LENGTH(matric_no) > 20',
+            'record who verified the account (verified_by/verified_at), which the old schema cannot hold' => 'SELECT COUNT(*) FROM users WHERE verified_by IS NOT NULL OR verified_at IS NOT NULL',
+            'hold a remember-me token, which the old schema cannot hold' => 'SELECT COUNT(*) FROM users WHERE remember_token IS NOT NULL',
+            "have created_at/updated_at outside the TIMESTAMP range (1970-01-01 to 2038-01-19)" => "SELECT COUNT(*) FROM users WHERE created_at < '1970-01-01 00:00:01' OR created_at > '2038-01-19 03:14:07' OR updated_at < '1970-01-01 00:00:01' OR updated_at > '2038-01-19 03:14:07'",
+        ]);
+    }
+
     public function down(): void
     {
+        // Refuse before touching anything: MariaDB/MySQL cannot roll back DDL.
+        RollbackPreflight::refuse('2026_11_17_000010_align_users_table_with_blueprint', $this->rollbackBlockers());
+
         CheckConstraints::dropAll('users', self::CHECKS);
 
         Schema::table('users', function (Blueprint $table) {

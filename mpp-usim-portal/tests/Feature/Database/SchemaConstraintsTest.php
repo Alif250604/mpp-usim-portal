@@ -43,6 +43,12 @@ class SchemaConstraintsTest extends TestCase
         ];
     }
 
+    /**
+     * Engine-specific on purpose: MariaDB 10.4.32 is the only engine this project has been
+     * tested on. MySQL 8.0.16+ passes the capability gate (CheckConstraints) but is untested;
+     * running the suite on MySQL would need this assertion and the information_schema
+     * queries below reviewed for MySQL first.
+     */
     public function test_engine_is_mariadb_in_strict_mode_with_utc_session(): void
     {
         $this->assertSame('mariadb', DB::connection()->getDriverName());
@@ -51,7 +57,8 @@ class SchemaConstraintsTest extends TestCase
         $this->assertSame('+00:00', DB::scalar('SELECT @@SESSION.time_zone'));
     }
 
-    public function test_all_fourteen_blueprint_check_constraints_exist(): void
+    /** The 14 blueprint constraints, plus 2 added for revision counters (review finding 3, a recorded deviation). */
+    public function test_all_fourteen_blueprint_check_constraints_exist_plus_the_two_revision_checks(): void
     {
         $names = DB::table('information_schema.CHECK_CONSTRAINTS')
             ->where('CONSTRAINT_SCHEMA', DB::getDatabaseName())
@@ -59,11 +66,24 @@ class SchemaConstraintsTest extends TestCase
             ->pluck('CONSTRAINT_NAME')->sort()->values()->all();
 
         $this->assertSame([
-            'ck_announcements_expiry', 'ck_announcements_publication', 'ck_attachment_file_size', 'ck_attachment_version',
+            'ck_aduan_revision',
+            'ck_announcements_expiry', 'ck_announcements_publication', 'ck_announcements_revision', 'ck_attachment_file_size', 'ck_attachment_version',
             'ck_letterhead_issuance', 'ck_programs_deadline', 'ck_programs_slots', 'ck_proposals_budget',
             'ck_proposals_submission_times', 'ck_proposals_version', 'ck_reviews_comment', 'ck_reviews_version',
             'ck_users_student_matric', 'ck_users_verification_pair',
         ], $names);
+    }
+
+    public function test_revision_counters_below_one_are_rejected_by_the_engine(): void
+    {
+        $user = \App\Models\User::factory()->create();
+        $reportId = DB::table('e_aduan')->insertGetId(['user_id' => $user->user_id, 'title' => 'T', 'description' => 'D', 'category' => 'Other']);
+        $this->assertSame(1, (int) DB::table('e_aduan')->where('complaint_id', $reportId)->value('revision'), 'default revision is 1');
+
+        $this->assertRejected(fn () => DB::table('e_aduan')->where('complaint_id', $reportId)->update(['revision' => 0]), 'e_aduan revision 0');
+        $this->assertRejected(fn () => DB::table('announcements')->insert([
+            'published_by' => $user->user_id, 'title' => 'T', 'content' => 'C', 'status' => 'draft', 'revision' => 0,
+        ]), 'announcement revision 0');
     }
 
     /** Check 1 */

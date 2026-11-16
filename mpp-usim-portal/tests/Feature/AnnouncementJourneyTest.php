@@ -67,7 +67,7 @@ class AnnouncementJourneyTest extends TestCase
 
         // Publish the draft from the editor.
         $this->actingAs($this->admin)->put(route('admin.announcements.update', $a), [
-            'title' => $a->title, 'content' => $a->content, 'action' => 'publish', 'expected_updated_at' => $a->updated_at->toIso8601String(),
+            'title' => $a->title, 'content' => $a->content, 'action' => 'publish', 'expected_revision' => $a->revision,
         ])->assertSessionHas('success');
         $this->assertSame(AnnouncementStatus::Published, $a->fresh()->status);
         $this->assertNotNull($a->fresh()->published_at);
@@ -112,7 +112,7 @@ class AnnouncementJourneyTest extends TestCase
         $this->travel(2)->hours();
         $this->actingAs($this->admin)->put(route('admin.announcements.update', $a), [
             'title' => 'Pendaftaran Kursus Kepimpinan (updated)', 'content' => 'New venue.', 'action' => 'save',
-            'expected_updated_at' => $a->updated_at->toIso8601String(),
+            'expected_revision' => $a->revision,
         ])->assertSessionHas('success', 'Announcement saved.');
         $this->assertSame($publishedAt, $a->fresh()->published_at->toIso8601String());
 
@@ -128,13 +128,13 @@ class AnnouncementJourneyTest extends TestCase
     {
         $this->post_();
         $a = Announcement::firstOrFail();
-        $loaded = $a->updated_at->toIso8601String();
+        $loaded = $a->revision;
 
         $this->travel(1)->minutes();
-        $this->actingAs($this->admin)->put(route('admin.announcements.update', $a), ['title' => 'Edit by A', 'content' => 'A', 'action' => 'save', 'expected_updated_at' => $loaded]);
+        $this->actingAs($this->admin)->put(route('admin.announcements.update', $a), ['title' => 'Edit by A', 'content' => 'A', 'action' => 'save', 'expected_revision' => $loaded]);
 
         $this->actingAs(User::factory()->admin()->create())->put(route('admin.announcements.update', $a), [
-            'title' => 'Edit by B', 'content' => 'B', 'action' => 'save', 'expected_updated_at' => $loaded,
+            'title' => 'Edit by B', 'content' => 'B', 'action' => 'save', 'expected_revision' => $loaded,
         ])->assertSessionHas('warning', fn ($m) => str_contains($m, 'changed this announcement after you opened it'));
 
         $this->assertSame('Edit by A', $a->fresh()->title);

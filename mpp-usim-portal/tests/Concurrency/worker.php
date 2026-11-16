@@ -31,8 +31,10 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 [$script, $action, $json, $startAt] = $argv;
 $args = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
 
-if (! str_ends_with((string) config('database.connections.'.config('database.default').'.database'), '_test')) {
-    fwrite(STDERR, "Refusing to run against a non-test database.\n");
+try {
+    Tests\Support\TestDatabaseGuard::assertDisposable($app);
+} catch (RuntimeException $e) {
+    fwrite(STDERR, $e->getMessage()."\n");
     exit(2);
 }
 
@@ -54,6 +56,17 @@ try {
                 $args['expected_version'],
                 ReviewDecision::from($args['decision']),
                 $args['comments'] ?? null,
+            );
+            $result = 'ok';
+            break;
+
+        case 'announce_update':
+            App\Models\Announcement::saving($hold); // keep the announcement row lock held a little longer
+            app(App\Services\AnnouncementService::class)->update(
+                User::findOrFail($args['admin_id']),
+                $args['announcement_id'],
+                $args['expected_revision'],
+                ['title' => $args['title'], 'content' => $args['content'], 'expires_at' => null],
             );
             $result = 'ok';
             break;

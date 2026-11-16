@@ -126,33 +126,33 @@ class EAduanPrivacyTest extends TestCase
         $report = $this->report($student);
         $this->assertSame(AduanPriority::Medium, $report->fresh()->priority, 'blueprint default priority');
 
-        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Open, AduanStatus::InProgress, AduanPriority::High);
+        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Open, $report->fresh()->revision, AduanStatus::InProgress, AduanPriority::High);
         $this->assertSame(AduanPriority::High, $report->fresh()->priority);
         $this->assertDatabaseHas('notifications', ['user_id' => $student->user_id, 'type' => 'e_aduan_status_changed']);
 
         try {
-            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Open, AduanStatus::Resolved);
+            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Open, $report->fresh()->revision, AduanStatus::Resolved);
             $this->fail('Stale expected status');
         } catch (StaleRecordException) {
         }
 
         try {
-            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, AduanStatus::Closed);
+            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, $report->fresh()->revision, AduanStatus::Closed);
             $this->fail('Closing without resolving needs a reason code');
         } catch (InvalidArgumentException) {
         }
 
         try {
             // A letterhead-only reason is not valid for E-Aduan.
-            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, AduanStatus::Closed, null, 'insufficient_time');
+            $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, $report->fresh()->revision, AduanStatus::Closed, null, 'insufficient_time');
             $this->fail('Letterhead reason must be refused for E-Aduan');
         } catch (InvalidArgumentException) {
         }
 
-        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, AduanStatus::Closed, null, 'duplicate');
+        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::InProgress, $report->fresh()->revision, AduanStatus::Closed, null, 'duplicate');
         $this->assertSame(AduanStatus::Closed, $report->fresh()->status);
 
         $this->expectException(InvalidTransitionException::class);
-        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Closed, AduanStatus::Open);
+        $this->service->updateStatus($admin, $report->complaint_id, AduanStatus::Closed, $report->fresh()->revision, AduanStatus::Open);
     }
 }

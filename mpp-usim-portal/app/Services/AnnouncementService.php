@@ -44,6 +44,7 @@ class AnnouncementService
                 'published_by' => $admin->getKey(),
                 'status' => $publish ? AnnouncementStatus::Published : AnnouncementStatus::Draft,
                 'published_at' => $publish ? $now : null,
+                'revision' => 1,
             ])->save();
 
             AuditLogger::log($admin, $publish ? 'announcement_published' : 'announcement_created', $announcement, [
@@ -55,17 +56,18 @@ class AnnouncementService
     }
 
     /**
-     * Edit a draft or a published notice. $expectedUpdatedAt is the version the
-     * editor loaded, so two administrators cannot silently overwrite each other.
-     * Passing $publish=true on a draft publishes it in the same step.
+     * Edit a draft or a published notice. $expectedRevision is the revision the editor
+     * loaded; it is compared under the row lock, so two administrators cannot silently
+     * overwrite each other, even within the same second (review finding 3: updated_at
+     * has one-second precision). Passing $publish=true on a draft publishes it in the same step.
      */
-    public function update(User $admin, int $id, string $expectedUpdatedAt, array $data, bool $publish = false): Announcement
+    public function update(User $admin, int $id, int $expectedRevision, array $data, bool $publish = false): Announcement
     {
-        return DB::transaction(function () use ($admin, $id, $expectedUpdatedAt, $data, $publish) {
+        return DB::transaction(function () use ($admin, $id, $expectedRevision, $data, $publish) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $announcement = Announcement::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
-            if ($announcement->updated_at->toIso8601String() !== Carbon::parse($expectedUpdatedAt)->toIso8601String()) {
+            if ($announcement->revision !== $expectedRevision) {
                 throw new StaleRecordException;
             }
             if ($announcement->status === AnnouncementStatus::Archived) {
@@ -88,6 +90,11 @@ class AnnouncementService
                 $this->assertExpiryInFuture($announcement->expires_at, $announcement->published_at);
             }
 
+            if (! $announcement->isDirty()) {
+                return $announcement; // nothing changed: no new revision, no audit entry
+            }
+
+            $announcement->revision = $announcement->revision + 1;
             $announcement->save();
 
             AuditLogger::log($admin, $from !== $announcement->status ? 'announcement_published' : 'announcement_updated', $announcement, [
@@ -113,6 +120,7 @@ class AnnouncementService
             }
 
             $announcement->status = AnnouncementStatus::Archived;
+            $announcement->revision = $announcement->revision + 1; // an open edit form becomes stale
             $announcement->save();
 
             AuditLogger::log($admin, 'announcement_archived', $announcement, [

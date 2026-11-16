@@ -43,7 +43,9 @@
                     @else
                         <form method="POST" action="{{ route('admin.aduan.update', $report) }}" novalidate>
                             @csrf
-                            <input type="hidden" name="expected_status" value="{{ $report->status->value }}">
+                            {{-- What this form is showing; after a validation error keep the ORIGINAL values, never the newer ones. --}}
+                            <input type="hidden" name="expected_status" value="{{ old('expected_status', $report->status->value) }}">
+                            <input type="hidden" name="expected_revision" value="{{ old('expected_revision', $report->revision) }}">
 
                             <div class="mb-3">
                                 <label for="priority" class="form-label">Priority</label>

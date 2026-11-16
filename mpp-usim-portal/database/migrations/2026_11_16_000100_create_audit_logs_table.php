@@ -29,6 +29,8 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Never drop a table that still holds records (docs: "Rollback and recovery").
+        \App\Support\Database\RollbackPreflight::refuseIfTablesHaveRows('2026_11_16_000100_create_audit_logs_table', 'audit_logs');
         Schema::dropIfExists('audit_logs');
     }
 };

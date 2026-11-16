@@ -5,19 +5,25 @@ namespace Tests;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\UploadedFile;
-use RuntimeException;
+use Tests\Support\TestDatabaseGuard;
 
 abstract class TestCase extends BaseTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
+    /** True only once the guard has confirmed a disposable *_test database. */
+    protected bool $databaseIsDisposable = false;
 
-        // Safety net: tests rebuild their database, so refuse anything but a *_test database.
-        $database = (string) config('database.connections.'.config('database.default').'.database');
-        if (! str_ends_with($database, '_test')) {
-            throw new RuntimeException("Refusing to run tests against non-test database [{$database}].");
-        }
+    /**
+     * Laravel creates the application here and only afterwards runs the database-testing
+     * traits (RefreshDatabase, DatabaseTruncation ...). Checking at this point means a
+     * misconfigured run is refused before any migration, deletion or truncation.
+     */
+    protected function refreshApplication()
+    {
+        parent::refreshApplication();
+
+        $this->databaseIsDisposable = false;
+        TestDatabaseGuard::assertDisposable($this->app);
+        $this->databaseIsDisposable = true;
     }
 
     /** The random, per-run password of factory users (never committed). */

@@ -41,7 +41,8 @@
                 @csrf
                 @if ($editing)
                     @method('PUT')
-                    <input type="hidden" name="expected_updated_at" value="{{ $announcement->updated_at->toIso8601String() }}">
+                    {{-- The revision this editor loaded; after a validation error keep the ORIGINAL one. --}}
+                    <input type="hidden" name="expected_revision" value="{{ old('expected_revision', $announcement->revision) }}">
                 @endif
 
                 <div class="mb-3">

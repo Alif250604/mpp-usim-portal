@@ -22,6 +22,14 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
+        // Verify the real database server (version + CHECK enforcement) before the first
+        // migration of any migrate/rollback run, so an unsupported server fails before any
+        // schema change rather than part-way through a migration (review finding 4).
+        \Illuminate\Support\Facades\Event::listen(
+            \Illuminate\Database\Events\MigrationsStarted::class,
+            fn () => \App\Support\Database\CheckConstraints::assertSupported(),
+        );
+
         // Fixed morph map for attachments.entity_type. Arbitrary PHP class names
         // are never stored or accepted from the client.
         Relation::enforceMorphMap([

@@ -48,6 +48,8 @@ return new class extends Migration
 
     public function down(): void
     {
+        // Never drop a table that still holds records (docs: "Rollback and recovery").
+        \App\Support\Database\RollbackPreflight::refuseIfTablesHaveRows('0001_01_01_000000_create_users_table', 'users');
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');

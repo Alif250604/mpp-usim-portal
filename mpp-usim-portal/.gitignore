@@ -26,3 +26,4 @@ yarn-error.log
 /tests/Performance/data/
 /tests/Performance/results/
 /jmeter.log
+/storage/backups/

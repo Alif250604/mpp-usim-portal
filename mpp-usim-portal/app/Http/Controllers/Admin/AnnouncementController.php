@@ -82,7 +82,7 @@ class AnnouncementController extends Controller
     public function update(AnnouncementRequest $request, Announcement $announcement): RedirectResponse
     {
         $this->authorize('manage', $announcement);
-        $expected = $request->validate(['expected_updated_at' => ['required', 'string']])['expected_updated_at'];
+        $expected = (int) $request->validate(['expected_revision' => ['required', 'integer', 'min:1']])['expected_revision'];
 
         try {
             $updated = $this->announcements->update($request->user(), $announcement->getKey(), $expected, $request->announcementData(), $request->wantsPublish());

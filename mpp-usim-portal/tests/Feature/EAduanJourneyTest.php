@@ -44,7 +44,7 @@ class EAduanJourneyTest extends TestCase
     private function update(EAduan $r, string $from, string $to, string $priority = 'medium', ?string $reason = null)
     {
         return $this->actingAs($this->admin)->post(route('admin.aduan.update', $r), array_filter([
-            'expected_status' => $from, 'status' => $to, 'priority' => $priority, 'reason_code' => $reason,
+            'expected_status' => $from, 'expected_revision' => $r->fresh()->revision, 'status' => $to, 'priority' => $priority, 'reason_code' => $reason,
         ]));
     }
 
@@ -152,8 +152,8 @@ class EAduanJourneyTest extends TestCase
         $this->update($r, 'open', 'in_progress');
 
         $this->actingAs(User::factory()->admin()->create())->post(route('admin.aduan.update', $r), [
-            'expected_status' => 'open', 'status' => 'closed', 'priority' => 'low', 'reason_code' => 'invalid',
-        ])->assertSessionHas('warning', fn ($m) => str_contains($m, 'updated by someone else'));
+            'expected_status' => 'open', 'expected_revision' => 1, 'status' => 'closed', 'priority' => 'low', 'reason_code' => 'invalid',
+        ])->assertSessionHas('warning', fn ($m) => str_contains($m, 'changed this report'));
 
         $this->assertSame(AduanStatus::InProgress, $r->fresh()->status);
     }
@@ -174,7 +174,7 @@ class EAduanJourneyTest extends TestCase
         $this->actingAs($intruder)->get(route('aduan.index'))->assertDontSee('Broken street light');
         $this->actingAs($owner)->get(route('admin.aduan.index'))->assertForbidden();
 
-        $this->actingAs($this->student)->post(route('admin.aduan.update', $r), ['expected_status' => 'open', 'status' => 'closed', 'priority' => 'low', 'reason_code' => 'invalid'])->assertForbidden();
+        $this->actingAs($this->student)->post(route('admin.aduan.update', $r), ['expected_status' => 'open', 'expected_revision' => 1, 'status' => 'closed', 'priority' => 'low', 'reason_code' => 'invalid'])->assertForbidden();
         $this->assertSame(AduanStatus::Open, $r->fresh()->status);
     }
 

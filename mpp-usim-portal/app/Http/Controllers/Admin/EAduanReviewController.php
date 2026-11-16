@@ -61,6 +61,7 @@ class EAduanReviewController extends Controller
 
         $data = $request->validate([
             'expected_status' => ['required', new Enum(AduanStatus::class)],
+            'expected_revision' => ['required', 'integer', 'min:1'],
             'status' => ['required', new Enum(AduanStatus::class)],
             'priority' => ['required', new Enum(AduanPriority::class)],
             'reason_code' => ['nullable', Rule::in(array_keys(config('portal.e_aduan_close_reasons')))],
@@ -76,10 +77,10 @@ class EAduanReviewController extends Controller
         }
 
         try {
-            $updated = $this->reports->updateStatus($request->user(), $report->getKey(), $from, $to, AduanPriority::from($data['priority']), $reason);
+            $updated = $this->reports->updateStatus($request->user(), $report->getKey(), $from, (int) $data['expected_revision'], $to, AduanPriority::from($data['priority']), $reason);
         } catch (StaleRecordException) {
             return redirect()->route('admin.aduan.show', $report)
-                ->with('warning', 'This report was updated by someone else after you opened it, so nothing was changed. Its latest status is shown below.');
+                ->with('warning', 'Another administrator changed this report (its status or priority) after you opened it, so your update was not saved. The latest version is shown below; check it and submit again if still needed.');
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['reason_code' => $e->getMessage()]);
         } catch (DomainException $e) {

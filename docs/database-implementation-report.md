@@ -10,6 +10,7 @@ Date: 16 November 2026. Covers the handoff in `MPP_USIM_Database_Design/Claude_I
   - 38/38 indexes
   - 14/14 foreign keys (all RESTRICT)
   - 14/14 CHECK constraints
+  - **Since 17 Nov 2026:** two `revision` columns and two CHECK constraints added on top of the blueprint (see sections 8 and 9)
 - **Tests:** **102 passed (441 assertions)**, run against the disposable database `mpp_usim_portal_test`. This includes real parallel tests with separate OS processes.
 - **Dev database:** `mpp_usim_portal` was backed up, then **forward-migrated** with `php artisan migrate` only (no fresh, reset, drop or truncate). All 5 demo users and 3 audit rows were kept and converted.
 
@@ -45,7 +46,7 @@ The 11 core tables follow the blueprint exactly. The framework tables (`sessions
 | Step | Command | Result |
 |---|---|---|
 | Migrate from empty (disposable) | `DB_DATABASE=mpp_usim_portal_verify php artisan migrate` | 15 migrations DONE. The first attempt failed on an index name that MariaDB had already removed by itself; the migration was fixed and the throwaway DB rebuilt |
-| Rollback, then re-run | `php artisan migrate:rollback --step=11`, then `migrate` | All DONE |
+| Rollback, then re-run | `php artisan migrate:rollback --step=11`, then `migrate` | All DONE (on an **empty** disposable database; see section 11 for rollback with data) |
 | Compare with blueprint | `schema.mysql.sql` loaded into `mpp_usim_portal_spec`; information_schema diff | 0 differences in columns, indexes, foreign keys and checks |
 | Full test suite | `php artisan test` (phpunit.xml forces `mpp_usim_portal_test`) | **102 passed, 441 assertions** |
 | Parallel tests, repeated | `php artisan test --filter=ConcurrencyTest` ×3 | 3/3 runs passed |
@@ -80,7 +81,12 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 ## 5. Engine compatibility differences (MariaDB 10.4 vs the MySQL 8 target)
 
 - **JSON:** in MariaDB this is LONGTEXT with an automatic `json_valid()` CHECK. It behaves the same for this app. MySQL would use a native JSON type.
-- **CHECK constraints:** enforced on MariaDB (verified). `CheckConstraints` throws on any other engine instead of silently skipping a rule.
+- **CHECK constraints:** enforced on MariaDB (verified). Since 17 Nov 2026, `CheckConstraints::assertSupported()` checks, before the first migration of every migrate or rollback run:
+  - the driver matches the server actually connected to;
+  - the server version (MariaDB 10.2.1+, MySQL 8.0.16+);
+  - real enforcement, by trying to insert a row that breaks a CHECK on a temporary table.
+
+  Anything else is an error, never a skipped rule.
 - **Global sql_mode is not strict** on this XAMPP server. Laravel turns strict mode on for each connection, and a test asserts this. Tools other than Laravel, such as phpMyAdmin, connect without strict mode.
 - **Server time zone** is +08:00. The application pins its connection to UTC. Raw SQL clients will see UTC values in DATETIME columns.
 - **`RENAME INDEX`** is not available in MariaDB 10.4, so the alignment migration drops and re-creates indexes.
@@ -92,7 +98,7 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - **Timestamps:**
   - Created-at only: `ProposalReview` and `UserNotification`.
   - No automatic timestamps: `Attachment` (`uploaded_at`) and `AuditLog` (`timestamp`).
-  - Reviews, attachments and audit logs are **append-only**: the model refuses update and delete.
+  - Reviews, attachments and audit logs are **append-only**: the model refuses update and delete. This is an application rule, not a database rule; see section 10.
 - **Casts:**
   - Enum casts on the new models (`ProposalStatus`, `ReviewDecision`, …).
   - Decimals, dates and datetimes cast to their types.
@@ -155,6 +161,9 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - `portal_id` was removed. Admins and the owner sign in with email.
 - Audit target `users` was renamed to `user`, and existing audit times were converted to UTC.
 - The demo password was removed from code. `DemoSeeder` now needs `DEMO_SEED_PASSWORD` in `.env`.
+- **17 Nov 2026, after the third-party review:** `announcements.revision` and `e_aduan.revision` were added (`INT UNSIGNED NOT NULL DEFAULT 1`), with CHECKs `ck_announcements_revision` and `ck_aduan_revision` (`revision >= 1`).
+  - These are **not** in `schema.mysql.sql`. They were added by a new forward migration, `2026_11_18_000100`, to prevent lost updates (section 9, finding 3).
+  - The blueprint should be updated to match if it is kept as the reference.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.
@@ -180,3 +189,66 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 5. **MySQL 8:** if deployment uses MySQL instead of MariaDB, the test suite must be rerun there.
 6. **Disposable databases** `mpp_usim_portal_verify` and `mpp_usim_portal_spec` are left in place for inspection and can be dropped. `mpp_usim_portal_test` is used by `php artisan test`.
 7. **Backup:** the dev database backup taken before migrating is in the session scratchpad (temporary). Copy it somewhere permanent if you want to keep it.
+
+## 9. Third-party database review (17 Nov 2026)
+
+The review baseline was commit `c34fbb1`. The latest code (`a3f8f74`) was inspected first: **none of the five findings had already been fixed**.
+
+Every item below is **implemented and verified** unless it is marked as a limitation.
+
+| # | Finding | Status | What changed | Verified by |
+|---|---|---|---|---|
+| 1 | Test-database check ran after `parent::setUp()`, when Laravel had already rebuilt or truncated the database | **Fixed** | `Tests\Support\TestDatabaseGuard`, called from `TestCase::refreshApplication()`: after the app exists, before any database trait. It checks three things: config cache (refused outright); the connection's real database after `DB_URL` parsing; and `SELECT DATABASE()`. `ConcurrencyTest::tearDown` only truncates after the check passed, and `tests/Concurrency/worker.php` uses the same check | `TestDatabaseGuardTest`: runs PHPUnit in a separate process against throwaway probe databases with a canary table. Wrong name, a `DB_URL` override and a cached config are each refused with the canary intact; a correct `*_test` database still works. **Mutation check:** with the old check position, the probe migrated first and the canary was destroyed |
+| 2 | Users-migration rollback narrows columns and drops data | **Fixed** | `RollbackPreflight`, which refuses **before** any DDL with a clear reason. Users migration: refuses on NULL surnames, names over 100 characters, matric numbers over 20, verification records, remember-me tokens, or dates outside the TIMESTAMP range. **Also fixed, not in the review:** the audit-log migration (columns narrow 100 → 64), and every create-table rollback, which now refuses to drop a table holding rows | `MigrationRollbackSafetyTest` (6 tests: schema and rows unchanged after a refusal); end-to-end run on a throwaway database (section 11) |
+| 3 | Lost updates: announcements compared `updated_at` (one-second precision); E-Aduan compared status only | **Fixed** | New forward migration `2026_11_18_000100`: `revision` counters plus CHECKs. Edit forms send `expected_revision` (keeping the original value after a validation error). Services compare it under the existing row lock, keep the existing role and state checks, and add 1 only when a change is actually saved. A refused submission writes no audit entry and no notification; the message says another administrator changed the record | `LostUpdateTest` (same frozen second; older E-Aduan form after a priority-only change; validation redisplay; revision rules); `ConcurrencyTest` (two real processes edit one announcement at the same instant: 1 ok, 1 stale, 1 audit row). **Mutation check:** removing the E-Aduan revision comparison makes the test fail |
+| 4 | Engine check looked only at the driver name | **Fixed** | `CheckConstraints::assertSupported()` checks that the driver matches the server, the minimum version, and real CHECK enforcement (temporary-table probe). It runs on `MigrationsStarted`, so before the first migration of every migrate or rollback run | `CheckConstraintsSupportTest` (10 version/driver cases); `DatabaseCapabilityTest` (the real server passes; a faked old version stops the run at `MigrationsStarted`); `SchemaConstraintsTest` (the engine rejects invalid rows, including revision 0) |
+| 5 | Integrity boundaries not documented | **Fixed (documentation)** | Section 10 | — |
+
+**Engine actually tested: MariaDB 10.4.32** (`SELECT VERSION()` = `10.4.32-MariaDB`, XAMPP on Windows 11).
+- **MySQL:** 8.0.16+ passes the capability gate but has **not** been tested. `SchemaConstraintsTest` deliberately asserts MariaDB.
+- **Old servers:** no older server was available, so the "unsupported version" path was proven with a faked version through the real `MigrationsStarted` listener, not with an old server.
+
+**Test results (17 Nov 2026):**
+- `php artisan test`: **206 passed, 1,427 assertions**. Evidence: `docs/testing/evidence/A2_phpunit-results_2026-11-17.xml`.
+- Live checks: 10/10.
+- S1–S10 security checks on the migrated perf database: 44/44. Evidence: `..._2026-11-17` files.
+
+**Dev database:**
+- Backed up first to `mpp-usim-portal/storage/backups/` (git-ignored).
+- Then `php artisan migrate`, which ran only the new forward migration.
+- Row counts are unchanged (5 users, 3 announcements, 1 E-Aduan report), and existing rows start at revision 1.
+
+## 10. Integrity boundaries (what the database does and does not guarantee)
+
+- **Polymorphic attachment parents are application-enforced.**
+  - `attachments.entity_type`/`entity_id` have **no physical foreign key**, because one column cannot reference three tables.
+  - `AttachmentService` and the morph map check that the parent exists and is the right type (tested in `EAduanPrivacyTest`).
+  - A raw `INSERT` or a `DELETE` of a parent made outside the services can leave an attachment row pointing at nothing. The services never delete parents; business records are kept.
+- **Append-only applies to models, not to the database.**
+  - `ProposalReview`, `Attachment` and `AuditLog` refuse `update`/`delete` through Eloquent model events.
+  - These events do **not** run for query-builder bulk statements (`DB::table(...)->update()`), raw SQL, phpMyAdmin or any other client, so someone with database access can still change or delete these rows.
+  - Database triggers or separate privileges would be needed to enforce append-only physically. That is not implemented here, as the review asked.
+- **Database privileges in production (proposed, not implemented here):**
+  - The web application's runtime account should have only `SELECT, INSERT, UPDATE, DELETE` on the portal schema.
+  - A separate migration account holds the DDL rights (`CREATE, ALTER, DROP, INDEX, REFERENCES`) and is used only when deploying.
+  - Never run the app as `root`. The XAMPP development setup uses `root` with no password and is **not** a production configuration.
+  - Restricting `UPDATE`/`DELETE` on `audit_logs`, `proposal_reviews` and `attachments` for the runtime account would be the database-level complement to the model rule.
+
+## 11. Rollback and recovery
+
+- **A rollback is not a backup.** Several migrations cannot be reversed without losing information.
+  - `align_users` removed `portal_id` values and converted timestamps.
+  - `align_audit_logs` replaced NULL targets with `system`.
+  - A full rollback of `align_users` would discard verification records.
+- **Rollbacks refuse rather than lose data (since 17 Nov 2026).** A lossy `down()` checks first and refuses with the reason, before any DDL, so a refused step leaves its schema unchanged. MariaDB and MySQL cannot roll back DDL, which is why the check comes first.
+- **Multi-step rollbacks.** `migrate:rollback` runs newest-first, so steps before the refusal may already have run. They run only when nothing would be lost (for example, dropping **empty** tables).
+- **End-to-end run (17 Nov 2026, throwaway `mpp_usim_portal_rollback_test`):**
+  1. A full rollback and re-migrate on an empty database: all DONE.
+  2. With one user without a surname: the empty tables were dropped, then `align_users` **refused**.
+  3. Afterwards: the user row was intact, `verified_by`/`remember_token` and `ck_users_verification_pair` were still present, and the database was dropped.
+- **Recovery procedure:**
+  1. Before every migration on a database that matters, take a backup: `mysqldump --single-transaction --routines <db> > backup.sql`.
+  2. To undo a change, prefer a **new forward migration** that corrects the schema while keeping the data.
+  3. If data must be returned to a previous state, restore the backup into a new database, check it, then switch the application over.
+  4. Never use `migrate:fresh`, `reset` or `db:wipe` on the development or production database. These are for disposable `*_test` databases only.
+- **The revision migration (`2026_11_18_000100`):** its rollback drops only the two counters; no business data is lost. The application would then lose its lost-update protection, so roll it back only together with the matching code.

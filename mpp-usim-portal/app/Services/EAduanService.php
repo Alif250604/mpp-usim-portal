@@ -62,7 +62,7 @@ class EAduanService
             $student = $this->requireActive($student, User::ROLE_STUDENT);
 
             $report = new EAduan($data);
-            $report->forceFill(['user_id' => $student->getKey(), 'status' => AduanStatus::Open])->save();
+            $report->forceFill(['user_id' => $student->getKey(), 'status' => AduanStatus::Open, 'revision' => 1])->save();
 
             foreach ($staged as $file) {
                 $this->files->record($student, $report, $file);
@@ -75,19 +75,26 @@ class EAduanService
         });
     }
 
+    /**
+     * $expectedStatus and $expectedRevision are what the administrator's form was showing.
+     * Both are compared under the row lock: the revision catches a priority-only change by
+     * someone else that the status alone would miss (review finding 3). A stale form changes
+     * nothing and produces no audit entry or notification.
+     */
     public function updateStatus(
         User $admin,
         int $complaintId,
         AduanStatus $expectedStatus,
+        int $expectedRevision,
         AduanStatus $newStatus,
         ?AduanPriority $priority = null,
         ?string $reasonCode = null,
     ): EAduan {
-        return DB::transaction(function () use ($admin, $complaintId, $expectedStatus, $newStatus, $priority, $reasonCode) {
+        return DB::transaction(function () use ($admin, $complaintId, $expectedStatus, $expectedRevision, $newStatus, $priority, $reasonCode) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $report = EAduan::query()->whereKey($complaintId)->lockForUpdate()->firstOrFail();
 
-            if ($report->status !== $expectedStatus) {
+            if ($report->status !== $expectedStatus || $report->revision !== $expectedRevision) {
                 throw new StaleRecordException;
             }
 
@@ -117,6 +124,7 @@ class EAduanService
                 return $report;
             }
 
+            $report->revision = $report->revision + 1;
             $report->save();
 
             AuditLogger::log($admin, 'e_aduan_updated', $report, array_filter([

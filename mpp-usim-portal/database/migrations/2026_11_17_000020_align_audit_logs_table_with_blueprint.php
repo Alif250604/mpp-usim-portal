@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Database\RollbackPreflight;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -51,8 +52,26 @@ return new class extends Migration
         }
     }
 
+    /**
+     * What reversing this migration would lose: the old columns hold only 64 characters.
+     * (Not data loss, but not a perfect reversal either: rows whose target_entity was NULL
+     * became 'system' in up() and stay 'system'; the original NULLs cannot be told apart.)
+     *
+     * @return list<string>
+     */
+    public function rollbackBlockers(): array
+    {
+        return RollbackPreflight::blockers([
+            'have an action name longer than 64 characters' => 'SELECT COUNT(*) FROM audit_logs WHERE CHAR_LENGTH(action_performed) > 64',
+            'have a target entity longer than 64 characters' => 'SELECT COUNT(*) FROM audit_logs WHERE CHAR_LENGTH(target_entity) > 64',
+        ]);
+    }
+
     public function down(): void
     {
+        // Refuse before touching anything: MariaDB/MySQL cannot roll back DDL.
+        RollbackPreflight::refuse('2026_11_17_000020_align_audit_logs_table_with_blueprint', $this->rollbackBlockers());
+
         Schema::table('audit_logs', function (Blueprint $table) {
             $table->dropForeign('fk_audit_user');
             $table->dropIndex('ix_audit_actor_time');

@@ -28,7 +28,7 @@
                 <h2 class="h5">Revision requested</h2>
                 @if ($latestReview)
                     <p class="small text-secondary mb-2">Reviewed {{ $latestReview->reviewed_at->local()->format('d M Y, g:i A') }}</p>
-                    <div class="mb-3" style="white-space: pre-line"><strong>Required corrections:</strong> {{ $latestReview->comments }}</div>
+                    <div class="mb-3 text-pre-line"><strong>Required corrections:</strong> {{ $latestReview->comments }}</div>
                 @endif
                 <a href="{{ route('proposals.edit', $proposal) }}" class="btn btn-primary">Edit and resubmit</a>
             </div>
@@ -43,7 +43,7 @@
             <div class="alert alert-danger">
                 <h2 class="h5 mb-1">Rejected</h2>
                 @if ($latestReview?->comments)
-                    <div style="white-space: pre-line"><strong>Reason:</strong> {{ $latestReview->comments }}</div>
+                    <div class="text-pre-line"><strong>Reason:</strong> {{ $latestReview->comments }}</div>
                 @endif
             </div>
             @break

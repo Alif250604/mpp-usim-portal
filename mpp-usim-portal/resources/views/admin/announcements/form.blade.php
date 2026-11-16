@@ -63,7 +63,7 @@
                 <div class="mb-4">
                     <label for="expires_at" class="form-label">Expiry date <span class="text-secondary fw-normal">(optional)</span></label>
                     <input type="datetime-local" id="expires_at" name="expires_at" value="{{ $expiryValue }}" aria-describedby="expiry-help"
-                           class="form-control @error('expires_at') is-invalid @enderror" style="max-width: 20rem">
+                           class="form-control @error('expires_at') is-invalid @enderror max-w-20">
                     <div id="expiry-help" class="form-text">Malaysia time. After this moment the notice is hidden from the feed automatically. Leave empty for no expiry.</div>
                     @error('expires_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>

@@ -40,11 +40,14 @@ Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-impl
 | A1 TC-17 | Pass: `<script>` and `<img onerror>` are stored as typed and shown escaped on four pages | `EAduanJourneyTest.php` |
 | A2 report | **173 tests, 1,169 assertions, 0 failures, 0 skipped**; every TC-01..TC-17 has a named test | `docs/testing/evidence/A2_phpunit-results_2026-11-16.xml` (JUnit) |
 | B1 security headers | `SecurityHeaders` middleware (global, so error pages and downloads get the headers too): CSP (`script-src 'self'`, `frame-ancestors 'none'`, `object-src 'none'`), `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, HSTS on HTTPS only; `X-Powered-By` removed. Tested on pages, a file download, 403 and 404, and confirmed live | `SecurityTest.php`; the live script |
-| B1 CSP safety | A test fails if any view gains an inline `<script>`, an `on…=` handler or `javascript:`. In the browser, the sign-in page loads both stylesheets with no console errors | `test_no_view_contains_inline_script_or_event_handlers` |
+| B1 CSP safety | A test fails if any view gains an inline `<script>`, an `on…=` handler, `javascript:`, a `style=""` attribute or a `<style>` block. In the browser, the sign-in page loads both stylesheets with no console errors | `test_no_view_contains_inline_script_or_event_handlers` |
+| B1 strict CSP (later the same day) | All 20 inline `style=""` attributes were moved into `app.css` helper classes, so the CSP is now `style-src 'self'` with no `'unsafe-inline'` anywhere. Portal versions of the 500 and 503 pages replace Laravel's built-in ones, whose embedded CSS the policy would block; they don't depend on the database. Only Laravel's development debug page (`APP_DEBUG=true`, status 500 and above) is sent without the CSP. **175 tests pass** | `SecurityTest.php` (500 page and debug-page tests); refreshed live-check file |
 
 **Still open in B1:** this needs the test server: `APP_ENV=production`, `APP_DEBUG=false`, a DB password, HTTPS with `SESSION_SECURE_COOKIE=true`, and `public/` as the document root.
 
-**Known limitation:** the CSP keeps `style-src 'unsafe-inline'` because some views use inline `style=""` for layout. Nikto or a reviewer may flag this. Moving those styles into `app.css` would let us remove it.
+**Resolved:** the earlier `style-src 'unsafe-inline'` exception has been removed (see the strict CSP row).
+
+**Not yet browser-checked:** signed-in pages under the strict CSP. They are covered by the automated tests and the view scan, but nobody has clicked through them in a browser yet. Do this during S4 or UAT setup.
 
 ## Part A: Developer testing (thesis 3.5.1). Done except optional coverage
 

@@ -10,14 +10,14 @@ use Symfony\Component\HttpFoundation\Response;
  * Browser security headers on every response (thesis 3.5.2 / 4.2.2 hardening before the Nikto scan).
  *
  * The CSP matches how the portal is built: every script and stylesheet is served from the portal
- * itself (public/vendor, public/js, public/css) and no view has inline script. Inline `style`
- * attributes are used for layout, so styles keep 'unsafe-inline'; scripts do not.
+ * itself (public/vendor, public/js, public/css), and no view has inline script or inline style
+ * (layout helpers live in public/css/app.css). Neither scripts nor styles allow 'unsafe-inline'.
  */
 class SecurityHeaders
 {
     public const CONTENT_SECURITY_POLICY = "default-src 'self'; "
         ."script-src 'self'; "
-        ."style-src 'self' 'unsafe-inline'; "
+        ."style-src 'self'; "
         ."img-src 'self' data:; "
         ."font-src 'self'; "
         ."connect-src 'self'; "
@@ -31,7 +31,13 @@ class SecurityHeaders
         $response = $next($request);
 
         $headers = $response->headers;
-        $headers->set('Content-Security-Policy', self::CONTENT_SECURITY_POLICY);
+
+        // Development only: Laravel's debug error page is built from inline script and style.
+        // With APP_DEBUG=false (any test or live server) every response gets the policy.
+        $isDebugErrorPage = config('app.debug') && $response->getStatusCode() >= 500;
+        if (! $isDebugErrorPage) {
+            $headers->set('Content-Security-Policy', self::CONTENT_SECURITY_POLICY);
+        }
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

@@ -19,7 +19,7 @@
         <div class="alert alert-danger" role="alert">Please correct the fields marked below. Nothing was saved.</div>
     @endif
 
-    <form method="POST" action="{{ route('admin.volunteer.store') }}" class="card card-body" style="max-width: 48rem" novalidate>
+    <form method="POST" action="{{ route('admin.volunteer.store') }}" class="card card-body max-w-48" novalidate>
         @csrf
 
         <div class="mb-3">

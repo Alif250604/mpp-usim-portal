@@ -10,7 +10,7 @@
             <dt class="col-sm-4">Requested</dt>
             <dd class="col-sm-8">{{ $letterhead->created_at->local()->format('d M Y, g:i A') }}</dd>
             <dt class="col-sm-4">Purpose and recipient</dt>
-            <dd class="col-sm-8" style="white-space: pre-line">{{ $letterhead->purpose }}</dd>
+            <dd class="col-sm-8 text-pre-line">{{ $letterhead->purpose }}</dd>
             <dt class="col-sm-4">Supporting documents</dt>
             <dd class="col-sm-8 mb-0">
                 @forelse ($files as $file)

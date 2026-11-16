@@ -13,7 +13,7 @@
         <div class="auth-brand text-center p-4">
             <span class="brand-mark mb-2" aria-hidden="true">MPP</span>
             <div class="h5 mb-0 fw-bold">MPP USIM Portal</div>
-            <div class="small" style="color: var(--mpp-gold-light)">Majlis Perwakilan Pelajar · Universiti Sains Islam Malaysia</div>
+            <div class="small text-gold-light">Majlis Perwakilan Pelajar · Universiti Sains Islam Malaysia</div>
         </div>
         <div class="card border-top-0 rounded-top-0 shadow-sm">
             <div class="card-body p-4">

@@ -35,7 +35,7 @@
             @break
     @endswitch
 
-    <div style="max-width: 52rem">@include('letterheads.partials.details')</div>
+    <div class="max-w-52">@include('letterheads.partials.details')</div>
 
     <a href="{{ route('letterheads.index') }}" class="btn btn-outline-primary">Back to my requests</a>
 @endsection

@@ -111,7 +111,29 @@ class SecurityTest extends TestCase
             ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     }
 
-    /** The CSP forbids inline script, so no view may rely on it. */
+    /** Server failures show the portal's own page, which works under the policy (no inline CSS). */
+    public function test_500_page_is_the_portal_page_with_the_policy_when_debug_is_off(): void
+    {
+        config(['app.debug' => false]);
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/__test-failure', fn () => throw new \RuntimeException('boom'));
+
+        $response = $this->get('/__test-failure')->assertStatus(500)
+            ->assertSee('Something went wrong')->assertDontSee('boom')
+            ->assertSee('css/app.css', false)->assertDontSee('<style', false);
+        $this->assertSame(SecurityHeaders::CONTENT_SECURITY_POLICY, $response->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_debug_error_page_in_development_is_left_without_the_policy(): void
+    {
+        config(['app.debug' => true]);
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/__test-failure', fn () => throw new \RuntimeException('boom'));
+
+        $response = $this->get('/__test-failure')->assertStatus(500);
+        $this->assertNull($response->headers->get('Content-Security-Policy'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+    }
+
+    /** The CSP forbids inline script and inline style, so no view may rely on either. */
     public function test_no_view_contains_inline_script_or_event_handlers(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));
@@ -123,6 +145,8 @@ class SecurityTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/i', $html, $file->getFilename().' has an inline <script>');
             $this->assertDoesNotMatchRegularExpression('/\son[a-z]+\s*=/i', $html, $file->getFilename().' has an inline event handler');
             $this->assertStringNotContainsString('javascript:', $html, $file->getFilename());
+            $this->assertDoesNotMatchRegularExpression('/\sstyle\s*=/i', $html, $file->getFilename().' has an inline style attribute');
+            $this->assertDoesNotMatchRegularExpression('/<style[\s>]/i', $html, $file->getFilename().' has an inline <style> block');
         }
     }
 }

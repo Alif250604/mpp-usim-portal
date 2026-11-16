@@ -122,3 +122,11 @@ footer.site-footer { color: #52606d; font-size: .85rem; }
 /* Unread notifications: a gold marker plus the word "Unread" (never colour alone). */
 .notification-unread { border-left: 4px solid var(--mpp-gold); background: #fffdf5; }
 .nav-count { font-size: .7rem; vertical-align: text-top; }
+
+/* Layout helpers that replace inline style="" attributes, so the CSP can forbid inline styles. */
+.text-pre-line { white-space: pre-line; }
+.text-gold-light { color: var(--mpp-gold-light); }
+.max-w-20 { max-width: 20rem; }
+.max-w-36 { max-width: 36rem; }
+.max-w-48 { max-width: 48rem; }
+.max-w-52 { max-width: 52rem; }

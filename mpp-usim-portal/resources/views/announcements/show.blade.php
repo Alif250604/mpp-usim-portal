@@ -10,7 +10,7 @@
         </ol>
     </nav>
 
-    <article class="card" style="max-width: 52rem">
+    <article class="card max-w-52">
         <div class="card-body p-4">
             <h1 class="h3 page-title">{{ $announcement->title }}</h1>
             <div class="small text-secondary mb-3">
@@ -19,7 +19,7 @@
                     · Shown until {{ $announcement->expires_at->local()->format('d M Y, g:i A') }}
                 @endif
             </div>
-            <div class="fs-6" style="white-space: pre-line">{{ $announcement->content }}</div>
+            <div class="fs-6 text-pre-line">{{ $announcement->content }}</div>
         </div>
     </article>
 

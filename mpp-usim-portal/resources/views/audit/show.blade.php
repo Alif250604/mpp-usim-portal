@@ -12,7 +12,7 @@
 
     <h1 class="h3 page-title mb-4">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</h1>
 
-    <div class="card" style="max-width: 48rem">
+    <div class="card max-w-48">
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-sm-4">Date and time</dt>

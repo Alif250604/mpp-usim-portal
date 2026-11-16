@@ -27,7 +27,7 @@
                         <div class="small text-secondary mb-2">
                             Published {{ $a->published_at->local()->format('d M Y, g:i A') }}
                         </div>
-                        <p class="mb-2" style="white-space: pre-line">{{ \Illuminate\Support\Str::limit($a->content, 240) }}</p>
+                        <p class="mb-2 text-pre-line">{{ \Illuminate\Support\Str::limit($a->content, 240) }}</p>
                         <a href="{{ route('announcements.show', $a) }}" class="btn btn-outline-primary btn-sm">
                             Read more<span class="visually-hidden">: {{ $a->title }}</span>
                         </a>

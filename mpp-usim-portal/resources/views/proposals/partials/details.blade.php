@@ -23,7 +23,7 @@
                 <dd class="col-sm-8">{{ $proposal->last_submitted_at->local()->format('d M Y, g:i A') }}</dd>
             @endif
             <dt class="col-sm-4">Description</dt>
-            <dd class="col-sm-8" style="white-space: pre-line">{{ $proposal->description }}</dd>
+            <dd class="col-sm-8 text-pre-line">{{ $proposal->description }}</dd>
             <dt class="col-sm-4">Kertas Kerja</dt>
             <dd class="col-sm-8 mb-0">
                 @forelse ($currentFiles as $file)

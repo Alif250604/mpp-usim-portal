@@ -30,7 +30,7 @@
     @if ($revising && $latestReview)
         <div class="alert alert-warning" role="note">
             <h2 class="h6 mb-1">Administrator comment (version {{ $latestReview->submission_version }})</h2>
-            <div style="white-space: pre-line">{{ $latestReview->comments }}</div>
+            <div class="text-pre-line">{{ $latestReview->comments }}</div>
         </div>
     @endif
 

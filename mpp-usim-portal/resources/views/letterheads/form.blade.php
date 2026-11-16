@@ -28,7 +28,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('letterheads.store') }}" enctype="multipart/form-data" class="card card-body" style="max-width: 48rem" novalidate>
+    <form method="POST" action="{{ route('letterheads.store') }}" enctype="multipart/form-data" class="card card-body max-w-48" novalidate>
         @csrf
 
         <div class="row g-3 mb-3">

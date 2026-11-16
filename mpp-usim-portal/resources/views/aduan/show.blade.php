@@ -30,7 +30,7 @@
             @break
     @endswitch
 
-    <div style="max-width: 52rem">
+    <div class="max-w-52">
         @include('aduan.partials.details', ['heading' => 'My original report'])
         <p class="small text-secondary">Last updated {{ $report->updated_at->local()->format('d M Y, g:i A') }}.</p>
     </div>

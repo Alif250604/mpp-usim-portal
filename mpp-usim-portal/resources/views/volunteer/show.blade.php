@@ -23,7 +23,7 @@
         <div class="col-lg-7">
             <div class="card mb-4">
                 <div class="card-header">Program description and duties</div>
-                <div class="card-body" style="white-space: pre-line">{{ $program->description }}</div>
+                <div class="card-body text-pre-line">{{ $program->description }}</div>
             </div>
         </div>
 

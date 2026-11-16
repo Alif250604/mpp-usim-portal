@@ -12,7 +12,7 @@
             <dt class="col-sm-4">Submitted</dt>
             <dd class="col-sm-8">{{ $report->created_at->local()->format('d M Y, g:i A') }}</dd>
             <dt class="col-sm-4">Description</dt>
-            <dd class="col-sm-8" style="white-space: pre-line">{{ $report->description }}</dd>
+            <dd class="col-sm-8 text-pre-line">{{ $report->description }}</dd>
             <dt class="col-sm-4">Evidence</dt>
             <dd class="col-sm-8 mb-0">
                 @forelse ($files as $file)

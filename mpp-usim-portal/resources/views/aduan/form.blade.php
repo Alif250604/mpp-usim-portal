@@ -27,7 +27,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('aduan.store') }}" enctype="multipart/form-data" class="card card-body" style="max-width: 48rem" novalidate>
+    <form method="POST" action="{{ route('aduan.store') }}" enctype="multipart/form-data" class="card card-body max-w-48" novalidate>
         @csrf
 
         <div class="mb-3">

@@ -15,7 +15,7 @@
                         <div class="small text-secondary mt-1">By {{ $review->reviewer->fullName() }}</div>
                     @endif
                     @if ($review->comments)
-                        <div class="mt-2" style="white-space: pre-line">{{ $review->comments }}</div>
+                        <div class="mt-2 text-pre-line">{{ $review->comments }}</div>
                     @endif
                 </li>
             @endforeach

@@ -58,6 +58,8 @@ Walked through on the dev database:
   - no report text in audit or notifications, and XSS
 - The admin menu now has all 8 items (E-Aduan added). Checked at 1280 px: still one line, 64 px tall.
 
-## Provisional (needs your confirmation)
+## Decision confirmed on 16 November 2026
 
-1. **E-Aduan categories** (`config/portal.php` → `e_aduan_categories`): Facilities and maintenance, Safety and security, Cleanliness, Student welfare, Transport and parking, Feedback and suggestions, Other. The thesis names no official list.
+- **E-Aduan categories (short list of 5):** Facilities, Safety and security, Student welfare, Feedback and suggestions, Other (`config/portal.php` → `e_aduan_categories`).
+- Any other category is refused by the server. A test checks the list (157 tests passing).
+- The one existing demo report uses "Safety and security", which is still on the list.

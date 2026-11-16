@@ -16,7 +16,7 @@ class EAduanFactory extends Factory
             'user_id' => User::factory(),
             'title' => 'Sample report '.fake()->unique()->numberBetween(100, 999),
             'description' => fake()->sentence(12),
-            'category' => fake()->randomElement(['Facilities', 'Safety', 'Feedback']),
+            'category' => fake()->randomElement(['Facilities', 'Safety and security', 'Feedback and suggestions']),
             'location' => fake()->randomElement(['Sample Block A', 'Sample Library', null]),
             'priority' => AduanPriority::Medium,
             'status' => AduanStatus::Open,

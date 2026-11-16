@@ -54,6 +54,20 @@ class EAduanJourneyTest extends TestCase
         $this->get(route('aduan.create'))->assertOk()->assertSee('Category')->assertSee('Location')->assertSee('Evidence');
     }
 
+    /** Confirmed 16 Nov 2026: exactly five categories are offered and accepted. */
+    public function test_only_the_five_confirmed_categories_are_available(): void
+    {
+        $page = $this->actingAs($this->student)->get(route('aduan.create'));
+        foreach (['Facilities', 'Safety and security', 'Student welfare', 'Feedback and suggestions', 'Other'] as $category) {
+            $page->assertSee('<option value="'.$category.'"', false);
+        }
+        $page->assertDontSee('Cleanliness')->assertDontSee('Transport and parking');
+
+        $this->post(route('aduan.store'), ['title' => 'T', 'category' => 'Cleanliness', 'description' => 'Long enough description here'])
+            ->assertSessionHasErrors(['category' => 'Choose a category from the list.']);
+        $this->assertDatabaseCount('e_aduan', 0);
+    }
+
     /** TC-13 and ADU-02/03 */
     public function test_tc13_report_is_saved_open_and_appears_in_admin_list(): void
     {

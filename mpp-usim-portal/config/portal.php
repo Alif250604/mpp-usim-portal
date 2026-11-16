@@ -59,13 +59,10 @@ return [
     ],
 
     /*
-    | E-Aduan categories (Journey 6 form).
-    | PROVISIONAL: the thesis stores category as text ("Issue category") with no
-    | official list. Confirm with the MPP.
+    | E-Aduan categories (Journey 6 form). CONFIRMED 16 Nov 2026: short list of 5.
     */
     'e_aduan_categories' => [
-        'Facilities and maintenance', 'Safety and security', 'Cleanliness', 'Student welfare',
-        'Transport and parking', 'Feedback and suggestions', 'Other',
+        'Facilities', 'Safety and security', 'Student welfare', 'Feedback and suggestions', 'Other',
     ],
 
     /** Labels for closing a report without resolving it (codes stored in audit only). */

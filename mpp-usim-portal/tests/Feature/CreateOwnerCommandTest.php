@@ -33,6 +33,26 @@ class CreateOwnerCommandTest extends TestCase
         $this->assertAuthenticatedAs($owner);
     }
 
+    /** Release prep 17 Nov 2026: the default seeder used the removed `name` column; it now creates nothing. */
+    public function test_default_seeder_creates_no_accounts_and_points_to_owner_setup(): void
+    {
+        $this->artisan('db:seed', ['--force' => true])
+            ->expectsOutputToContain('php artisan portal:create-owner')
+            ->assertSuccessful();
+
+        $this->assertSame(0, User::count());
+        $this->assertDatabaseCount('audit_logs', 0);
+    }
+
+    public function test_demo_seeder_refuses_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->artisan('db:seed', ['--class' => 'DemoSeeder', '--force' => true])->assertSuccessful();
+
+        $this->assertSame(0, User::count());
+    }
+
     public function test_refuses_to_run_when_an_owner_exists(): void
     {
         User::factory()->owner()->create();

@@ -2,22 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Default seeder (`php artisan db:seed`). Deliberately creates NOTHING.
+ *
+ * The portal needs no default rows, and production must never receive default passwords or
+ * active demonstration accounts. Initial setup and optional data are separate, explicit steps:
+ *
+ *   php artisan portal:create-owner                                 first System Owner (once)
+ *   php artisan db:seed --class=DemoSeeder                          local demo accounts only
+ *   php artisan db:seed --class=PerformanceSeeder --database=...    *_perf database only
+ *
+ * (Replaced the Laravel skeleton sample on 17 Nov 2026: it used the removed `name` column.)
+ */
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->command?->info('No default data is seeded. Create the first System Owner with: php artisan portal:create-owner');
     }
 }

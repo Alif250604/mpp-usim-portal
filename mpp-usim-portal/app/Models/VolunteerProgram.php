@@ -20,7 +20,7 @@ class VolunteerProgram extends Model
 
     protected $primaryKey = 'program_id';
 
-    protected $fillable = ['title', 'description', 'venue', 'event_date', 'slots', 'deadline'];
+    protected $fillable = ['title', 'description', 'venue', 'event_date', 'slots', 'deadline', 'registered_message', 'group_link'];
 
     /** Registration statuses that consume a place. */
     public const CAPACITY_STATUSES = [RegistrationStatus::Registered, RegistrationStatus::Attended];
@@ -32,7 +32,20 @@ class VolunteerProgram extends Model
             'event_date' => 'date',
             'deadline' => 'date',
             'slots' => 'integer',
+            'poster_attachment_id' => 'integer',
         ];
+    }
+
+    /** The current poster image, if any (attachments row of this program). */
+    public function poster(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'poster_attachment_id', 'attachment_id');
+    }
+
+    /** True when registered volunteers have a message or a group link to see. */
+    public function hasVolunteerInfo(): bool
+    {
+        return filled($this->registered_message) || filled($this->group_link);
     }
 
     public function creator(): BelongsTo

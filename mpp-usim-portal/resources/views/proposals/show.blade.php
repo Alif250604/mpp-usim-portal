@@ -37,6 +37,13 @@
             <div class="alert alert-success">
                 <h2 class="h5 mb-1">Approved</h2>
                 This is the decision recorded by the MPP USIM Portal{{ $latestReview ? ' on '.$latestReview->reviewed_at->local()->format('d M Y') : '' }}.
+                @if ($latestReview && $latestReview->documents->isNotEmpty())
+                    <div class="mt-3">
+                        <a href="{{ route('files.download', $latestReview->documents->last()) }}" class="btn btn-success">Download approval document</a>
+                    </div>
+                @else
+                    <div class="small mt-2">The MPP has not attached a signed approval document yet. You will be notified when it is added.</div>
+                @endif
             </div>
             @break
         @case(\App\Enums\ProposalStatus::Rejected)

@@ -63,6 +63,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/volunteer/{program}', [StudentVolunteerController::class, 'show'])->name('volunteer.show');
         Route::post('/volunteer/{program}/register', [StudentVolunteerController::class, 'register'])
             ->middleware('throttle:20,1')->name('volunteer.register');
+        Route::post('/volunteer/{program}/cancel', [StudentVolunteerController::class, 'cancel'])
+            ->middleware('throttle:20,1')->name('volunteer.cancel');
 
         // Journey 6: ADU-01, 02, 03, 05, 06
         Route::get('/aduan', [StudentEAduanController::class, 'index'])->name('aduan.index');
@@ -81,6 +83,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/proposals/{proposal}', [ProposalReviewController::class, 'show'])->name('admin.proposals.show');
         Route::post('/admin/proposals/{proposal}/start-review', [ProposalReviewController::class, 'startReview'])->name('admin.proposals.start-review');
         Route::post('/admin/proposals/{proposal}/decision', [ProposalReviewController::class, 'decide'])->name('admin.proposals.decide');
+        Route::post('/admin/proposals/{proposal}/approval-document', [ProposalReviewController::class, 'attachApprovalDocument'])->name('admin.proposals.approval-document');
 
         // Journey 3: LTR-04
         Route::get('/admin/letterheads', [LetterheadProcessController::class, 'index'])->name('admin.letterheads.index');
@@ -95,6 +98,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/admin/volunteer/{program}', [VolunteerProgramController::class, 'show'])->name('admin.volunteer.show');
         Route::post('/admin/volunteer/{program}/status', [VolunteerProgramController::class, 'changeStatus'])->name('admin.volunteer.status');
         Route::post('/admin/volunteer/{program}/slots', [VolunteerProgramController::class, 'updateSlots'])->name('admin.volunteer.slots');
+        Route::post('/admin/volunteer/{program}/details', [VolunteerProgramController::class, 'updateDetails'])->name('admin.volunteer.details');
 
         // Journey 6: ADU-04
         Route::get('/admin/aduan', [EAduanReviewController::class, 'index'])->name('admin.aduan.index');
@@ -143,5 +147,6 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Protected downloads: authorised per record by policy, never public URLs.
     Route::get('/files/{attachment}', [DownloadController::class, 'attachment'])->name('files.download');
+    Route::get('/files/{attachment}/image', [DownloadController::class, 'image'])->name('files.image');
     Route::get('/letterheads/{letterhead}/pdf', [DownloadController::class, 'issuedLetterhead'])->name('letterheads.download');
 });

@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\AnnouncementStatus;
 use App\Exceptions\Domain\DomainException;
+use App\Exceptions\Domain\InvalidUploadException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnnouncementRequest;
 use App\Models\Announcement;
 use App\Services\AnnouncementService;
+use App\Services\Files\AttachmentService;
+use App\Services\Files\StagedFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,8 +21,16 @@ use InvalidArgumentException;
 /** Journey 4, administrator side: ANN-01, ANN-02, ANN-05. */
 class AnnouncementController extends Controller
 {
-    public function __construct(private readonly AnnouncementService $announcements)
+    public function __construct(
+        private readonly AnnouncementService $announcements,
+        private readonly AttachmentService $files,
+    ) {
+    }
+
+    /** Validate and store an uploaded poster before any row lock (blueprint file handling). */
+    private function stagePoster(AnnouncementRequest $request): ?StagedFile
     {
+        return $request->hasFile('poster') ? $this->files->stage($request->file('poster'), 'poster') : null;
     }
 
     /** ANN-01 Manage announcements: drafts, published and archived notices. */
@@ -55,7 +66,9 @@ class AnnouncementController extends Controller
         $this->authorize('manage', Announcement::class);
 
         try {
-            $announcement = $this->announcements->create($request->user(), $request->announcementData(), $request->wantsPublish());
+            $announcement = $this->announcements->create($request->user(), $request->announcementData(), $request->wantsPublish(), $this->stagePoster($request));
+        } catch (InvalidUploadException $e) {
+            return back()->withInput()->withErrors(['poster' => $e->getMessage()]);
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['expires_at' => $e->getMessage()]);
         }
@@ -85,7 +98,12 @@ class AnnouncementController extends Controller
         $expected = (int) $request->validate(['expected_revision' => ['required', 'integer', 'min:1']])['expected_revision'];
 
         try {
-            $updated = $this->announcements->update($request->user(), $announcement->getKey(), $expected, $request->announcementData(), $request->wantsPublish());
+            $updated = $this->announcements->update(
+                $request->user(), $announcement->getKey(), $expected, $request->announcementData(), $request->wantsPublish(),
+                $this->stagePoster($request), $request->boolean('remove_poster'),
+            );
+        } catch (InvalidUploadException $e) {
+            return back()->withInput()->withErrors(['poster' => $e->getMessage()]);
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['expires_at' => $e->getMessage()]);
         } catch (StaleRecordException) {

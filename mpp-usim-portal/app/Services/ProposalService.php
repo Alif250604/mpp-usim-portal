@@ -106,14 +106,21 @@ class ProposalService
         int $expectedVersion,
         ReviewDecision $decision,
         ?string $comments,
+        ?UploadedFile $approvalDocument = null,
     ): ProposalReview {
         $comments = $comments === null ? null : trim($comments);
 
         if ($decision !== ReviewDecision::Approved && ($comments === null || $comments === '')) {
             throw new InvalidArgumentException('A comment is required to request a revision or reject a proposal.');
         }
+        if ($approvalDocument && $decision !== ReviewDecision::Approved) {
+            throw new InvalidArgumentException('An approval document can only be attached when you approve the proposal.');
+        }
 
-        return DB::transaction(function () use ($admin, $proposalId, $expectedStatus, $expectedVersion, $decision, $comments) {
+        // Validate and store the file BEFORE any row lock (blueprint file handling).
+        $staged = $approvalDocument ? [$this->files->stage($approvalDocument, 'proposal_decision')] : [];
+
+        return $this->files->withStaged($staged, function () use ($admin, $proposalId, $expectedStatus, $expectedVersion, $decision, $comments, $staged) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $proposal = $this->lock($proposalId);
 
@@ -161,18 +168,56 @@ class ProposalService
             $proposal->status = ProposalStatus::from($decision->value);
             $proposal->save();
 
+            $document = $staged ? $this->files->record($admin, $review, $staged[0]) : null;
+
             $this->notifications->notify($proposal->user_id, 'proposal_decided', $this->ref($proposal) + [
                 'status' => $proposal->status->value,
             ]);
-            AuditLogger::log($admin, 'proposal_'.$decision->value, $proposal, [
+            AuditLogger::log($admin, 'proposal_'.$decision->value, $proposal, array_filter([
                 'from_status' => $from->value,
                 'to_status' => $proposal->status->value,
                 'submission_version' => $proposal->submission_version,
                 'decision' => $decision->value,
-            ]);
+                'attachment_id' => $document?->getKey(),
+            ]));
 
             return $review;
-        });
+        }, $admin);
+    }
+
+    /**
+     * Attach the signed approval document to an already approved proposal (decided by the
+     * researcher, 17 Nov 2026), for when the letter is signed after the decision. The file is
+     * linked to the approving review; the review row itself is never changed. A later upload
+     * adds a newer document; earlier ones are kept.
+     */
+    public function attachApprovalDocument(User $admin, int $proposalId, UploadedFile $document): \App\Models\Attachment
+    {
+        $staged = [$this->files->stage($document, 'proposal_decision')];
+
+        return $this->files->withStaged($staged, function () use ($admin, $proposalId, $staged) {
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+            $proposal = $this->lock($proposalId);
+
+            $review = $proposal->status === ProposalStatus::Approved
+                ? $proposal->reviews()->where('decision', ReviewDecision::Approved->value)
+                    ->where('submission_version', $proposal->submission_version)->first()
+                : null;
+
+            if ($review === null) {
+                throw new InvalidTransitionException('An approval document can only be attached to an approved proposal.');
+            }
+
+            $attachment = $this->files->record($admin, $review, $staged[0]);
+
+            $this->notifications->notify($proposal->user_id, 'proposal_document_added', $this->ref($proposal));
+            AuditLogger::log($admin, 'proposal_approval_document_added', $proposal, [
+                'submission_version' => $proposal->submission_version,
+                'attachment_id' => $attachment->getKey(),
+            ]);
+
+            return $attachment;
+        }, $admin);
     }
 
     /**

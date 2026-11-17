@@ -19,6 +19,11 @@
                     · Shown until {{ $announcement->expires_at->local()->format('d M Y, g:i A') }}
                 @endif
             </div>
+            @if ($announcement->poster_attachment_id)
+                <div class="mb-3">
+                    @include('partials.poster', ['attachmentId' => $announcement->poster_attachment_id, 'alt' => 'Poster: '.$announcement->title])
+                </div>
+            @endif
             <div class="fs-6 text-pre-line">{{ $announcement->content }}</div>
         </div>
     </article>

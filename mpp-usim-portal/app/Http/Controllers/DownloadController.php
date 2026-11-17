@@ -34,6 +34,23 @@ class DownloadController extends Controller
         return $this->files->disk()->download($attachment->storage_path, $attachment->file_name);
     }
 
+    /**
+     * Poster images shown inside portal pages (<img>). Same authorisation as a download; only
+     * image types are served inline, and these views are not audited (a page view is not a
+     * download; "Download" links still go through attachment() and are audited).
+     */
+    public function image(Attachment $attachment): StreamedResponse
+    {
+        $this->authorize('download', $attachment);
+        abort_unless(in_array($attachment->mime_type, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
+        abort_unless($this->files->disk()->exists($attachment->storage_path), 404);
+
+        return $this->files->disk()->response($attachment->storage_path, $attachment->file_name, [
+            'Content-Type' => $attachment->mime_type,
+            'Cache-Control' => 'private, max-age=300',
+        ], 'inline');
+    }
+
     public function issuedLetterhead(Request $request, LetterheadRequest $letterhead): StreamedResponse
     {
         $this->authorize('downloadIssued', $letterhead);

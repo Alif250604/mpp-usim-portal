@@ -103,8 +103,10 @@ class EAduanPrivacyTest extends TestCase
         } catch (InvalidArgumentException) {
         }
 
+        // A user account is never an attachment parent. (Volunteer programs used to be the example
+        // here; since 17 Nov 2026 they are valid parents for their poster image.)
         try {
-            $files->record($student, VolunteerProgram::factory()->create(), $staged);
+            $files->record($student, $student, $staged);
             $this->fail('Wrong parent type must be rejected');
         } catch (InvalidArgumentException) {
         }

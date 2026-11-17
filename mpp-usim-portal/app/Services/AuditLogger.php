@@ -40,7 +40,7 @@ class AuditLogger
         'from_status', 'to_status', 'submission_version', 'decision',
         'role', 'requested_role', 'from_role', 'to_role',
         'priority', 'from_priority', 'to_priority', 'reason_code',
-        'program_id', 'entity_type', 'entity_id', 'attachment_id',
+        'program_id', 'entity_type', 'entity_id', 'attachment_id', 'poster',
         'via', 'ip',
     ];
 

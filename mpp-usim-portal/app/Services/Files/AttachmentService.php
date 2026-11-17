@@ -36,6 +36,9 @@ class AttachmentService
         AttachmentEntity::Proposal->value => Proposal::class,
         AttachmentEntity::EAduan->value => EAduan::class,
         AttachmentEntity::LetterheadRequest->value => LetterheadRequest::class,
+        AttachmentEntity::VolunteerProgram->value => \App\Models\VolunteerProgram::class,
+        AttachmentEntity::Announcement->value => \App\Models\Announcement::class,
+        AttachmentEntity::ProposalReview->value => \App\Models\ProposalReview::class,
     ];
 
     public function disk(): \Illuminate\Contracts\Filesystem\Filesystem

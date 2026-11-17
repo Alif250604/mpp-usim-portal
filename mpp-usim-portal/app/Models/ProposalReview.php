@@ -39,6 +39,12 @@ class ProposalReview extends Model
         return $this->belongsTo(Proposal::class, 'proposal_id', 'proposal_id');
     }
 
+    /** Approval document(s) the MPP attached to this decision, oldest first. */
+    public function documents(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'entity', 'entity_type', 'entity_id', 'review_id')->orderBy('attachment_id');
+    }
+
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewer_id', 'user_id');

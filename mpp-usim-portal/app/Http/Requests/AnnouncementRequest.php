@@ -30,6 +30,9 @@ class AnnouncementRequest extends FormRequest
             // <input type="datetime-local">, entered in campus time.
             'expires_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'action' => ['required', Rule::in(['draft', 'publish', 'save'])],
+            // Optional poster image; type and size are checked from the file contents by AttachmentService::stage().
+            'poster' => ['nullable', 'file'],
+            'remove_poster' => ['nullable', 'boolean'],
         ];
     }
 

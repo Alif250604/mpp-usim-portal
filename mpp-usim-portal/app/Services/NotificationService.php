@@ -28,6 +28,7 @@ class NotificationService
         'proposal_submitted',     // to administrators
         'proposal_resubmitted',   // to administrators
         'proposal_decided',       // to the submitting student
+        'proposal_document_added', // to the submitting student (approval document attached later)
         'letterhead_requested',   // to administrators
         'letterhead_processed',   // to the requesting student
         'e_aduan_submitted',      // to administrators

@@ -80,4 +80,19 @@ class VolunteerController extends Controller
         return redirect()->route('volunteer.show', $program)
             ->with('success', 'Registration recorded. You are registered as a volunteer for this program.');
     }
+
+    /** VOL-04: the student cancels their own registration; the place is released. */
+    public function cancel(Request $request, VolunteerProgram $program): RedirectResponse
+    {
+        $this->authorize('register', $program);
+
+        try {
+            $this->volunteers->cancel($request->user(), $program->getKey());
+        } catch (DomainException $e) {
+            return redirect()->route('volunteer.show', $program)->with('warning', $e->getMessage());
+        }
+
+        return redirect()->route('volunteer.show', $program)
+            ->with('success', 'Your registration was cancelled and your place was released.');
+    }
 }

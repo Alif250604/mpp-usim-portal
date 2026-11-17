@@ -100,7 +100,7 @@ class ProposalController extends Controller
 
     private function detail(Proposal $proposal): array
     {
-        $proposal->load(['reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer']);
+        $proposal->load(['reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
 
         return [
             'proposal' => $proposal,

@@ -22,6 +22,7 @@ final class NotificationText
             'proposal_submitted' => 'A new event proposal was submitted for review.',
             'proposal_resubmitted' => 'A revised event proposal was resubmitted (version '.($data['submission_version'] ?? '?').').',
             'proposal_decided' => 'A decision was recorded on your event proposal: '.ProposalStatus::labelFor($status).'.',
+            'proposal_document_added' => 'The MPP attached the approval document to your event proposal.',
             'letterhead_requested' => 'A new letterhead request is waiting to be processed.',
             'letterhead_processed' => $status === 'issued'
                 ? 'Your letterhead was issued and is ready to download.'

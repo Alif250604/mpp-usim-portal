@@ -69,12 +69,39 @@
                         <dt>Event date</dt><dd>{{ $program->event_date->format('l, d M Y') }}</dd>
                         <dt>Registration deadline</dt><dd>{{ $program->deadline->format('d M Y') }}</dd>
                         <dt>Program status</dt><dd>{{ $status->label() }}</dd>
-                        <dt>Created by</dt><dd class="mb-0">{{ $program->creator->fullName() }}</dd>
+                        <dt>Created by</dt><dd>{{ $program->creator->fullName() }}</dd>
+                        <dt>Poster</dt>
+                        <dd>
+                            @if ($program->poster_attachment_id)
+                                @include('partials.poster', ['attachmentId' => $program->poster_attachment_id, 'alt' => 'Current poster'])
+                            @else
+                                <span class="text-secondary">None</span>
+                            @endif
+                        </dd>
+                        <dt>WhatsApp group</dt>
+                        <dd class="mb-0 text-break">{{ $program->group_link ?? 'None' }}</dd>
                     </dl>
                 </div>
             </div>
 
             @if ($status !== \App\Enums\ProgramStatus::Completed)
+                <div class="card mb-4">
+                    <div class="card-header">Poster and volunteer group</div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('admin.volunteer.details', $program) }}" enctype="multipart/form-data" novalidate>
+                            @csrf
+                            @include('admin.volunteer.partials.details-fields', ['program' => $program, 'hasPoster' => $program->poster_attachment_id !== null])
+                            @if ($program->poster_attachment_id)
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="remove_poster" name="remove_poster" value="1">
+                                    <label class="form-check-label" for="remove_poster">Remove the current poster</label>
+                                </div>
+                            @endif
+                            <button type="submit" class="btn btn-outline-primary w-100" data-loading-text="Saving…">Save poster and group details</button>
+                        </form>
+                    </div>
+                </div>
+
                 <div class="card mb-4">
                     <div class="card-header">Capacity</div>
                     <div class="card-body">

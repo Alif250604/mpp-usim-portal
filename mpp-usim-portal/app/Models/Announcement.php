@@ -24,7 +24,14 @@ class Announcement extends Model
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
             'revision' => 'integer',
+            'poster_attachment_id' => 'integer',
         ];
+    }
+
+    /** The current poster image, if any (attachments row of this announcement). */
+    public function poster(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'poster_attachment_id', 'attachment_id');
     }
 
     public function author(): BelongsTo

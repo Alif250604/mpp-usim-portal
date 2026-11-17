@@ -36,7 +36,7 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            <form method="POST" class="card card-body" novalidate
+            <form method="POST" class="card card-body" enctype="multipart/form-data" novalidate
                   action="{{ $editing ? route('admin.announcements.update', $announcement) : route('admin.announcements.store') }}">
                 @csrf
                 @if ($editing)
@@ -59,6 +59,25 @@
                               class="form-control @error('content') is-invalid @enderror">{{ old('content', $announcement?->content) }}</textarea>
                     <div id="content-help" class="form-text">Plain text. Line breaks are kept; links and formatting code are shown as typed.</div>
                     @error('content') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="poster" class="form-label">{{ $announcement?->poster_attachment_id ? 'Replace poster' : 'Poster image' }} <span class="text-secondary fw-normal">(optional)</span></label>
+                    @if ($announcement?->poster_attachment_id)
+                        <div class="mb-2">
+                            @include('partials.poster', ['attachmentId' => $announcement->poster_attachment_id, 'alt' => 'Current poster', 'class' => 'poster-preview rounded border'])
+                        </div>
+                    @endif
+                    <input type="file" id="poster" name="poster" accept="image/jpeg,image/png,image/webp" aria-describedby="poster-help"
+                           class="form-control @error('poster') is-invalid @enderror">
+                    <div id="poster-help" class="form-text">JPG, PNG or WebP, up to 5 MB. Shown above the announcement text.</div>
+                    @error('poster') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    @if ($announcement?->poster_attachment_id)
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="remove_poster" name="remove_poster" value="1" @checked(old('remove_poster'))>
+                            <label class="form-check-label" for="remove_poster">Remove the current poster</label>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="mb-4">

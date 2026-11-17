@@ -131,6 +131,28 @@ return [
             'max_kb' => 5120,
             'max_files' => 2,
         ],
+        // Poster image of a volunteer program or an announcement (decided by the researcher,
+        // 17 Nov 2026). Images only, shown inline; never SVG (it can carry script).
+        'poster' => [
+            'mimes' => [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+            ],
+            'max_kb' => 5120,
+            'max_files' => 1,
+        ],
+        // Signed approval document attached to an approved proposal decision (decided by the
+        // researcher, 17 Nov 2026). PDF, or a scan as JPEG/PNG.
+        'proposal_decision' => [
+            'mimes' => [
+                'application/pdf' => 'pdf',
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+            ],
+            'max_kb' => 10240,
+            'max_files' => 1,
+        ],
         // The issued official letter (letterhead_requests.file_path).
         'letterhead_issued' => [
             'mimes' => ['application/pdf' => 'pdf'],

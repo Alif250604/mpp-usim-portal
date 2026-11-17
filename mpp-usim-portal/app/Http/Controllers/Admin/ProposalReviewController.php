@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ProposalStatus;
 use App\Enums\ReviewDecision;
 use App\Exceptions\Domain\DomainException;
+use App\Exceptions\Domain\InvalidUploadException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Models\Proposal;
@@ -46,7 +47,7 @@ class ProposalReviewController extends Controller
     {
         $this->authorize('review', $proposal);
 
-        $proposal->load(['user', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer']);
+        $proposal->load(['user', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
 
         return view('admin.proposals.show', [
             'proposal' => $proposal,
@@ -81,7 +82,10 @@ class ProposalReviewController extends Controller
             ],
             'expected_status' => ['required', new Enum(ProposalStatus::class)],
             'expected_version' => ['required', 'integer', 'min:1'],
+            // Type and size are checked from the file contents by AttachmentService::stage().
+            'approval_document' => ['nullable', 'file', Rule::prohibitedIf($request->input('decision') !== ReviewDecision::Approved->value)],
         ], [
+            'approval_document.prohibited' => 'An approval document can only be attached when you approve the proposal.',
             'decision.required' => 'Choose Approve, Request revision or Reject.',
             'comments.required' => 'A comment is required when you request a revision or reject a proposal.',
         ]);
@@ -94,7 +98,10 @@ class ProposalReviewController extends Controller
                 (int) $data['expected_version'],
                 ReviewDecision::from($data['decision']),
                 $data['comments'] ?? null,
+                $request->file('approval_document'),
             );
+        } catch (InvalidUploadException $e) {
+            return back()->withInput()->withErrors(['approval_document' => $e->getMessage()]);
         } catch (InvalidArgumentException $e) {
             return back()->withInput()->withErrors(['comments' => $e->getMessage()]);
         } catch (StaleRecordException) {
@@ -106,5 +113,23 @@ class ProposalReviewController extends Controller
 
         return redirect()->route('admin.proposals.show', $proposal)
             ->with('success', 'Decision saved: '.$review->decision->label().'. The student has been notified.');
+    }
+
+    /** Attach the signed approval document to an approved proposal (decided by the researcher, 17 Nov 2026). */
+    public function attachApprovalDocument(Request $request, Proposal $proposal): RedirectResponse
+    {
+        $this->authorize('review', $proposal);
+        $request->validate(['approval_document' => ['required', 'file']], ['approval_document.required' => 'Choose the approval document to upload.']);
+
+        try {
+            $this->proposals->attachApprovalDocument($request->user(), $proposal->getKey(), $request->file('approval_document'));
+        } catch (InvalidUploadException $e) {
+            return back()->withErrors(['approval_document' => $e->getMessage()]);
+        } catch (DomainException $e) {
+            return redirect()->route('admin.proposals.show', $proposal)->with('warning', $e->getMessage());
+        }
+
+        return redirect()->route('admin.proposals.show', $proposal)
+            ->with('success', 'Approval document attached. The student has been notified and can download it.');
     }
 }

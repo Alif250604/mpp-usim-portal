@@ -12,6 +12,8 @@ use App\Models\User;
 use App\Models\VolunteerProgram;
 use App\Models\VolunteerRegistration;
 use App\Services\Concerns\ChecksActor;
+use App\Services\Files\AttachmentService;
+use App\Services\Files\StagedFile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -25,8 +27,10 @@ class VolunteerService
 {
     use ChecksActor;
 
-    public function __construct(private readonly NotificationService $notifications)
-    {
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly AttachmentService $files,
+    ) {
     }
 
     public function register(User $student, int $programId): VolunteerRegistration
@@ -93,6 +97,45 @@ class VolunteerService
         }
     }
 
+    /**
+     * The student cancels their own registration (decided by the researcher, 17 Nov 2026).
+     * Allowed while the registration is active and the event date has not been reached, for an
+     * open or closed program; the place is released at once. The row is kept (status cancelled),
+     * so the student can register again while registration is open and the MPP still sees it.
+     */
+    public function cancel(User $student, int $programId): VolunteerRegistration
+    {
+        return DB::transaction(function () use ($student, $programId) {
+            // Same lock order as register(): the program row first.
+            $program = VolunteerProgram::query()->whereKey($programId)->lockForUpdate()->firstOrFail();
+            $student = $this->requireActive($student, User::ROLE_STUDENT);
+
+            $registration = VolunteerRegistration::query()
+                ->where('program_id', $program->getKey())
+                ->where('user_id', $student->getKey())
+                ->lockForUpdate()
+                ->first();
+
+            if (! $registration || $registration->status !== RegistrationStatus::Registered) {
+                throw new InvalidTransitionException('You have no active registration for this program to cancel.');
+            }
+            if ($program->status === ProgramStatus::Completed || $program->eventDateReached()) {
+                throw new InvalidTransitionException('A registration can no longer be cancelled on or after the event date. Please contact the MPP.');
+            }
+
+            $registration->status = RegistrationStatus::Cancelled;
+            $registration->save();
+
+            AuditLogger::log($student, 'volunteer_cancelled', $registration, [
+                'program_id' => $program->getKey(),
+                'from_status' => RegistrationStatus::Registered->value,
+                'to_status' => RegistrationStatus::Cancelled->value,
+            ]);
+
+            return $registration;
+        });
+    }
+
     /** Capacity reduction must not go below the places already taken. */
     public function updateSlots(User $admin, int $programId, int $slots): VolunteerProgram
     {
@@ -116,22 +159,78 @@ class VolunteerService
         });
     }
 
-    /** VOL-01: an administrator creates a program; it opens for registration immediately. */
-    public function createProgram(User $admin, array $data): VolunteerProgram
+    /**
+     * VOL-01: an administrator creates a program; it opens for registration immediately.
+     * An optional poster (already staged) is recorded in the same transaction.
+     */
+    public function createProgram(User $admin, array $data, ?StagedFile $poster = null): VolunteerProgram
     {
-        return DB::transaction(function () use ($admin, $data) {
+        return $this->files->withStaged($poster ? [$poster] : [], function () use ($admin, $data, $poster) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
 
             $program = new VolunteerProgram($data);
             $program->forceFill(['created_by' => $admin->getKey(), 'status' => ProgramStatus::Open])->save();
 
-            AuditLogger::log($admin, 'volunteer_program_created', $program, [
+            if ($poster) {
+                $program->poster_attachment_id = $this->files->record($admin, $program, $poster)->getKey();
+                $program->save();
+            }
+
+            AuditLogger::log($admin, 'volunteer_program_created', $program, array_filter([
                 'program_id' => $program->getKey(),
                 'to_status' => ProgramStatus::Open->value,
-            ]);
+                'attachment_id' => $program->poster_attachment_id,
+            ]));
 
             return $program;
-        });
+        }, $admin);
+    }
+
+    /**
+     * Poster, message and WhatsApp group link (decided by the researcher, 17 Nov 2026). A new
+     * poster replaces the current one; $removePoster clears it. Old poster files and their
+     * attachment rows are kept (append-only); only the program's pointer moves.
+     *
+     * @param  array{registered_message:?string,group_link:?string}  $details
+     */
+    public function updateDetails(User $admin, int $programId, array $details, ?StagedFile $poster, bool $removePoster): VolunteerProgram
+    {
+        return $this->files->withStaged($poster ? [$poster] : [], function () use ($admin, $programId, $details, $poster, $removePoster) {
+            $program = VolunteerProgram::query()->whereKey($programId)->lockForUpdate()->firstOrFail();
+            $admin = $this->requireActive($admin, User::ROLE_ADMIN);
+
+            if ($program->status === ProgramStatus::Completed) {
+                throw new InvalidTransitionException('A completed program can no longer be changed.');
+            }
+
+            $hadPoster = $program->poster_attachment_id !== null;
+            $program->registered_message = $details['registered_message'];
+            $program->group_link = $details['group_link'];
+
+            if ($poster) {
+                $program->poster_attachment_id = $this->files->record($admin, $program, $poster)->getKey();
+            } elseif ($removePoster) {
+                $program->poster_attachment_id = null;
+            }
+
+            if (! $program->isDirty()) {
+                return $program;
+            }
+
+            $program->save();
+
+            AuditLogger::log($admin, 'volunteer_program_details_changed', $program, array_filter([
+                'program_id' => $program->getKey(),
+                'poster' => match (true) {
+                    $poster !== null => $hadPoster ? 'replaced' : 'added',
+                    $removePoster && $hadPoster => 'removed',
+                    default => null,
+                },
+                'attachment_id' => $poster ? $program->poster_attachment_id : null,
+            ]));
+
+            return $program;
+        }, $admin);
     }
 
     /**

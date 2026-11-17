@@ -22,7 +22,9 @@
         <div class="d-flex flex-column gap-3">
             @foreach ($announcements as $a)
                 <article class="card">
-                    <div class="card-body">
+                    <div class="card-body d-flex gap-3 align-items-start">
+                        @include('partials.poster', ['attachmentId' => $a->poster_attachment_id, 'alt' => '', 'class' => 'poster-side'])
+                        <div class="flex-grow-1 min-w-0">
                         <h2 class="h5 mb-1"><a href="{{ route('announcements.show', $a) }}" class="text-decoration-none">{{ $a->title }}</a></h2>
                         <div class="small text-secondary mb-2">
                             Published {{ $a->published_at->local()->format('d M Y, g:i A') }}
@@ -31,6 +33,7 @@
                         <a href="{{ route('announcements.show', $a) }}" class="btn btn-outline-primary btn-sm">
                             Read more<span class="visually-hidden">: {{ $a->title }}</span>
                         </a>
+                        </div>
                     </div>
                 </article>
             @endforeach

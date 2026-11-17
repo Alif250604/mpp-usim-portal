@@ -4,22 +4,27 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ProgramStatus;
 use App\Exceptions\Domain\DomainException;
+use App\Exceptions\Domain\InvalidUploadException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VolunteerProgramRequest;
 use App\Models\VolunteerProgram;
+use App\Services\Files\AttachmentService;
 use App\Services\VolunteerService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /** Journey 5, administrator side: VOL-01 Create program, VOL-05 Program registrations. */
 class VolunteerProgramController extends Controller
 {
-    public function __construct(private readonly VolunteerService $volunteers)
-    {
+    public function __construct(
+        private readonly VolunteerService $volunteers,
+        private readonly AttachmentService $files,
+    ) {
     }
 
     public function index(Request $request): View
@@ -51,7 +56,12 @@ class VolunteerProgramController extends Controller
     {
         $this->authorize('manage', VolunteerProgram::class);
 
-        $program = $this->volunteers->createProgram($request->user(), $request->validated());
+        try {
+            $poster = $request->hasFile('poster') ? $this->files->stage($request->file('poster'), 'poster') : null;
+            $program = $this->volunteers->createProgram($request->user(), $request->programData(), $poster);
+        } catch (InvalidUploadException $e) {
+            throw ValidationException::withMessages(['poster' => $e->getMessage()]);
+        }
 
         return redirect()->route('admin.volunteer.show', $program)
             ->with('success', 'Program created and open for registration. Students can see it in Volunteer programs.');
@@ -111,5 +121,31 @@ class VolunteerProgramController extends Controller
         }
 
         return redirect()->route('admin.volunteer.show', $program)->with('success', "Capacity updated to {$slots} ".\Illuminate\Support\Str::plural('slot', $slots).'.');
+    }
+
+    /** Poster, message and WhatsApp group link for registered volunteers (VOL-05 page). */
+    public function updateDetails(Request $request, VolunteerProgram $program): RedirectResponse
+    {
+        $this->authorize('manage', $program);
+
+        $request->merge(VolunteerProgramRequest::trimmedDetails($request));
+        $request->validate(VolunteerProgramRequest::detailRules() + ['remove_poster' => ['nullable', 'boolean']], VolunteerProgramRequest::detailMessages());
+
+        try {
+            $poster = $request->hasFile('poster') ? $this->files->stage($request->file('poster'), 'poster') : null;
+            $this->volunteers->updateDetails(
+                $request->user(),
+                $program->getKey(),
+                $request->only(['registered_message', 'group_link']),
+                $poster,
+                $request->boolean('remove_poster'),
+            );
+        } catch (InvalidUploadException $e) {
+            throw ValidationException::withMessages(['poster' => $e->getMessage()]);
+        } catch (DomainException $e) {
+            return redirect()->route('admin.volunteer.show', $program)->with('warning', $e->getMessage());
+        }
+
+        return redirect()->route('admin.volunteer.show', $program)->with('success', 'Poster and volunteer group details saved.');
     }
 }

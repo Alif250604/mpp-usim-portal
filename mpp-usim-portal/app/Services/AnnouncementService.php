@@ -8,6 +8,8 @@ use App\Exceptions\Domain\StaleRecordException;
 use App\Models\Announcement;
 use App\Models\User;
 use App\Services\Concerns\ChecksActor;
+use App\Services\Files\AttachmentService;
+use App\Services\Files\StagedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -25,10 +27,14 @@ class AnnouncementService
 {
     use ChecksActor;
 
-    /** @param array{title:string,content:string,expires_at?:?Carbon} $data */
-    public function create(User $admin, array $data, bool $publish): Announcement
+    public function __construct(private readonly AttachmentService $files)
     {
-        return DB::transaction(function () use ($admin, $data, $publish) {
+    }
+
+    /** @param array{title:string,content:string,expires_at?:?Carbon} $data */
+    public function create(User $admin, array $data, bool $publish, ?StagedFile $poster = null): Announcement
+    {
+        return $this->files->withStaged($poster ? [$poster] : [], function () use ($admin, $data, $publish, $poster) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $now = now();
 
@@ -47,12 +53,18 @@ class AnnouncementService
                 'revision' => 1,
             ])->save();
 
-            AuditLogger::log($admin, $publish ? 'announcement_published' : 'announcement_created', $announcement, [
+            if ($poster) {
+                $announcement->poster_attachment_id = $this->files->record($admin, $announcement, $poster)->getKey();
+                $announcement->save();
+            }
+
+            AuditLogger::log($admin, $publish ? 'announcement_published' : 'announcement_created', $announcement, array_filter([
                 'to_status' => $announcement->status->value,
-            ]);
+                'attachment_id' => $announcement->poster_attachment_id,
+            ]));
 
             return $announcement;
-        });
+        }, $admin);
     }
 
     /**
@@ -61,9 +73,9 @@ class AnnouncementService
      * overwrite each other, even within the same second (review finding 3: updated_at
      * has one-second precision). Passing $publish=true on a draft publishes it in the same step.
      */
-    public function update(User $admin, int $id, int $expectedRevision, array $data, bool $publish = false): Announcement
+    public function update(User $admin, int $id, int $expectedRevision, array $data, bool $publish = false, ?StagedFile $poster = null, bool $removePoster = false): Announcement
     {
-        return DB::transaction(function () use ($admin, $id, $expectedRevision, $data, $publish) {
+        return $this->files->withStaged($poster ? [$poster] : [], function () use ($admin, $id, $expectedRevision, $data, $publish, $poster, $removePoster) {
             $admin = $this->requireActive($admin, User::ROLE_ADMIN);
             $announcement = Announcement::query()->whereKey($id)->lockForUpdate()->firstOrFail();
 
@@ -75,6 +87,13 @@ class AnnouncementService
             }
 
             $from = $announcement->status;
+            $hadPoster = $announcement->poster_attachment_id !== null;
+            if ($poster) {
+                // Old poster rows and files are kept (append-only); only the pointer moves.
+                $announcement->poster_attachment_id = $this->files->record($admin, $announcement, $poster)->getKey();
+            } elseif ($removePoster) {
+                $announcement->poster_attachment_id = null;
+            }
             $announcement->forceFill([
                 'title' => $data['title'],
                 'content' => $data['content'],
@@ -97,13 +116,19 @@ class AnnouncementService
             $announcement->revision = $announcement->revision + 1;
             $announcement->save();
 
-            AuditLogger::log($admin, $from !== $announcement->status ? 'announcement_published' : 'announcement_updated', $announcement, [
+            AuditLogger::log($admin, $from !== $announcement->status ? 'announcement_published' : 'announcement_updated', $announcement, array_filter([
                 'from_status' => $from->value,
                 'to_status' => $announcement->status->value,
-            ]);
+                'poster' => match (true) {
+                    $poster !== null => $hadPoster ? 'replaced' : 'added',
+                    $removePoster && $hadPoster => 'removed',
+                    default => null,
+                },
+                'attachment_id' => $poster ? $announcement->poster_attachment_id : null,
+            ]));
 
             return $announcement;
-        });
+        }, $admin);
     }
 
     public function archive(User $admin, int $id, AnnouncementStatus $expectedStatus): Announcement

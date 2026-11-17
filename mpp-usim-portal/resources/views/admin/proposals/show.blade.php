@@ -45,6 +45,17 @@
                                 The final decision has been recorded. This workflow has ended.
                             @endif
                         </p>
+                        @if ($proposal->status === \App\Enums\ProposalStatus::Approved)
+                            <form method="POST" action="{{ route('admin.proposals.approval-document', $proposal) }}" enctype="multipart/form-data" class="mt-3" novalidate>
+                                @csrf
+                                <label for="approval_document" class="form-label">{{ $proposal->reviews->first()?->documents->isNotEmpty() ? 'Upload a newer approval document' : 'Upload the approval document' }}</label>
+                                <input type="file" id="approval_document" name="approval_document" accept="application/pdf,image/jpeg,image/png" aria-describedby="approval-document-help"
+                                       class="form-control @error('approval_document') is-invalid @enderror">
+                                @error('approval_document') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div id="approval-document-help" class="form-text mb-2">The signed approval letter: PDF, JPG or PNG, up to 10 MB. The student is notified and can download it.</div>
+                                <button type="submit" class="btn btn-outline-primary w-100" data-loading-text="Uploading…">Attach approval document</button>
+                            </form>
+                        @endif
                     @else
                         @if ($proposal->status === \App\Enums\ProposalStatus::Pending)
                             <form method="POST" action="{{ route('admin.proposals.start-review', $proposal) }}" class="mb-3">
@@ -55,7 +66,7 @@
                             </form>
                         @endif
 
-                        <form method="POST" action="{{ route('admin.proposals.decide', $proposal) }}" novalidate>
+                        <form method="POST" action="{{ route('admin.proposals.decide', $proposal) }}" enctype="multipart/form-data" novalidate>
                             @csrf
                             {{-- The decision applies only to the status and version shown on this page. --}}
                             <input type="hidden" name="expected_status" value="{{ $proposal->status->value }}">
@@ -80,6 +91,14 @@
                                           class="form-control @error('comments') is-invalid @enderror">{{ old('comments') }}</textarea>
                                 <div id="comments-help" class="form-text">Required for Request revision and Reject. Optional for Approve.</div>
                                 @error('comments') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="approval_document" class="form-label">Approval document <span class="text-secondary fw-normal">(optional, Approve only)</span></label>
+                                <input type="file" id="approval_document" name="approval_document" accept="application/pdf,image/jpeg,image/png" aria-describedby="approval-document-help"
+                                       class="form-control @error('approval_document') is-invalid @enderror">
+                                <div id="approval-document-help" class="form-text">The signed approval letter: PDF, JPG or PNG, up to 10 MB. You can also add it after approving.</div>
+                                @error('approval_document') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100" data-loading-text="Saving decision…"

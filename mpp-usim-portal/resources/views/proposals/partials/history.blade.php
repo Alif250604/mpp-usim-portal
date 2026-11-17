@@ -17,6 +17,12 @@
                     @if ($review->comments)
                         <div class="mt-2 text-pre-line">{{ $review->comments }}</div>
                     @endif
+                    @foreach ($review->documents as $doc)
+                        <div class="mt-2">
+                            <a href="{{ route('files.download', $doc) }}" class="btn btn-sm btn-outline-primary">Download approval document<span class="visually-hidden">: {{ $doc->file_name }}</span></a>
+                            <span class="small text-secondary ms-1">{{ $doc->file_name }}, uploaded {{ $doc->uploaded_at->local()->format('d M Y') }}</span>
+                        </div>
+                    @endforeach
                 </li>
             @endforeach
         </ul>

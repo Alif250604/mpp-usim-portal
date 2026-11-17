@@ -166,6 +166,13 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - **17 Nov 2026, after the third-party review:** `announcements.revision` and `e_aduan.revision` were added (`INT UNSIGNED NOT NULL DEFAULT 1`), with CHECKs `ck_announcements_revision` and `ck_aduan_revision` (`revision >= 1`).
   - These are **not** in `schema.mysql.sql`. They were added by a new forward migration, `2026_11_18_000100`, to prevent lost updates (section 9, finding 3).
   - The blueprint should be updated to match if it is kept as the reference.
+- **17 Nov 2026, feature requests decided by the researcher:** forward migration `2026_11_18_000200` adds:
+  - `attachments.entity_type` values `volunteer_program`, `announcement` and `proposal_review` (posters and approval documents);
+  - `volunteer_programs.poster_attachment_id` (FK `fk_programs_poster`), `group_link` (WhatsApp invite link) and `registered_message`;
+  - `announcements.poster_attachment_id` (FK `fk_announcements_poster`).
+  - Attachment rows stay append-only: replacing or removing a poster only moves the pointer, and the old file and row are kept. The approval document is linked to the approving `proposal_reviews` row, which itself never changes.
+  - No existing data changes. The rollback refuses while any attachment of the new types exists. No runtime grant change is needed.
+  - Tests: `PostersCancellationAndApprovalDocumentTest` (18 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-posters-2026-11-17.sql`), then migrated.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.

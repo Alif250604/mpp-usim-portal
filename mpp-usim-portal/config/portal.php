@@ -76,18 +76,19 @@ return [
     /*
     | Cumulative upload limits (review 17 Nov 2026, storage exhaustion).
     |
-    | DECIDED 17 Nov 2026: build the mechanism, leave it OFF until the project owner and
-    | supervisor choose the sizes. No size is assumed here. Set in .env when agreed:
-    |   PORTAL_UPLOAD_QUOTA_KB    total stored files one account may upload (all modules,
-    |                             every version; reused copies on resubmission count but are
-    |                             never refused). Empty = not enforced.
-    |   PORTAL_MIN_FREE_DISK_KB   refuse new files when the server would have less free space
-    |                             than this. Empty = not enforced.
+    | Mechanism decided 17 Nov 2026; sizes agreed with the supervisor 17 Nov 2026:
+    |   PORTAL_UPLOAD_QUOTA_KB    default 204800 (200 MB): total stored files one account may
+    |                             upload (all modules, every version; reused copies on
+    |                             resubmission count but are never refused). About 13
+    |                             maximum-size submissions (the largest, E-Aduan, is 3 x 5 MB).
+    |   PORTAL_MIN_FREE_DISK_KB   default 5242880 (5 GB): refuse new files when the server
+    |                             would have less free space than this.
+    | Set either to null in .env to switch it off; lower the allowance on a small server disk.
     | Administrator-issued letterhead PDFs are not counted against any account.
     */
     'quota' => [
-        'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB'),
-        'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB'),
+        'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB', 204800),
+        'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB', 5242880),
     ],
 
     'retention' => [

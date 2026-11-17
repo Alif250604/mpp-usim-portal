@@ -32,7 +32,8 @@
 - **Trigger:** registration does not prove ownership of the email address. Anyone can register with another student's matric number and USIM email.
 - **Impact:** the real student gets "already registered". After the Owner rejects the impostor, the rejected row keeps both identifiers for good, so the real student is still blocked. The Owner's only action, *rejected → active*, would activate the impostor's account with the impostor's password.
 - **Fix (policy decided 17 Nov 2026):** a new audited Owner action, **"Release matric number and email"** (`AccountService::releaseIdentifiers`, `POST /owner/users/{user}/release-identifiers`).
-  - It works only on a **rejected**, non-owner, not-yet-released account, and requires the Owner to tick "I have confirmed the genuine student's identity through the MPP's own process".
+  - It works only on a **rejected**, non-owner, not-yet-released account, and requires the Owner to tick "I have received this request from the genuine student's own USIM email account".
+  - **Identity-check rule (decided 17 Nov 2026):** the Owner releases only when the request comes from the genuine student's own USIM email account. A request from any other address, or by phone or chat, is not enough. The rule is shown on the release screen. The portal records that the Owner ticked the confirmation; it cannot check the email itself.
   - It replaces the identifiers with unusable placeholders: `RELEASED-<id>` and `released-<id>@released.invalid`. `.invalid` is a reserved domain, and registration accepts only usim.edu.my, so no real account can collide with these.
   - It keeps the rejected record and its history, ends any sessions, and logs `account_identifiers_released` **without** the identifiers.
   - A released account can never be reactivated or have its role changed.
@@ -57,7 +58,7 @@
     - Refused and failed uploads commit nothing and their staged files are deleted.
     - Copies reused on proposal resubmission count towards usage but are never refused, so a revision requested by the MPP stays possible.
   - **Free-space floor** (`PORTAL_MIN_FREE_DISK_KB`): new files are refused before being written when the disk is nearly full.
-  - **Both are OFF** until sizes are agreed. No size is assumed in code.
+  - **Sizes agreed with the supervisor (17 Nov 2026):** 200 MB per account (`204800`) and a 5 GB free-space floor (`5242880`), the defaults in `config/portal.php`. Either can be switched off by setting it to null in `.env`. Both are off in `phpunit.xml`; the tests switch them on with test-only sizes.
 - **Tests:**
   - `UploadQuotaTest` (8): off by default; over the allowance; several files checked together; across modules and per account; reused copy allowed; failed operation not counted; free-space floor; 413 page.
   - `ConcurrencyTest`: 3 parallel uploads near the allowance give 1 saved and 2 refused, with no leftover files.
@@ -96,18 +97,18 @@
 - **Database:** `root` with no password. Use separate runtime and migration accounts (database report, section 10).
 - **Production settings:** `APP_DEBUG=false`; HTTPS with `SESSION_SECURE_COOKIE=true`.
 - **Brute force:** sign-in is limited per account and IP address, so attempts spread across many addresses are only limited by monitoring or a WAF.
-- **Upload limits:** set the allowance and free-space floor before going live.
+- **Upload limits:** check the real disk size of the server before going live, and lower the 200 MB allowance on a small disk (for example 100 MB on a 20 GB VM).
 
 ## Results (17 Nov 2026, this branch)
 
 | Run | Result |
 |---|---|
-| `php artisan test` | **221 passed, 1,539 assertions**, 0 failed. Evidence: `docs/testing/evidence/A2_phpunit-results_2026-11-17.xml` |
+| `php artisan test` | **222 passed, 1,541 assertions**, 0 failed (rerun after the agreed sizes were set). Evidence: `docs/testing/evidence/A2_phpunit-results_2026-11-17.xml` |
 | Live checks (CSRF, headers) on the perf server | 10/10 |
 | S1–S10 scripted security checks on the perf server | 44/44. Evidence: `B2_security-checks_perf-server_2026-11-17.csv` |
 
 ## Still to decide
 
-1. **Upload allowance and free-space floor sizes** (with the supervisor). Until then both are off.
-2. **The identity check the Owner performs before a release** (the MPP's own process). The portal records only that the Owner confirmed it.
+1. ~~Upload allowance and free-space floor sizes~~ **Agreed with the supervisor (17 Nov 2026): 200 MB per account, 5 GB free-space floor**, now the defaults in `config/portal.php` (off in tests via `phpunit.xml`).
+2. ~~The identity check the Owner performs before a release~~ **Decided 17 Nov 2026:** a request from the genuine student's own USIM email account (see finding 6).
 3. **Optional, later:** email confirmation at registration would stop impersonation at the source. It needs email sending to be set up.

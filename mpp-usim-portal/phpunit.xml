@@ -27,6 +27,9 @@
         <env name="DB_DATABASE" value="mpp_usim_portal_test" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
+        <!-- Upload limits off in tests; UploadQuotaTest switches them on with test-only sizes. -->
+        <env name="PORTAL_UPLOAD_QUOTA_KB" value="(null)" force="true"/>
+        <env name="PORTAL_MIN_FREE_DISK_KB" value="(null)" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>

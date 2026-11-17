@@ -56,7 +56,15 @@ class UploadQuotaTest extends TestCase
         return count(Storage::disk('local')->allFiles());
     }
 
-    public function test_quota_is_off_until_sizes_are_agreed(): void
+    public function test_agreed_sizes_are_the_defaults(): void
+    {
+        $source = file_get_contents(config_path('portal.php'));
+        $this->assertStringContainsString("env('PORTAL_UPLOAD_QUOTA_KB', 204800)", $source);
+        $this->assertStringContainsString("env('PORTAL_MIN_FREE_DISK_KB', 5242880)", $source);
+    }
+
+    /** phpunit.xml sets both to null, as an operator would in .env to switch them off. */
+    public function test_quota_can_be_switched_off(): void
     {
         $this->assertNull(config('portal.quota.per_account_kb'));
         $this->assertNull(config('portal.quota.min_free_disk_kb'));

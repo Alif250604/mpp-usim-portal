@@ -16,3 +16,43 @@ This is a draft for supervisor review. Yellow-highlighted text in the Word file 
 - a citation for the SUS benchmark of 68;
 - the target reduction in processing time (Table 5.2);
 - the number and source of the past proposals used as the manual baseline.
+
+## Staging preparation (added 17 Nov 2026)
+
+`database/seeders/UatSeeder.php` prepares the test data that part A3 asks for, on a **separate, disposable** database whose name ends in `_uat`. Every record goes through the portal's own services, so notifications and audit entries are real. It creates:
+
+| For | What |
+|---|---|
+| T1 | Registration cards only: a fictional email and matric number per student. They are **not** pre-created, so participants register them |
+| T2 | 3 published announcements |
+| T5 | An open volunteer program with 500 places |
+| T7 | For each student, a proposal already sent back for revision, so a notification is waiting |
+| T8, T9 | For each executive, two pending proposals labelled with their code, e.g. `Program Kerjaya 2027 [E03]` |
+| T10, T13 | For each executive, a pending sponsorship request and an open E-Aduan report, labelled the same way |
+| T12 | A program that already has 3 volunteers |
+| T14 | One pending account per executive, and a System Owner account if none exists |
+
+Run it from a development checkout (it needs the development packages):
+
+```powershell
+$env:DB_DATABASE = 'mpp_usim_portal_uat'          # plus DB_HOST/DB_PORT/DB_USERNAME/DB_PASSWORD for staging
+$env:UAT_SEED_PASSWORD = '<12+ characters; share it only with the facilitator>'
+$env:UAT_STUDENTS = '<number of student participants>'      # NOT decided yet; default 20
+$env:UAT_EXECUTIVES = '<number of MPP executive participants>'  # NOT decided yet; default 10
+php artisan migrate --force
+php artisan db:seed --class=UatSeeder --force
+```
+
+- **Account list:** `storage/app/uat/uat-accounts.csv` maps each participant code (S01…, E01…) to its sign-in. It contains no passwords. Keep it with the facilitator, apart from the consent forms.
+- **Run once:** the seeder runs only once per database. To reset between sessions, recreate the disposable `_uat` database and seed it again.
+
+**Decisions still needed before any session** (none of these are filled in by the portal or this pack):
+1. **Participants:**
+   - the sample size, for both students and MPP executives;
+   - how participants are selected and invited.
+2. **Ethics approval:** whether it is required (faculty or supervisor), and the final consent form wording.
+3. **Records:** where consent forms and the code-to-account list are stored, and for how long.
+4. **SUS:** the citation for the benchmark of 68.
+5. **Manual baseline:** how many past proposals, from which MPP records, and how their submission-to-decision times are measured.
+6. **Processing-time target:** the target reduction for Table 5.2.
+7. **Staging access:** which server participants use. The local laptop staging works for a session where participants use the facilitator's machine.

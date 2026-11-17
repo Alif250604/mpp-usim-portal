@@ -1,66 +1,132 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MPP USIM Portal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web portal for the Majlis Perwakilan Pelajar (MPP, Student Representative Council) of Universiti Sains Islam Malaysia. It is a final-year project (FYP) built with Laravel. The corrected proposal (`MPP_USIM_Portal_FYP_Corrected.docx`) is the main reference for scope and behaviour.
 
-## About Laravel
+**Six modules:**
+1. Registration, verification and role management.
+2. Event proposals (Kertas Kerja).
+3. Letterhead requests.
+4. Announcements.
+5. Volunteer programs.
+6. E-Aduan (complaints and feedback).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+In-app notifications, e-mail notifications and an audit log support all modules.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Roles:**
+- **Student:** submits proposals, letterhead requests and E-Aduan reports, and registers for volunteer programs.
+- **MPP Administrator:** reviews and processes the students' submissions.
+- **System Owner:** verifies accounts and manages access. The Owner has no workflow decisions.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+| Component | Tested version (17 Nov 2026) | Notes |
+|---|---|---|
+| PHP | **8.4.27** (also 8.2.12 in development) | Needs `curl, fileinfo, mbstring, openssl, pdo_mysql, sodium, zip`. Use a release with the 21 Oct 2026 security fixes (8.2.35+, 8.3.36+, 8.4.27+, 8.5.12+). PHP 8.2 support ends on 31 Dec 2026 |
+| Database | **MariaDB 11.4.13** (LTS); MariaDB 10.4.32 in development | MySQL is **not tested**. The app checks the engine, version and CHECK-constraint support before it migrates |
+| Web server | Apache 2.4 with `mod_rewrite`, `mod_ssl` and `mod_headers` | Staging used Apache 2.4.58 (XAMPP). Production should use the current release (2.4.71 or newer) |
+| Composer | 2.10 | No Node.js build step: Bootstrap 5.3 is served from `public/vendor` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Development setup
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+git clone <repository> && cd mpp-usim-portal
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Then:
 
-## Laravel Sponsors
+1. Set the `DB_*` values in `.env` and create an empty `utf8mb4` database.
+2. Migrate the database:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+   ```bash
+   php artisan migrate
+   ```
 
-### Premium Partners
+3. Create the first System Owner. This works **once only**; there is no public owner registration.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   ```bash
+   php artisan portal:create-owner
+   ```
 
-## Contributing
+4. Start the app, a queue worker and the scheduler, each in its own terminal:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```bash
+   php artisan serve
+   ```
 
-## Code of Conduct
+   ```bash
+   php artisan queue:work
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```bash
+   php artisan schedule:work
+   ```
 
-## Security Vulnerabilities
+   The queue worker sends notification e-mails. The scheduler runs the nightly clean-up of temporary data.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+`php artisan db:seed` creates **nothing** on purpose: production must never get default passwords or active demo accounts. Optional synthetic data is a separate, explicit step:
 
-## License
+| Data | Command | Rules |
+|---|---|---|
+| Demo accounts for screenshots | `php artisan db:seed --class=DemoSeeder` | Set `DEMO_SEED_PASSWORD` in your local `.env` first. Refuses to run in production |
+| Performance accounts (100 students, 3 admins, 1 owner) | `php artisan db:seed --class=PerformanceSeeder` | Only on a database whose name ends in `_perf`. Needs `PERF_SEED_PASSWORD`. Needs the development packages (Faker), so seed from a development checkout |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Configuration
+
+These are the settings beyond Laravel's usual ones (`.env.example` lists them all):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `PORTAL_UPLOAD_QUOTA_KB` | `204800` (200 MB) | Total stored files per account, all modules and versions. Agreed with the supervisor on 17 Nov 2026 |
+| `PORTAL_MIN_FREE_DISK_KB` | `5242880` (5 GB) | New uploads are refused when free disk space would drop below this |
+| `PORTAL_EMAIL_NOTIFICATIONS` | `true` | E-mail copies of in-app notifications, queued after each action is saved. `false` keeps in-app notifications only |
+| `MAIL_*` | `log` mailer | Development writes e-mails to `storage/logs`. Production needs the MPP/USIM SMTP service |
+| `QUEUE_CONNECTION` | `database` | E-mails are queued, so a queue worker must run |
+| `SESSION_SECURE_COOKIE` | (unset) | Set it to `true` in production (HTTPS only) |
+
+The per-module file limits are set in `config/portal.php`:
+
+| Module | Limit |
+|---|---|
+| Proposal | 1 file, 10 MB |
+| E-Aduan | 3 files, 5 MB each |
+| Letterhead request | 2 files, 5 MB each |
+
+## Tests
+
+```bash
+php artisan test
+```
+
+- The suite runs **only** against a disposable database whose name ends in `_test`: `phpunit.xml` sets `mpp_usim_portal_test`.
+- A guard refuses any other database before anything is migrated or truncated, and also refuses a cached configuration or a `DB_URL` override.
+- Concurrency tests start real parallel PHP processes, so they need a real MariaDB server; SQLite is not supported.
+- **Security checks against a running copy:**
+  - `tests/Security/live-checks.ps1`: CSRF and security headers.
+  - `tests/Security/security-checks.ps1`: S1–S10 access, injection, upload and session checks. It needs the performance accounts.
+  - Both accept `-CaCert` for a self-signed HTTPS staging server.
+- **Performance:** a JMeter plan is in `tests/Performance` (see its README).
+
+## Deployment
+
+See **[docs/deployment-guide.md](../docs/deployment-guide.md)**. It covers:
+- HTTPS and `public/` as the document root;
+- separate runtime and migration database accounts ([`deploy/runtime-grants.sql`](deploy/runtime-grants.sql));
+- SMTP and the queue worker;
+- the scheduler;
+- monitoring;
+- backup and recovery.
+
+[`deploy/apache-vhost.example.conf`](deploy/apache-vhost.example.conf) is an Apache virtual-host example.
+
+## Project documents
+
+| Document | Contents |
+|---|---|
+| [`docs/UX_Storyboard.md`](../docs/UX_Storyboard.md) | User journeys and scene IDs |
+| [`docs/journey-*-report.md`](../docs) | What each journey implements and how it was tested |
+| [`docs/database-implementation-report.md`](../docs/database-implementation-report.md) | Schema, integrity rules, concurrency, rollback |
+| [`docs/testing-phase-plan.md`](../docs/testing-phase-plan.md) | Testing plan and results |
+| [`docs/release-readiness-2026-11-17.md`](../docs/release-readiness-2026-11-17.md) | Release readiness: status of every check and what is still pending |

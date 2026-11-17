@@ -53,6 +53,20 @@ class CreateOwnerCommandTest extends TestCase
         $this->assertSame(0, User::count());
     }
 
+    public function test_uat_seeder_refuses_any_database_not_named_uat(): void
+    {
+        putenv('UAT_SEED_PASSWORD=long-enough-password');
+        try {
+            $this->artisan('db:seed', ['--class' => 'UatSeeder', '--force' => true])
+                ->expectsOutputToContain('only runs on a database named *_uat')
+                ->assertSuccessful();
+        } finally {
+            putenv('UAT_SEED_PASSWORD');
+        }
+
+        $this->assertSame(0, User::count());
+    }
+
     public function test_refuses_to_run_when_an_owner_exists(): void
     {
         User::factory()->owner()->create();

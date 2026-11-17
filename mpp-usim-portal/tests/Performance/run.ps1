@@ -45,6 +45,12 @@ $props = Join-Path $out 'run.properties'
     'jmeter.reportgenerator.sample_filter=^P[123] .*',
     # Record only the main request, not each redirect hop (-0, -1 ...), so nothing is counted twice.
     'jmeter.save.saveservice.subresults=false',
+    # Like a browser, never reuse a keep-alive connection the server has already closed. Apache closes
+    # idle connections after 5 s (KeepAliveTimeout) and P3 waits 4-6 s between requests, so without
+    # this JMeter reported "failed to respond" (staging run, 17 Nov 2026). Check connections idle for
+    # over 1 s before reuse, and close idle ones after 4 s.
+    'httpclient4.validate_after_inactivity=1000',
+    'httpclient4.idletimeout=4000',
     "jmeter.reportgenerator.apdex_satisfied_threshold=1000",
     "jmeter.reportgenerator.apdex_tolerated_threshold=$TargetP95Ms"
 ) | Set-Content -Encoding ASCII $props

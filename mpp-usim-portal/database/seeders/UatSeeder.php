@@ -57,6 +57,10 @@ class UatSeeder extends Seeder
             return;
         }
 
+        // Set-up actions create real in-app notifications but must not e-mail anyone: the synthetic
+        // addresses use the real USIM domain (first run queued 303 e-mails, 17 Nov 2026).
+        config(['portal.email_notifications' => false]);
+
         $students = max(1, (int) env('UAT_STUDENTS', 20));
         $executives = max(1, (int) env('UAT_EXECUTIVES', 10));
         $hash = Hash::make($password);

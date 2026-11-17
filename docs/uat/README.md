@@ -56,3 +56,16 @@ php artisan db:seed --class=UatSeeder --force
 5. **Manual baseline:** how many past proposals, from which MPP records, and how their submission-to-decision times are measured.
 6. **Processing-time target:** the target reduction for Table 5.2.
 7. **Staging access:** which server participants use. The local laptop staging works for a session where participants use the facilitator's machine.
+
+**E-mail during UAT and performance testing:** the synthetic accounts use addresses on the real USIM domain (for example `uat.s01@raudah.usim.edu.my`). On a staging copy, either point `MAIL_*` at a mail catcher or set `PORTAL_EMAIL_NOTIFICATIONS=false`, so that no message can reach a real mailbox. The seeder itself sends no e-mail.
+
+**Prepared on the local staging (17 Nov 2026):** `mpp_usim_portal_uat` on MariaDB 11.4.13 was seeded with the default 20 students and 10 executives. These are placeholders until the sample size is decided.
+- Every A3 item was checked in the database:
+  - 20 pending proposals for T8/T9;
+  - 20 decided proposals with notifications for T7;
+  - 10 pending sponsorship requests;
+  - 10 open E-Aduan reports;
+  - 10 pending accounts;
+  - 3 announcements;
+  - programs with 0 and 3 volunteers.
+- The participant password is in the facilitator's local secrets folder, not in this repository.

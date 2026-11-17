@@ -86,6 +86,7 @@ Start from `.env.example`. The production values that matter:
 | `QUEUE_CONNECTION` | `database` |
 | `PORTAL_UPLOAD_QUOTA_KB` / `PORTAL_MIN_FREE_DISK_KB` | `204800` / `5242880` (agreed 17 Nov 2026) |
 | `PORTAL_EMAIL_NOTIFICATIONS` | `true` |
+| On a staging or UAT copy | Use a mail catcher or `PORTAL_EMAIL_NOTIFICATIONS=false`. The synthetic accounts use real-domain addresses |
 
 Make `.env` readable only by the web server user (`chmod 640`). Never commit it.
 

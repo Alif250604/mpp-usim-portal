@@ -176,7 +176,9 @@ class AccountService
             if ($user->role === User::ROLE_OWNER) {
                 throw new InvalidArgumentException('Owner accounts cannot be changed here.');
             }
-            if ($user->status !== User::STATUS_REJECTED || $user->identifiersReleased()) {
+            // Rejected, or suspended: since 18 Nov 2026 student registrations are active at once, so
+            // an impostor is first suspended by the Owner, then their identifiers are released.
+            if (! in_array($user->status, [User::STATUS_REJECTED, User::STATUS_SUSPENDED], true) || $user->identifiersReleased()) {
                 throw new StaleAccountException($user);
             }
 
@@ -194,8 +196,8 @@ class AccountService
             // No identifiers in the audit details (they belong to the genuine student).
             AuditLogger::log($owner, 'account_identifiers_released', $user, [
                 'role' => $user->role,
-                'from_status' => User::STATUS_REJECTED,
-                'to_status' => User::STATUS_REJECTED,
+                'from_status' => $user->status,
+                'to_status' => $user->status,
             ]);
 
             return $user;

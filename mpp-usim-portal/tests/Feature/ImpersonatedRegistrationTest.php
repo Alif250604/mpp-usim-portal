@@ -9,9 +9,12 @@ use Tests\TestCase;
 
 /**
  * Review 17 Nov 2026: someone can register with another student's matric number and email
- * (registration does not prove email ownership). Owner approval stays the gate; after the Owner
- * rejects the impostor, the decided recovery is an explicit, audited "release" of the rejected
- * account's identifiers so the genuine student can register.
+ * (registration does not prove email ownership). The decided recovery is an explicit, audited
+ * "release" of the impostor account's identifiers so the genuine student can register.
+ *
+ * Since 18 Nov 2026 (decided by the researcher) student accounts are active at once, so the
+ * impostor is no longer stopped by approval: the Owner SUSPENDS the account, then releases its
+ * identifiers. Rejected accounts (e.g. a refused MPP Administrator request) can still be released.
  */
 class ImpersonatedRegistrationTest extends TestCase
 {
@@ -38,19 +41,21 @@ class ImpersonatedRegistrationTest extends TestCase
         ]);
     }
 
-    private function impostorRejected(): User
+    /** The impostor registers (active at once and signed in); the Owner then suspends the account. */
+    private function impostorSuspended(): User
     {
-        $this->register('Impostor', 'impostor-pass1')->assertRedirect(route('register.submitted'));
+        $this->register('Impostor', 'impostor-pass1')->assertRedirect(route('student.home'));
+        $this->post('/logout');
         $impostor = User::where('matric_no', self::MATRIC)->firstOrFail();
-        $this->actingAs($this->owner)->post(route('owner.verifications.decide', $impostor), ['decision' => 'reject']);
+        $this->actingAs($this->owner)->put(route('owner.users.status', $impostor), ['expected_status' => 'active', 'status' => 'suspended']);
         auth()->logout();
 
         return $impostor->fresh();
     }
 
-    public function test_after_rejection_the_genuine_student_is_still_blocked_without_a_release(): void
+    public function test_after_suspension_the_genuine_student_is_still_blocked_without_a_release(): void
     {
-        $this->impostorRejected();
+        $this->impostorSuspended();
 
         $this->register('Aisyah', 'genuine-pass1')
             ->assertSessionHasErrors(['matric_no' => 'This matric number is already registered.', 'email' => 'This email address is already registered.']);
@@ -58,30 +63,27 @@ class ImpersonatedRegistrationTest extends TestCase
         $this->assertSame('Impostor', User::where('matric_no', self::MATRIC)->value('first_name'));
     }
 
-    public function test_owner_release_lets_the_genuine_student_register_and_be_approved(): void
+    public function test_owner_release_lets_the_genuine_student_register_and_sign_in(): void
     {
-        $impostor = $this->impostorRejected();
+        $impostor = $this->impostorSuspended();
 
         $this->actingAs($this->owner)->post(route('owner.users.release', $impostor), ['confirm_identity_checked' => '1'])
             ->assertSessionHas('success', fn ($m) => str_contains($m, 'released'));
         auth()->logout();
 
         $released = $impostor->fresh();
-        $this->assertSame('rejected', $released->status, 'the rejected record is kept');
+        $this->assertSame('suspended', $released->status, 'the impostor record is kept');
         $this->assertTrue($released->identifiersReleased());
         $this->assertNotSame(self::MATRIC, $released->matric_no);
         $this->assertNotSame(self::EMAIL, $released->email);
         $this->assertSame([], \App\Services\AccountService::allowedTargets($released), 'can never be reactivated');
 
-        // The genuine student registers with their own details; Owner approval is still required.
-        $this->register('Aisyah', 'genuine-pass1')->assertRedirect(route('register.submitted'));
+        // The genuine student registers with their own details and is active at once.
+        $this->register('Aisyah', 'genuine-pass1')->assertRedirect(route('student.home'));
         $genuine = User::where('matric_no', self::MATRIC)->firstOrFail();
-        $this->assertSame('pending', $genuine->status);
+        $this->assertSame('active', $genuine->status);
         $this->assertNotSame($impostor->user_id, $genuine->user_id);
-
-        $this->post('/login', ['login' => self::MATRIC, 'password' => 'genuine-pass1'])->assertSessionHas('account_status', 'pending');
-        $this->actingAs($this->owner)->post(route('owner.verifications.decide', $genuine), ['decision' => 'approve']);
-        auth()->logout();
+        $this->post('/logout');
 
         // The genuine student signs in; the impostor's password opens nothing.
         $this->post('/login', ['login' => self::MATRIC, 'password' => 'impostor-pass1'])->assertSessionHasErrors('login');
@@ -93,7 +95,7 @@ class ImpersonatedRegistrationTest extends TestCase
 
     public function test_release_is_audited_without_the_identifiers(): void
     {
-        $impostor = $this->impostorRejected();
+        $impostor = $this->impostorSuspended();
         $this->actingAs($this->owner)->post(route('owner.users.release', $impostor), ['confirm_identity_checked' => '1']);
 
         $log = AuditLog::where('action_performed', 'account_identifiers_released')->firstOrFail();
@@ -104,9 +106,9 @@ class ImpersonatedRegistrationTest extends TestCase
         $this->get(route('owner.users.show', $impostor))->assertSee('Matric number and email released')->assertSee('cannot be reactivated');
     }
 
-    public function test_release_needs_the_identity_confirmation_and_a_rejected_account(): void
+    public function test_release_needs_the_identity_confirmation_and_a_suspended_or_rejected_account(): void
     {
-        $impostor = $this->impostorRejected();
+        $impostor = $this->impostorSuspended();
         $this->actingAs($this->owner)->post(route('owner.users.release', $impostor), [])
             ->assertSessionHasErrors('confirm_identity_checked');
         $this->assertFalse($impostor->fresh()->identifiersReleased());
@@ -126,21 +128,36 @@ class ImpersonatedRegistrationTest extends TestCase
 
     public function test_released_account_cannot_be_reactivated_even_by_a_crafted_request(): void
     {
-        $impostor = $this->impostorRejected();
+        $impostor = $this->impostorSuspended();
         $this->actingAs($this->owner)->post(route('owner.users.release', $impostor), ['confirm_identity_checked' => '1']);
 
-        $this->put(route('owner.users.status', $impostor), ['expected_status' => 'rejected', 'status' => 'active'])
+        $this->put(route('owner.users.status', $impostor), ['expected_status' => 'suspended', 'status' => 'active'])
             ->assertSessionHasErrors('status');
-        $this->assertSame('rejected', $impostor->fresh()->status);
+        $this->assertSame('suspended', $impostor->fresh()->status);
     }
 
     public function test_only_the_owner_can_release(): void
     {
-        $impostor = $this->impostorRejected();
+        $impostor = $this->impostorSuspended();
 
         foreach ([User::factory()->admin()->create(), User::factory()->create()] as $notOwner) {
             $this->actingAs($notOwner)->post(route('owner.users.release', $impostor), ['confirm_identity_checked' => '1'])->assertForbidden();
         }
         $this->assertFalse($impostor->fresh()->identifiersReleased());
+    }
+
+    /** A refused MPP Administrator request can still have its identifiers released. */
+    public function test_a_rejected_admin_request_can_still_be_released(): void
+    {
+        $this->post(route('register.store'), [
+            'first_name' => 'Impostor', 'role' => 'admin', 'email' => 'hakim.real@usim.edu.my',
+            'password' => 'impostor-pass1', 'password_confirmation' => 'impostor-pass1',
+        ])->assertRedirect(route('register.submitted'));
+        $request = User::where('email', 'hakim.real@usim.edu.my')->firstOrFail();
+        $this->actingAs($this->owner)->post(route('owner.verifications.decide', $request), ['decision' => 'reject']);
+
+        $this->post(route('owner.users.release', $request), ['confirm_identity_checked' => '1'])->assertSessionHas('success');
+        $this->assertTrue($request->fresh()->identifiersReleased());
+        $this->assertSame('rejected', $request->fresh()->status);
     }
 }

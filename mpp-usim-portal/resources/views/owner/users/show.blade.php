@@ -132,20 +132,20 @@
 
             @if ($user->identifiersReleased())
                 <div class="alert alert-secondary mt-4 mb-0" role="status">
-                    This rejected account's matric number and email were released so the genuine student could register.
+                    This account's matric number and email were released so the genuine student could register.
                     It cannot be reactivated.
                 </div>
-            @elseif ($user->status === 'rejected' && $user->role !== 'owner')
+            @elseif (in_array($user->status, ['rejected', 'suspended'], true) && $user->role !== 'owner')
                 <div class="card mt-4">
                     <div class="card-header">Someone else registered with these details?</div>
                     <div class="card-body">
                         <p class="small mb-2">
-                            If this rejected registration used another student's matric number or email, that student cannot register while
+                            If this {{ $user->status }} account was registered with another student's matric number or email, that student cannot register while
                             this account holds them. Releasing replaces them here with unusable placeholders so the genuine student can register;
-                            their new registration still needs your approval.
+                            then they can register again.
                         </p>
                         <p class="small text-secondary">
-                            The rejected record and its history are kept. This cannot be undone, and the account can never be reactivated.
+                            The record and its history are kept. This cannot be undone, and the account can never be reactivated.
                         </p>
                         <p class="small mb-2">
                             <strong>Identity check (MPP rule):</strong> release only when the request comes from the genuine
@@ -162,7 +162,7 @@
                                 @error('confirm_identity_checked') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <button type="submit" class="btn btn-outline-danger w-100"
-                                    data-confirm="Release the matric number and email held by this rejected account? This cannot be undone."
+                                    data-confirm="Release the matric number and email held by this account? This cannot be undone."
                                     data-loading-text="Releasing…">Release matric number and email</button>
                         </form>
                     </div>

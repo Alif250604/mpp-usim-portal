@@ -11,7 +11,7 @@
 @section('content')
     <h1 class="h4 page-title mb-1">Create account</h1>
     <p class="text-secondary mb-4">
-        All fields are required unless marked optional. Your account stays <strong>pending</strong> until the System Owner verifies it.
+        All fields are required unless marked optional. Student accounts are active straight away. An MPP Administrator request stays <strong>pending</strong> until the System Owner approves it.
     </p>
 
     @if ($errors->any())

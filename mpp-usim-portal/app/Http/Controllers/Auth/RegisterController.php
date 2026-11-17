@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -55,9 +56,9 @@ class RegisterController extends Controller
         ]);
 
         $user = DB::transaction(function () use ($data) {
-            // Public input can only create a PENDING account. A requested MPP
-            // Administrator role grants nothing until the System Owner approves
-            // the appointment (decision 16 Nov 2026).
+            // Students are active at once (decided by the researcher, 18 Nov 2026). A requested
+            // MPP Administrator role still grants nothing until the System Owner approves the
+            // appointment (decision 16 Nov 2026), so public input never creates an active admin.
             $user = new User([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'] ?? null,
@@ -66,16 +67,27 @@ class RegisterController extends Controller
                 'password_hash' => $data['password'],
             ]);
             $user->role = $data['role'];
-            $user->status = User::STATUS_PENDING;
+            $user->status = $user->role === User::ROLE_STUDENT ? User::STATUS_ACTIVE : User::STATUS_PENDING;
             $user->save();
 
             AuditLogger::log($user, 'account_registered', $user, [
                 'requested_role' => $user->role,
-                'to_status' => User::STATUS_PENDING,
+                'to_status' => $user->status,
             ]);
 
             return $user;
         });
+
+        if ($user->status === User::STATUS_ACTIVE) {
+            // Sign the new student straight in, as a normal sign-in would.
+            Auth::login($user);
+            $request->session()->regenerate();
+            AuditLogger::log($user, 'login', $user, ['via' => 'registration']);
+
+            // Straight to the student home: a hop through /home would use up the message.
+            return redirect()->route('student.home')
+                ->with('success', 'Welcome to the MPP USIM Portal. Your student account is active. Next time, sign in with your matric number and password.');
+        }
 
         return redirect()->route('register.submitted')
             ->with('registered_role', $user->role);

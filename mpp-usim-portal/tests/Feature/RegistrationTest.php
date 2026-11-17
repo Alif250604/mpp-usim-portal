@@ -24,23 +24,44 @@ class RegistrationTest extends TestCase
         ], $overrides);
     }
 
-    public function test_student_registration_creates_a_pending_account_and_does_not_sign_in(): void
+    /** Decided by the researcher, 18 Nov 2026: students are active at once and signed straight in. */
+    public function test_student_registration_creates_an_active_account_and_signs_in(): void
     {
         $this->post('/register', $this->validStudent())
+            ->assertRedirect(route('student.home'))
+            ->assertSessionHas('success');
+
+        $user = User::where('email', 'aisyah@raudah.usim.edu.my')->firstOrFail();
+        $this->assertAuthenticatedAs($user);
+        $this->assertSame('student', $user->role);
+        $this->assertSame('active', $user->status);
+        $this->assertNull($user->verified_by); // nobody verified it
+        $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'account_registered']);
+        $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'login']);
+        $this->get(route('student.home'))->assertOk();
+
+        // Next time they sign in normally with the matric number.
+        $this->post('/logout');
+        $this->post('/login', ['login' => '1234567', 'password' => 'Secret123']);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_admin_registration_stays_pending_and_does_not_sign_in(): void
+    {
+        $this->post('/register', $this->validStudent(['role' => 'admin', 'matric_no' => '', 'email' => 'hakim@usim.edu.my']))
             ->assertRedirect(route('register.submitted'));
 
         $this->assertGuest();
+        $admin = User::where('email', 'hakim@usim.edu.my')->firstOrFail();
+        $this->assertSame('pending', $admin->status);
 
-        $user = User::where('email', 'aisyah@raudah.usim.edu.my')->firstOrFail();
-        $this->assertSame('student', $user->role);
-        $this->assertSame('pending', $user->status);
-        $this->assertNull($user->verified_by);
-        $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'account_registered']);
+        $this->post('/login', ['login' => 'hakim@usim.edu.my', 'password' => 'Secret123']);
+        $this->assertGuest();
     }
 
     public function test_awaiting_verification_page_explains_owner_review(): void
     {
-        $this->post('/register', $this->validStudent());
+        $this->post('/register', $this->validStudent(['role' => 'admin', 'matric_no' => '', 'email' => 'hakim@usim.edu.my']));
 
         $this->get(route('register.submitted'))
             ->assertOk()
@@ -81,13 +102,18 @@ class RegistrationTest extends TestCase
 
     public function test_status_cannot_be_injected_through_the_form(): void
     {
-        $this->post('/register', $this->validStudent(['status' => 'active', 'verified_by' => 1, 'verified_at' => '2026-01-01 00:00:00']));
+        // An MPP Administrator request cannot make itself active or verified.
+        $this->post('/register', $this->validStudent([
+            'role' => 'admin', 'matric_no' => '', 'email' => 'hakim@usim.edu.my',
+            'status' => 'active', 'verified_by' => 1, 'verified_at' => '2026-01-01 00:00:00',
+        ]));
 
         $user = User::firstOrFail();
         $this->assertSame('pending', $user->status);
-        $this->assertSame('student', $user->role);
+        $this->assertSame('admin', $user->role);
         $this->assertNull($user->verified_by);
         $this->assertNull($user->verified_at);
+        $this->assertGuest();
     }
 
     public function test_duplicate_email_and_matric_are_rejected(): void
@@ -141,6 +167,7 @@ class RegistrationTest extends TestCase
     public function test_usim_staff_and_student_domains_are_accepted(): void
     {
         $this->post('/register', $this->validStudent(['email' => 'aisyah@RAUDAH.usim.edu.my']))->assertSessionHasNoErrors();
+        $this->post('/logout'); // the student was signed straight in
         $this->post('/register', $this->validStudent([
             'role' => 'admin', 'matric_no' => '', 'email' => 'hakim@usim.edu.my',
         ]))->assertSessionHasNoErrors();

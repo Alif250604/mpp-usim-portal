@@ -11,7 +11,7 @@
 <main id="main" class="container py-4 py-md-5">
     <div class="auth-shell mx-auto">
         <div class="auth-brand text-center p-4">
-            <span class="brand-mark mb-2" aria-hidden="true">MPP</span>
+            <span class="brand-logo brand-logo-lg mb-3"><img src="{{ asset('images/mpp-usim-logo.png') }}" alt="Official logo of Majlis Perwakilan Pelajar USIM" width="219" height="80"></span>
             <div class="h5 mb-0 fw-bold">MPP USIM Portal</div>
             <div class="small text-gold-light">Majlis Perwakilan Pelajar · Universiti Sains Islam Malaysia</div>
         </div>

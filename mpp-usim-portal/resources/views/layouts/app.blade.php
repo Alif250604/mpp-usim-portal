@@ -47,8 +47,8 @@
 <nav class="navbar navbar-expand-xl navbar-mpp" aria-label="Main navigation">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="{{ $authUser ? route('home') : route('login') }}">
-            <span class="brand-mark" aria-hidden="true">MPP</span>
-            <span>MPP USIM Portal</span>
+            <span class="brand-logo"><img src="{{ asset('images/mpp-usim-logo.png') }}" alt="" width="110" height="40"></span>
+            <span class="brand-text">MPP USIM Portal</span>
         </a>
         @if ($authUser)
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"

@@ -58,11 +58,15 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
     border-bottom: 4px solid var(--mpp-gold);
 }
 .navbar-mpp .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .02em; }
-.navbar-mpp .navbar-brand .brand-mark {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 2.1rem; height: 2.1rem; border-radius: 50%;
-    background: var(--mpp-gold); color: var(--mpp-navy);
-    font-size: .8rem; font-weight: 800; margin-right: .5rem;
+.navbar-mpp .navbar-brand { gap: .6rem; }
+/* Official MPP USIM logo on a white badge: its lettering is navy and black, so it needs a light background. */
+.brand-logo { display: inline-flex; align-items: center; background: #fff; border-radius: .4rem; padding: .2rem .45rem; line-height: 0; }
+.brand-logo img { display: block; height: 2.25rem; width: auto; }
+.brand-logo-lg { padding: .45rem .8rem; border-radius: .5rem; }
+.brand-logo-lg img { height: 4.5rem; }
+/* On narrow phones the logo already reads "MPP USIM": keep the text for screen readers only. */
+@media (max-width: 399.98px) {
+    .navbar-mpp .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .navbar-mpp .nav-link { color: rgba(255,255,255,.88); padding-top: .6rem; padding-bottom: .6rem; }
 .navbar-mpp .nav-link:hover { color: #fff; }
@@ -79,11 +83,6 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
     background: var(--mpp-navy); color: #fff;
     border-bottom: 4px solid var(--mpp-gold);
     border-radius: .5rem .5rem 0 0;
-}
-.auth-brand .brand-mark {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 3rem; height: 3rem; border-radius: 50%;
-    background: var(--mpp-gold); color: var(--mpp-navy); font-weight: 800;
 }
 
 .page-title { color: var(--mpp-navy); font-weight: 700; }

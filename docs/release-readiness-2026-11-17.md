@@ -1,5 +1,7 @@
 # Release readiness report (17 November 2026)
 
+> **Update, 18 Nov 2026:** commit `694c4bd` adds volunteer cancellation, posters, the WhatsApp group link and proposal approval documents (decisions item 9). **259 tests pass** on PHP 8.2.12/MariaDB 10.4.32 and on PHP 8.4.27/MariaDB 11.4.13. Staging runs `694c4bd` on `mpp_usim_portal_uat`; live HTTPS checks 10/10. **UAT will not be run** (decisions item 10). Older totals below are dated history for `7e0e890`.
+
 **Commits**
 
 | | Commit |
@@ -78,8 +80,8 @@ Between `2eda0f8` and `7e0e890` only tests, seeders, the performance script and 
 | Requirement | Status | Change or finding | Evidence | Remaining action |
 |---|---|---|---|---|
 | Performance evaluation | **Verified complete** against the researcher's targets, on the local staging | Workload and targets decided by the researcher on 17 Nov 2026: 50 users, P95 under 3 s, errors under 1 % ([decisions](decisions-2026-11-17.md)). 3 scenarios × 3 runs on HTTPS staging (Apache with mod_php, not PHP's development server). All meet them after a harness fix: P3 errors came from JMeter reusing closed keep-alive connections; the 3 P3 reruns had 0 % errors. Same laptop as JMeter, so this is **not production-capacity evidence** | [C_performance_staging_2026-11-17/README.md](testing/evidence/C_performance_staging_2026-11-17/README.md) | Repeat on a real server if one is used |
-| User acceptance testing | **Pending external input** (participants) | Decisions made by the researcher: 5 MPP + 15 students, convenience sampling, consent form, no formal ethics approval sought, sessions on the facilitator's laptop. Staging UAT database seeded for exactly that sample (15 students, 5 executives, every A3 item, no e-mail queued). UAT pack and workbook filled in with the decisions. **No session has taken place.** No participant, consent, SUS or timing data exists, and none has been invented | [uat/README.md](uat/README.md), [decisions-2026-11-17.md](decisions-2026-11-17.md) | Fill in the researcher's own details in the pack, recruit participants, run the sessions |
-| SUS, task and processing-time analysis | **Pending external input** (real data) | Workbook ready: benchmark 68 (Sauro, 2011), target reduction 50 %. Tested with dummy data only. Baseline: 10 proposals from last semester's MPP records, to be collected | `docs/uat/UAT_Results.xlsx` | Collect the 10 baseline dates; describe and run the portal exercise (J2); enter the session data |
+| User acceptance testing | **Not performed: decided by the researcher on 18 Nov 2026** | The researcher decided to skip UAT ([decisions](decisions-2026-11-17.md), item 10). No session took place, and no participant, consent, task, SUS or timing data exists; none has been invented. The UAT pack, workbook and seeded staging database are kept as prepared material | [uat/README.md](uat/README.md) | Report UAT as not performed in Chapter 5 and as a limitation; check the faculty FYP rules allow this |
+| SUS, task and processing-time analysis | **Not performed** (follows from skipping UAT) | Without sessions there are no SUS scores, task results or portal processing times, so the Table 5.2 usability and processing-time criteria cannot be judged. The workbook was tested with dummy data only | `docs/uat/UAT_Results.xlsx` | State these criteria as not evaluated; do not fill them with estimates |
 | Documentation synchronised | Verified complete | This report holds the final totals. Older totals in the journey and review reports are kept as dated history, with a pointer here | `testing-phase-plan.md`, the review report | — |
 
 ## 2. Defects found and fixed during release preparation
@@ -144,9 +146,9 @@ Each fix has a test that fails without it, or a reproduced before/after check.
 | Use | Verdict | Why |
 |---|---|---|
 | **1. Supervised demonstration** | **Ready** | All six modules and all three roles work. 241 tests pass on both stacks. A demo can run on the laptop: the dev copy, the HTTPS staging, or on a phone over home Wi-Fi |
-| **2. Staging and UAT** | **Ready to run sessions** | The decisions are made (§3). The local HTTPS staging is verified and seeded for 15 students and 5 executives. The pack and workbook are filled in. Before the first session, add your own details to the pack (§3 item 1) |
+| **2. Staging and UAT** | **Staging ready; UAT skipped** | Staging runs `694c4bd` on the UAT database (18 Nov 2026), HTTPS checks 10/10. UAT will not be run (decided by the researcher, 18 Nov 2026) |
 | **3. Public deployment** | **Not ready** | Needs a real server with Apache 2.4.71+/PHP 8.4.27+/MariaDB 11.4, a real certificate and URL, real SMTP delivery, monitoring ownership, a security rescan there, and your go-ahead. The backup schedule is decided |
-| **4. Final FYP submission** | **Not ready** | Performance results are complete against your targets. Chapter 5 still needs genuine UAT results (tasks, SUS), the processing-time comparison (10 baseline proposals plus the portal exercise), and the remaining thesis placeholders |
+| **4. Final FYP submission** | **Not ready** | Performance results are complete against your targets. Because UAT was skipped, Chapter 5 must report the usability (SUS, tasks) and processing-time criteria as not evaluated, with the reason, instead of results. The thesis also needs the 17–18 Nov feature additions (scope, Table 4.1, schema) and its remaining placeholders |
 
 ## 5. Remaining risks
 

@@ -1,5 +1,7 @@
 # UAT pack (thesis Section 3.5.4)
 
+> **18 Nov 2026: UAT will not be run** (decided by the researcher; [decisions](../decisions-2026-11-17.md), item 10). This pack, the workbook and the seeded staging database are kept as prepared material only. No session data exists.
+
 This is a draft for supervisor review. Yellow-highlighted text in the Word file must be confirmed or filled in before the first session.
 
 | File | What it is |

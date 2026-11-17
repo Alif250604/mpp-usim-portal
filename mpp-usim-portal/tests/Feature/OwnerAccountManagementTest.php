@@ -226,8 +226,10 @@ class OwnerAccountManagementTest extends TestCase
 
     public function test_manage_users_search_and_filters(): void
     {
-        User::factory()->create(['first_name' => 'Zulaikha']);
-        User::factory()->admin()->create(['first_name' => 'Badrul']);
+        // Fixed surnames and e-mails: the search also matches those, and Faker's random surnames
+        // include "Zulauf", which made this test fail now and then (17 Nov 2026).
+        User::factory()->create(['first_name' => 'Zulaikha', 'last_name' => 'Ahmad', 'email' => 'zulaikha.ahmad@raudah.usim.edu.my']);
+        User::factory()->admin()->create(['first_name' => 'Badrul', 'last_name' => 'Hisham', 'email' => 'badrul.hisham@usim.edu.my']);
 
         $this->actingAs($this->owner);
         $this->get(route('owner.users.index', ['q' => 'Zula']))->assertSee('Zulaikha')->assertDontSee('Badrul');

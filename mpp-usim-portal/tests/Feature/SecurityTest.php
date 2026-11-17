@@ -180,6 +180,20 @@ class SecurityTest extends TestCase
         \Illuminate\Http\Request::setTrustedHosts([]);
     }
 
+    /**
+     * Staging browser check, 17 Nov 2026: a 405 (for example GET /logout) showed Laravel's built-in
+     * page, whose inline <style> the CSP blocks. Every error status now has a portal page.
+     */
+    public function test_every_error_status_uses_a_portal_page_without_inline_styles(): void
+    {
+        \Illuminate\Support\Facades\Route::get('/__status/{code}', fn (int $code) => abort($code));
+
+        $this->get('/logout')->assertStatus(405)->assertSee('Request not accepted')->assertDontSee('<style', false)->assertSee('/css/app.css', false);
+        $this->get('/__status/400')->assertStatus(400)->assertSee('Request not accepted')->assertDontSee('<style', false);
+        $this->get('/__status/418')->assertStatus(418)->assertSee('418')->assertDontSee('<style', false);
+        $this->get('/__status/502')->assertStatus(502)->assertSee('Something went wrong')->assertDontSee('<style', false);
+    }
+
     /** HTTPS scan on staging, 17 Nov 2026: the portal has no API, so no path sends CORS headers. */
     public function test_no_cors_headers_are_sent_even_on_api_paths(): void
     {

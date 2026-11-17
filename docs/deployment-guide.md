@@ -197,7 +197,7 @@ php artisan portal:prune-temporary --dry-run
 
 4. Separately and securely: `.env` (or at least `APP_KEY` and the mail and database credentials).
 
-How often to back up, how long to keep backups and where to store them are for the MPP/USIM to decide. Keep at least one copy off the server.
+**Schedule (decided 17 Nov 2026):** weekly, keeping the last 4 weeks, with at least one copy off the server. Up to a week of work can be lost between backups.
 
 **Restore:**
 1. Check the checksums:

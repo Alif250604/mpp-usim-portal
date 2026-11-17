@@ -2,7 +2,7 @@
 
 These are **preliminary results**. Treat them as a check that the portal works under load, not as evidence of production capacity:
 - **Same laptop:** JMeter and the portal ran on one laptop, so they competed for the same CPU.
-- **Targets not approved:** the targets are the Table 5.2 placeholders and still need supervisor approval.
+- **Targets:** the Table 5.2 values, decided by the researcher on 17 Nov 2026 (see ../../decisions-2026-11-17.md).
 - **Not the agreed server:** the agreed test or production server must be measured again.
 
 **Setup**
@@ -14,7 +14,7 @@ These are **preliminary results**. Treat them as a check that the portal works u
 | Machine | Intel Core i5-8365U (4 cores / 8 threads, 1.6 GHz), 15.8 GB RAM, Windows 11. JMeter 5.6.3 ran on the same machine |
 | Load | 50 concurrent users per run, 60 s ramp-up, 300 s at full load. One scenario per run. P1/P2 wait 1–3 s between requests, P3 4–6 s |
 | Code | Branch `release/prep-2026-11-17`; runs made between commits `1cc903f` and the release commit |
-| Targets (provisional) | 95th percentile under 3000 ms, errors under 1 % |
+| Targets (decided 17 Nov 2026) | 95th percentile under 3000 ms, errors under 1 % |
 
 ## Results (all measured requests together; times in ms)
 

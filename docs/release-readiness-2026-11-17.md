@@ -56,7 +56,7 @@ Between `2eda0f8` and `7e0e890` only tests, seeders, the performance script and 
 | SMTP and persistent worker | **Implemented but unverified** for real delivery | Real SMTP to a local catcher worked. Worker restart (exit 0), retry after a mail outage and duplicate-after-restore behaviour were all observed | Deployment guide §8 | Test with the MPP/USIM SMTP account to a real mailbox; set up a supervised worker on the server |
 | Scheduler and clean-up | Verified complete (local) | `schedule:list` shows the daily clean-up (03:00 MYT). It ran on the runtime account | Deployment guide §9 | Add the cron or Task Scheduler entry on the server |
 | Logging and monitoring | Implemented but unverified | Daily logs, failed-job and backlog checks, free-space floor warning | Deployment guide §10 | Decide who monitors the real server |
-| Backup and restore exercise | Verified complete (local) | Database and private files restored into a new database: all 6 document hashes identical, owner download identical, access control intact. Finding: queued e-mails in the backup can be sent twice after a restore (documented) | Deployment guide §11 | Backup schedule and retention are for the MPP/USIM to decide |
+| Backup and restore exercise | Verified complete (local) | Database and private files restored into a new database: all 6 document hashes identical, owner download identical, access control intact. Finding: queued e-mails in the backup can be sent twice after a restore (documented) | Deployment guide §11 | Schedule decided by the researcher: weekly, keep 4 weeks, one copy off the server. Set it up on the real server |
 | No publication or live change | Verified complete | Nothing was published, merged or pushed | — | — |
 
 ### Installation, seeding and the six modules
@@ -77,9 +77,9 @@ Between `2eda0f8` and `7e0e890` only tests, seeders, the performance script and 
 
 | Requirement | Status | Change or finding | Evidence | Remaining action |
 |---|---|---|---|---|
-| Performance evaluation | **Implemented but unverified** | 3 scenarios × 3 runs at 50 users on HTTPS staging. All meet the provisional targets after a harness fix: P3 errors came from JMeter reusing closed keep-alive connections; the 3 P3 reruns had 0 % errors. Measured on the same laptop as JMeter, so this is **not production-capacity evidence** | [C_performance_staging_2026-11-17/README.md](testing/evidence/C_performance_staging_2026-11-17/README.md) | Supervisor approves workload and targets; repeat on the agreed server |
-| User acceptance testing | **Pending external input** | Staging UAT database seeded with every part A3 item (20 students, 10 executives as placeholders). Materials and recording sheets exist. **No session has taken place.** No participant, consent, SUS or timing data exists, and none has been invented | [uat/README.md](uat/README.md) | The decisions in §3, then real sessions |
-| SUS, task and processing-time analysis | **Pending external input** | The workbook formulas are ready and tested with dummy data only | `docs/uat/UAT_Results.xlsx` | Needs genuine data and an agreed manual baseline |
+| Performance evaluation | **Verified complete** against the researcher's targets, on the local staging | Workload and targets decided by the researcher on 17 Nov 2026: 50 users, P95 under 3 s, errors under 1 % ([decisions](decisions-2026-11-17.md)). 3 scenarios × 3 runs on HTTPS staging (Apache with mod_php, not PHP's development server). All meet them after a harness fix: P3 errors came from JMeter reusing closed keep-alive connections; the 3 P3 reruns had 0 % errors. Same laptop as JMeter, so this is **not production-capacity evidence** | [C_performance_staging_2026-11-17/README.md](testing/evidence/C_performance_staging_2026-11-17/README.md) | Repeat on a real server if one is used |
+| User acceptance testing | **Pending external input** (participants) | Decisions made by the researcher: 5 MPP + 15 students, convenience sampling, consent form, no formal ethics approval sought, sessions on the facilitator's laptop. Staging UAT database seeded for exactly that sample (15 students, 5 executives, every A3 item, no e-mail queued). UAT pack and workbook filled in with the decisions. **No session has taken place.** No participant, consent, SUS or timing data exists, and none has been invented | [uat/README.md](uat/README.md), [decisions-2026-11-17.md](decisions-2026-11-17.md) | Fill in the researcher's own details in the pack, recruit participants, run the sessions |
+| SUS, task and processing-time analysis | **Pending external input** (real data) | Workbook ready: benchmark 68 (Sauro, 2011), target reduction 50 %. Tested with dummy data only. Baseline: 10 proposals from last semester's MPP records, to be collected | `docs/uat/UAT_Results.xlsx` | Collect the 10 baseline dates; describe and run the portal exercise (J2); enter the session data |
 | Documentation synchronised | Verified complete | This report holds the final totals. Older totals in the journey and review reports are kept as dated history, with a pointer here | `testing-phase-plan.md`, the review report | — |
 
 ## 2. Defects found and fixed during release preparation
@@ -106,20 +106,36 @@ Each fix has a test that fails without it, or a reproduced before/after check.
 - After `config:cache`, reload PHP: OPcache briefly served the old configuration.
 - A restore can resend queued e-mails.
 
-## 3. Decisions or actions needed from you or your supervisor
+## 3. Decisions and remaining actions
 
-1. **Test/UAT server and production host:** a USIM server or approved hosting; the domain name and TLS certificate.
-2. **SMTP:** the MPP/USIM mail account and sending address, needed to verify real delivery.
-3. **Performance:** approve the workload (50 users, these 3 scenarios) and the Table 5.2 targets. Then rerun on the agreed server.
-4. **UAT:**
-   - the sample size and how participants are selected;
-   - whether ethics approval is needed;
-   - the consent wording;
-   - where consent forms and the account list are stored, and for how long;
-   - the SUS benchmark citation.
-5. **Processing-time baseline:** the number and source of past proposals, and the target reduction.
-6. **Backups:** frequency, retention period and off-server location.
-7. **Earlier open items:**
+**Decided by the researcher on 17 Nov 2026** (instead of waiting for supervisor approval; recorded in [decisions-2026-11-17.md](decisions-2026-11-17.md)):
+- the performance workload and targets;
+- the UAT sample and selection;
+- ethics and consent (no formal approval sought, consent form used);
+- UAT on the facilitator's laptop;
+- the manual baseline (10 past proposals);
+- the 50 % processing-time target;
+- record storage and destruction;
+- weekly backups kept 4 weeks.
+
+**Still needed:**
+1. **Researcher's details in the UAT pack:**
+   - name, programme and faculty;
+   - USIM e-mail;
+   - name on the consent form;
+   - the previous semester's name;
+   - a description of the J2 portal exercise.
+2. **Real participants and data:**
+   - recruit 5 MPP executives and 15 students;
+   - run the sessions;
+   - collect the 10 baseline proposal dates.
+3. **Before any public deployment:**
+   - a real server with Apache 2.4.71+, PHP 8.4.27+ and MariaDB 11.4;
+   - a domain and certificate;
+   - an SMTP account (to verify real delivery);
+   - someone to own monitoring;
+   - your go-ahead to publish.
+4. **Earlier open items:**
    - code coverage needed or not;
    - acceptance of the revision columns (database review).
 
@@ -128,9 +144,9 @@ Each fix has a test that fails without it, or a reproduced before/after check.
 | Use | Verdict | Why |
 |---|---|---|
 | **1. Supervised demonstration** | **Ready** | All six modules and all three roles work. 241 tests pass on both stacks. A demo can run on the laptop: the dev copy, the HTTPS staging, or on a phone over home Wi-Fi |
-| **2. Staging and UAT** | **Technically ready; UAT blocked on decisions** | The local HTTPS staging with production settings, restricted database accounts, worker, scheduler and UAT data is verified. Sessions need the decisions in §3. A hosted server is needed for participants who don't use the facilitator's laptop |
-| **3. Public deployment** | **Not ready** | Needs a real server with Apache 2.4.71+/PHP 8.4.27+/MariaDB 11.4, a real certificate and URL, real SMTP delivery, monitoring ownership, a backup schedule, a security rescan there, and your go-ahead |
-| **4. Final FYP submission** | **Not ready** | Chapter 5 still needs genuine UAT results (tasks, SUS), the processing-time comparison, approved performance targets with results from the agreed server, and the thesis placeholders filled in |
+| **2. Staging and UAT** | **Ready to run sessions** | The decisions are made (§3). The local HTTPS staging is verified and seeded for 15 students and 5 executives. The pack and workbook are filled in. Before the first session, add your own details to the pack (§3 item 1) |
+| **3. Public deployment** | **Not ready** | Needs a real server with Apache 2.4.71+/PHP 8.4.27+/MariaDB 11.4, a real certificate and URL, real SMTP delivery, monitoring ownership, a security rescan there, and your go-ahead. The backup schedule is decided |
+| **4. Final FYP submission** | **Not ready** | Performance results are complete against your targets. Chapter 5 still needs genuine UAT results (tasks, SUS), the processing-time comparison (10 baseline proposals plus the portal exercise), and the remaining thesis placeholders |
 
 ## 5. Remaining risks
 

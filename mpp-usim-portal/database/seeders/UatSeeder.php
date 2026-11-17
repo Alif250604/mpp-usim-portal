@@ -83,8 +83,8 @@ class UatSeeder extends Seeder
         // T5: an open program with free places. T12 (view): a program that already has registrations.
         $volunteer = app(VolunteerService::class);
         $openProgram = $volunteer->createProgram($setupAdmin, [
-            'title' => 'Gotong-royong Kolej (UAT)', 'description' => 'Fictional program for user acceptance testing.',
-            'venue' => 'Kolej Kediaman', 'event_date' => now()->addDays(30)->toDateString(),
+            'title' => 'Program Derma Darah (UAT)', 'description' => 'Fictional blood donation drive for user acceptance testing.',
+            'venue' => 'Dewan Besar', 'event_date' => now()->addDays(30)->toDateString(),
             'deadline' => now()->addDays(25)->toDateString(), 'slots' => 500,
         ]);
 

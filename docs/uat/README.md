@@ -25,7 +25,7 @@ This is a draft for supervisor review. Yellow-highlighted text in the Word file 
 |---|---|
 | T1 | Registration cards only: a fictional email and matric number per student. They are **not** pre-created, so participants register them |
 | T2 | 3 published announcements |
-| T5 | An open volunteer program with 500 places |
+| T5 | An open volunteer program with 500 places ("Program Derma Darah (UAT)"; not named Gotong-Royong, which T12 asks executives to create) |
 | T7 | For each student, a proposal already sent back for revision, so a notification is waiting |
 | T8, T9 | For each executive, two pending proposals labelled with their code, e.g. `Program Kerjaya 2027 [E03]` |
 | T10, T13 | For each executive, a pending sponsorship request and an open E-Aduan report, labelled the same way |
@@ -46,26 +46,17 @@ php artisan db:seed --class=UatSeeder --force
 - **Account list:** `storage/app/uat/uat-accounts.csv` maps each participant code (S01…, E01…) to its sign-in. It contains no passwords. Keep it with the facilitator, apart from the consent forms.
 - **Run once:** the seeder runs only once per database. To reset between sessions, recreate the disposable `_uat` database and seed it again.
 
-**Decisions still needed before any session** (none of these are filled in by the portal or this pack):
-1. **Participants:**
-   - the sample size, for both students and MPP executives;
-   - how participants are selected and invited.
-2. **Ethics approval:** whether it is required (faculty or supervisor), and the final consent form wording.
-3. **Records:** where consent forms and the code-to-account list are stored, and for how long.
-4. **SUS:** the citation for the benchmark of 68.
-5. **Manual baseline:** how many past proposals, from which MPP records, and how their submission-to-decision times are measured.
-6. **Processing-time target:** the target reduction for Table 5.2.
-7. **Staging access:** which server participants use. The local laptop staging works for a session where participants use the facilitator's machine.
+**Decisions (made by the researcher on 17 Nov 2026):** see [../decisions-2026-11-17.md](../decisions-2026-11-17.md). The pack and workbook have been filled in with them. Still open: the researcher's own details in parts B and C, the semester name in J1, and the J2 exercise description.
 
 **E-mail during UAT and performance testing:** the synthetic accounts use addresses on the real USIM domain (for example `uat.s01@raudah.usim.edu.my`). On a staging copy, either point `MAIL_*` at a mail catcher or set `PORTAL_EMAIL_NOTIFICATIONS=false`, so that no message can reach a real mailbox. The seeder itself sends no e-mail.
 
-**Prepared on the local staging (17 Nov 2026):** `mpp_usim_portal_uat` on MariaDB 11.4.13 was seeded with the default 20 students and 10 executives. These are placeholders until the sample size is decided.
+**Prepared on the local staging (17 Nov 2026):** `mpp_usim_portal_uat` on MariaDB 11.4.13 was seeded for the decided sample: 15 students and 5 executives.
 - Every A3 item was checked in the database:
-  - 20 pending proposals for T8/T9;
-  - 20 decided proposals with notifications for T7;
-  - 10 pending sponsorship requests;
-  - 10 open E-Aduan reports;
-  - 10 pending accounts;
+  - 10 pending proposals for T8/T9;
+  - 15 decided proposals with notifications for T7;
+  - 5 pending sponsorship requests;
+  - 5 open E-Aduan reports;
+  - 5 pending accounts;
   - 3 announcements;
   - programs with 0 and 3 volunteers.
 - The participant password is in the facilitator's local secrets folder, not in this repository.

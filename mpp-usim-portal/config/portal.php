@@ -86,6 +86,14 @@ return [
     | Set either to null in .env to switch it off; lower the allowance on a small server disk.
     | Administrator-issued letterhead PDFs are not counted against any account.
     */
+    /*
+    | E-mail copies of in-app notifications (thesis: SMTP mail service for e-mail notifications).
+    | Sent through the MAIL_* settings, queued on QUEUE_CONNECTION after the action commits;
+    | a queue worker (php artisan queue:work) must be running for queued e-mail to go out.
+    | Set PORTAL_EMAIL_NOTIFICATIONS=false to keep in-app notifications only.
+    */
+    'email_notifications' => (bool) env('PORTAL_EMAIL_NOTIFICATIONS', true),
+
     'quota' => [
         'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB', 204800),
         'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB', 5242880),

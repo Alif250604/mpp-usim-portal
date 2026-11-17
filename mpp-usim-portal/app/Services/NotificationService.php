@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Jobs\SendNotificationEmail;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Throwable;
 
 /**
  * Custom in-app notifications for the blueprint `notifications` table
@@ -16,7 +19,7 @@ use InvalidArgumentException;
  * - data holds minimal navigation metadata only (no complaint text, paths, secrets).
  * - The page that opens a notification must load the record's current status
  *   through its policy; the notification is not a source of truth.
- * - Optional e-mail (not enabled) must be dispatched after commit.
+ * - Each notification also gets an e-mail copy, queued after commit (queueEmail()).
  */
 class NotificationService
 {
@@ -52,7 +55,32 @@ class NotificationService
             'created_at' => now(),
         ])->save();
 
+        $this->queueEmail($notification->notification_id);
+
         return $notification;
+    }
+
+    /**
+     * E-mail copy (thesis: SMTP mail service for e-mail notifications), queued only AFTER the
+     * business transaction commits: a rolled-back action sends nothing. A mail or queue failure
+     * is logged and never undoes or breaks the action that was already saved.
+     */
+    private function queueEmail(string $notificationId): void
+    {
+        if (! config('portal.email_notifications')) {
+            return;
+        }
+
+        DB::afterCommit(function () use ($notificationId) {
+            try {
+                SendNotificationEmail::dispatch($notificationId);
+            } catch (Throwable $e) {
+                Log::error('Notification e-mail could not be sent or queued.', [
+                    'notification_id' => $notificationId,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        });
     }
 
     /** One row per active MPP administrator. */

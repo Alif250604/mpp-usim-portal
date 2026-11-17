@@ -159,6 +159,12 @@ class SecurityTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/i', $html, $file->getFilename().' has an inline <script>');
             $this->assertDoesNotMatchRegularExpression('/\son[a-z]+\s*=/i', $html, $file->getFilename().' has an inline event handler');
             $this->assertStringNotContainsString('javascript:', $html, $file->getFilename());
+
+            // E-mail templates (views/mail) are never served as web pages, so the CSP does not
+            // apply; e-mail clients ignore external stylesheets, so they need inline styles.
+            if (str_contains(str_replace('\\', '/', $file->getPathname()), '/views/mail/')) {
+                continue;
+            }
             $this->assertDoesNotMatchRegularExpression('/\sstyle\s*=/i', $html, $file->getFilename().' has an inline style attribute');
             $this->assertDoesNotMatchRegularExpression('/<style[\s>]/i', $html, $file->getFilename().' has an inline <style> block');
         }

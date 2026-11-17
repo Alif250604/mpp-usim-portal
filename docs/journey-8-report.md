@@ -61,3 +61,29 @@ Walked through on the dev database:
 ## Unresolved
 
 None for this journey. All storyboard journeys (1–8) are now built.
+
+## E-mail notifications (added 17 Nov 2026)
+
+The thesis lists "an SMTP mail service for e-mail notifications" in the deployment design. The walkthrough on 17 Nov 2026 found that only in-app notifications existed, so e-mail copies were added.
+
+- **What is sent:** one e-mail for every in-app notification, to the same person: administrators for new and resubmitted proposals, letterhead requests and E-Aduan reports; students for decisions, letterhead outcomes, E-Aduan updates and volunteer registrations; new users when their account is approved.
+- **Privacy (PDPA 2010):** the e-mail holds only the short in-app wording (for example "A new E-Aduan report was submitted.") and a link to the portal. Record titles, comments, complaint text and files are never e-mailed; they are seen only after signing in, through the normal access checks.
+- **Reliability:**
+  - The e-mail is queued only after the action is saved (after commit). A rolled-back action sends nothing.
+  - A mail or queue failure is logged and never undoes or breaks the saved action.
+  - Each e-mail is tried up to 3 times.
+  - The recipient is checked again when the e-mail is sent, so a suspended or released account gets nothing.
+- **Settings:** `MAIL_*` for the SMTP service, `QUEUE_CONNECTION` (database) with a worker (`php artisan queue:work`), and `PORTAL_EMAIL_NOTIFICATIONS=false` to keep in-app notifications only.
+- **Files:** `app/Jobs/SendNotificationEmail.php`, `app/Mail/NotificationMail.php`, `resources/views/mail/*`, `NotificationService::queueEmail()`.
+- **Tests:** `EmailNotificationTest` (9). They cover:
+  - recipients;
+  - no record content in the e-mail;
+  - the approval e-mail;
+  - queued after commit with the ID only;
+  - rollback;
+  - switched off;
+  - recipient re-check;
+  - a mail-server failure.
+- **Mutation check:** sending before commit, or not catching mail failures, makes the tests fail.
+- **End-to-end check:** perf server with real SMTP to a local mail catcher. One E-Aduan submission queued 3 jobs; the worker delivered 3 e-mails, one to each active administrator, with no complaint text.
+- **Still to provide for deployment:** the SMTP host, account and sending address of the mail service the MPP/USIM uses.

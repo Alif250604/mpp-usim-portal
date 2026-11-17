@@ -142,6 +142,49 @@ class AuthenticationTest extends TestCase
         $this->get('/login')->assertSee('Please sign in to continue.');
     }
 
+    /** Session expiry: the user returns to the page they were trying to open. */
+    public function test_after_sign_in_the_user_returns_to_the_page_they_asked_for(): void
+    {
+        User::factory()->admin()->create(['email' => 'admin@usim.edu.my']);
+
+        $this->get('/admin/aduan')->assertRedirect(route('login'));
+        $this->post('/login', ['login' => 'admin@usim.edu.my', 'password' => $this->pw()])
+            ->assertRedirect(url('/admin/aduan'));
+    }
+
+    /**
+     * Walkthrough 17 Nov 2026: a page remembered from someone else on the same browser sent the
+     * next person to "Access denied". A page the new role may not open is ignored.
+     */
+    public function test_a_remembered_page_for_another_role_is_ignored_at_sign_in(): void
+    {
+        User::factory()->owner()->create(['email' => 'owner@usim.edu.my']);
+        $student = User::factory()->create(['matric_no' => '1234567']);
+
+        $this->get('/admin/aduan')->assertRedirect(route('login'));
+        $this->post('/login', ['login' => 'owner@usim.edu.my', 'password' => $this->pw()])
+            ->assertRedirect(route('home'));
+        $this->assertNull(session('url.intended'), 'the remembered page is used up');
+
+        $this->post('/logout');
+        $this->get('/owner/users')->assertRedirect(route('login'));
+        $this->post('/login', ['login' => '1234567', 'password' => $this->pw()])
+            ->assertRedirect(route('home'));
+        $this->assertAuthenticatedAs($student);
+    }
+
+    public function test_a_remembered_page_on_another_host_or_unknown_path_is_ignored(): void
+    {
+        User::factory()->create(['matric_no' => '1234567']);
+
+        foreach (['https://evil.example/student', url('/no-such-page')] as $remembered) {
+            $this->withSession(['url.intended' => $remembered])
+                ->post('/login', ['login' => '1234567', 'password' => $this->pw()])
+                ->assertRedirect(route('home'));
+            $this->post('/logout');
+        }
+    }
+
     public function test_sign_out_ends_the_session_and_is_audited(): void
     {
         $student = User::factory()->create();

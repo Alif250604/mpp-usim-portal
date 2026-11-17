@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -75,7 +76,37 @@ class LoginController extends Controller
 
         AuditLogger::log($user, 'login', $user);
 
-        return redirect()->intended(route('home'));
+        // The remembered page may come from someone else who used this browser before
+        // (found 17 Nov 2026: an Owner landed on an administrator page and saw "Access
+        // denied"). Follow it only when this user's role may open it.
+        $intended = $request->session()->pull('url.intended');
+
+        return redirect()->to(
+            is_string($intended) && $this->roleMayOpen($user, $intended) ? $intended : route('home')
+        );
+    }
+
+    /** True when $url is a GET page in this portal whose role:… rules all allow $user. */
+    private function roleMayOpen(User $user, string $url): bool
+    {
+        if (parse_url($url, PHP_URL_HOST) !== parse_url(url('/'), PHP_URL_HOST)) {
+            return false;
+        }
+
+        try {
+            $route = Route::getRoutes()->match(Request::create($url, 'GET'));
+        } catch (\Throwable) {
+            return false;
+        }
+
+        foreach ($route->gatherMiddleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'role:')
+                && ! $user->hasRole(...explode(',', substr($middleware, 5)))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public function destroy(Request $request): RedirectResponse

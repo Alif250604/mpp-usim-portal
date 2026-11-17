@@ -1,5 +1,7 @@
 # Journey 1 report: account access and owner verification
 
+> **Current results (17 Nov 2026, commit `7e0e890`):** 241 tests, 1,645 assertions, 0 failures, on PHP 8.4.27 + MariaDB 11.4.13 and on PHP 8.2.12 + MariaDB 10.4.32. See [release-readiness-2026-11-17.md](release-readiness-2026-11-17.md). Test totals elsewhere in this document are historical: each was correct on the date and commit where it appears.
+
 Date: 16 November 2026
 Scope: Journey 1 (AUTH-01 to AUTH-06) together with Journey 7 (OWN-01 to OWN-06), following the order set in the storyboard handoff.
 Code: `mpp-usim-portal/` (Laravel 12.72, PHP 8.2.12, MariaDB 10.4 on XAMPP, Bootstrap 5.3 served from the app itself)

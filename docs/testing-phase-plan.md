@@ -1,5 +1,7 @@
 # Testing phase plan
 
+> **Current results (17 Nov 2026, commit `7e0e890`):** 241 tests, 1,645 assertions, 0 failures, on PHP 8.4.27 + MariaDB 11.4.13 and on PHP 8.2.12 + MariaDB 10.4.32. See [release-readiness-2026-11-17.md](release-readiness-2026-11-17.md). Test totals elsewhere in this document are historical: each was correct on the date and commit where it appears.
+
 Date: 16 November 2026. This plan follows thesis **Section 3.5 (Testing and Evaluation Plan)**, **Table 5.1 (TC-01 to TC-17)** and **Table 5.2 (Evaluation Criteria)**. It has four parts, as the thesis says: developer testing, system and security testing, performance testing, and user acceptance testing (UAT). Nothing here invents results. Every result must come from an actual run.
 
 ## 0. Where we are now
@@ -223,3 +225,14 @@ For each task, record: completed (yes/no), time taken, errors, and whether help 
 - B1 hardening: security headers, production config notes, Apache vhost for `public/`.
 - The JMeter test plan (`.jmx`) with the token-extraction steps, plus the performance seeder.
 - The UAT pack: task sheet, consent form draft, SUS form and scoring spreadsheet, observation log.
+
+## Release preparation results (17 Nov 2026)
+
+These are recorded in full in [release-readiness-2026-11-17.md](release-readiness-2026-11-17.md). In brief:
+
+| Part | Result | Evidence |
+|---|---|---|
+| A. Automated suite | 241 passed, 1,645 assertions, 0 failures, on both stacks | `testing/evidence/A2_phpunit-results_7e0e890_*.xml` |
+| B. Security on HTTPS staging | Live checks 10/10; S1–S10 44/44; Nikto: 2 findings fixed, rescan clean apart from the informational OPTIONS item | `testing/evidence/B_live-…staging-https…`, `B2_…staging-https…`, `B3_nikto-https…` |
+| C. Performance on HTTPS staging | 3 scenarios × 3 runs at 50 users; all meet the provisional targets after a JMeter keep-alive fix. Preliminary only: same laptop, targets not yet approved | `testing/evidence/C_performance_staging_2026-11-17/` |
+| D. UAT | Staging data and materials ready; **no sessions yet**; decisions pending | `uat/README.md` |

@@ -1,0 +1,23 @@
+﻿Target: https://localhost:8443   Run at: 2026-11-17 13:35:22 +08:00
+
+ID     Test                                      Expected                        Actual                                
+--     ----                                      --------                        ------                                
+TC-16a Sign-in form carries a CSRF token         token present                   token present                         
+TC-16b POST /login without _token                419                             419                                   
+TC-16c POST /login with a forged _token          419                             419                                   
+TC-16d Control: POST /login with the real _token 302 (request accepted)          302                                   
+HDR    Header Content-Security-Policy            default-src 'self'              default-src 'self'; script-src        
+                                                                                 'self'; style-src 'self'; img-src     
+                                                                                 'self' data:; font-src 'self';        
+                                                                                 connect-src 'self'; object-src        
+                                                                                 'none'; base-uri 'self'; form-action  
+                                                                                 'self'; frame-ancestors 'none'        
+HDR    Header X-Content-Type-Options             nosniff                         nosniff                               
+HDR    Header X-Frame-Options                    DENY                            DENY                                  
+HDR    Header Referrer-Policy                    strict-origin-when-cross-origin strict-origin-when-cross-origin       
+HDR    Header Permissions-Policy                 camera=()                       camera=(), microphone=(),             
+                                                                                 geolocation=(), payment=()            
+HDR    X-Powered-By not sent                     absent                          absent                                
+
+
+10 passed, 0 failed

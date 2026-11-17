@@ -1,5 +1,7 @@
 # Journey 3 report: request and receive a letterhead
 
+> **Current results (17 Nov 2026, commit `7e0e890`):** 241 tests, 1,645 assertions, 0 failures, on PHP 8.4.27 + MariaDB 11.4.13 and on PHP 8.2.12 + MariaDB 10.4.32. See [release-readiness-2026-11-17.md](release-readiness-2026-11-17.md). Test totals elsewhere in this document are historical: each was correct on the date and commit where it appears.
+
 Date: 16 November 2026. Built on `LetterheadService` with the confirmed decision that **the MPP administrator uploads the official PDF**; the portal does not generate letters.
 
 ## Scenes implemented

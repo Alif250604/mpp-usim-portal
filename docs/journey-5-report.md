@@ -1,5 +1,7 @@
 # Journey 5 report: recruit and register volunteers
 
+> **Current results (17 Nov 2026, commit `7e0e890`):** 241 tests, 1,645 assertions, 0 failures, on PHP 8.4.27 + MariaDB 11.4.13 and on PHP 8.2.12 + MariaDB 10.4.32. See [release-readiness-2026-11-17.md](release-readiness-2026-11-17.md). Test totals elsewhere in this document are historical: each was correct on the date and commit where it appears.
+
 Date: 16 November 2026. Built on `VolunteerService`, whose registration step locks the program row and re-checks capacity and the deadline at the moment of registering. The parallel-process race tests from the database phase still pass.
 
 ## Scenes implemented

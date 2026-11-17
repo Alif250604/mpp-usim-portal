@@ -159,7 +159,7 @@ class AccountService
      * (review 17 Nov 2026: someone can register with another student's identifiers, and a
      * rejected row kept them blocked forever). Decision 17 Nov 2026: an explicit, audited Owner
      * action, used only after the Owner has confirmed the real student's identity through the
-     * MPP's own process. The rejected record and its audit history are kept; only its identifiers
+     * MPP's rule: a request from the student's own USIM email account. The rejected record and its audit history are kept; only its identifiers
      * are replaced by unusable placeholders. A released account can never be reactivated.
      *
      * @throws StaleAccountException when the account is no longer rejected or was already released

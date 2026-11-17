@@ -147,13 +147,17 @@
                         <p class="small text-secondary">
                             The rejected record and its history are kept. This cannot be undone, and the account can never be reactivated.
                         </p>
+                        <p class="small mb-2">
+                            <strong>Identity check (MPP rule):</strong> release only when the request comes from the genuine
+                            student's own USIM email account. A request from any other email address, or by phone or chat, is not enough.
+                        </p>
                         <form method="POST" action="{{ route('owner.users.release', $user) }}" novalidate>
                             @csrf
                             <div class="form-check mb-3">
                                 <input class="form-check-input @error('confirm_identity_checked') is-invalid @enderror" type="checkbox"
                                        value="1" id="confirm_identity_checked" name="confirm_identity_checked">
                                 <label class="form-check-label small" for="confirm_identity_checked">
-                                    I have confirmed the genuine student's identity through the MPP's own process.
+                                    I have received this request from the genuine student's own USIM email account.
                                 </label>
                                 @error('confirm_identity_checked') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>

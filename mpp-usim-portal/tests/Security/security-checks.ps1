@@ -11,7 +11,8 @@
 #>
 param(
     [string]$BaseUrl = 'http://127.0.0.1:8001',
-    [string]$OutCsv   # optional: also save every result (with the actual value) as CSV evidence
+    [string]$OutCsv,  # optional: also save every result (with the actual value) as CSV evidence
+    [string]$CaCert   # optional: trust this certificate (self-signed staging HTTPS) without disabling checks
 )
 $ErrorActionPreference = 'Stop'
 $BaseUrl = $BaseUrl.TrimEnd('/')
@@ -35,6 +36,7 @@ function Http([string]$jar, [string]$method, [string]$path, [string[]]$curlArgs 
     if ($jar) { $a += @('-b', $jar, '-c', $jar) }
     if ($Follow) { $a += @('-L', '--post302') }
     if ($referer) { $a += @('-H', "Referer: $BaseUrl$referer") }
+    if ($CaCert) { $a += @('--cacert', $CaCert) }
     $a += $curlArgs
     $a += "$BaseUrl$path"
     $meta = (& curl.exe @a) -split ' ', 2
@@ -153,9 +155,11 @@ try {
 
     # ---------- S7 Direct access to private files and project files ----------
     foreach ($p in '/.env', '/storage/logs/laravel.log', '/storage/app/private/', '/vendor/autoload.php', '/composer.json', '/artisan', '/../.env', '/index.php/../.env') {
-        $r = Http $null 'GET' $p @('--path-as-is')
+        # Follow redirects: under Apache, Laravel's .htaccess first 301s a trailing-slash URL to the
+        # same path without the slash; what matters is the FINAL response (found 17 Nov 2026 on staging).
+        $r = Http $null 'GET' $p @('--path-as-is') -Follow
         $leak = $r.Body -match 'APP_KEY=|DB_PASSWORD|<\?php|"require"\s*:'
-        Add-Result 'S7' "Direct URL $p" 'not served (4xx)' "$($r.Code)$(if ($leak) { ', FILE CONTENT SERVED' })" ((-not $leak) -and $r.Code -ge 400 -and $r.Code -lt 500)
+        Add-Result 'S7' "Direct URL $p" 'not served (final 4xx)' "$($r.Code)$(if ($leak) { ', FILE CONTENT SERVED' })" ((-not $leak) -and $r.Code -ge 400 -and $r.Code -lt 500)
     }
 
     # ---------- S8 Brute force on one account ----------

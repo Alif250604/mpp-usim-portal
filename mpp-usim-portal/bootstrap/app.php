@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // (found 17 Nov 2026: appended last, it never saw those responses).
         $middleware->prepend(SecurityHeaders::class);
 
+        // Accept only the APP_URL host (and its subdomains) outside local/testing. Without this, a
+        // forged Host header was echoed into redirect URLs (Nikto HTTPS scan on staging, 17 Nov 2026).
+        $middleware->trustHosts();
+
         // Same CSRF check, without the script-readable XSRF-TOKEN cookie (Nikto finding).
         $middleware->web(replace: [
             \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfToken::class,

@@ -283,8 +283,12 @@ class AttachmentService
 
     private static function mb(int $bytes): string
     {
-        return $bytes < 1048576
-            ? max(1, (int) round($bytes / 1024)).' KB'
-            : number_format($bytes / 1048576, 1).' MB';
+        // Nothing used shows as 0 KB; any non-zero amount under 1 KB rounds up to 1 KB
+        // (found 17 Nov 2026 on staging: an empty allowance was shown as "1 KB already used").
+        return match (true) {
+            $bytes <= 0 => '0 KB',
+            $bytes < 1048576 => max(1, (int) round($bytes / 1024)).' KB',
+            default => number_format($bytes / 1048576, 1).' MB',
+        };
     }
 }

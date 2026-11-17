@@ -89,6 +89,15 @@ class UploadQuotaTest extends TestCase
         $this->assertSame(60 * 1024, app(AttachmentService::class)->usageBytes($this->student));
     }
 
+    /** Staging 17 Nov 2026: with nothing uploaded yet, the message said "1 KB of 1 KB already used". */
+    public function test_an_account_with_no_uploads_is_shown_as_zero_used(): void
+    {
+        config(['portal.quota.per_account_kb' => 1]);
+
+        $this->submitReport([$this->pdf(3)])
+            ->assertSessionHasErrors(['attachments' => 'This upload (3 KB) would go over your account\'s file storage allowance: 0 KB of 1 KB already used. Please contact the MPP if you need more space.']);
+    }
+
     public function test_several_files_in_one_request_are_checked_together(): void
     {
         config(['portal.quota.per_account_kb' => 100]);

@@ -148,6 +148,47 @@ class SecurityTest extends TestCase
     }
 
     /** The CSP forbids inline script and inline style, so no view may rely on either. */
+    /**
+     * HTTPS scan on staging, 17 Nov 2026: a forged Host header was echoed into redirect URLs.
+     * TrustHosts is global; Laravel only switches it off for local and unit-test runs, so the
+     * check below forces it on and runs the same middleware the server runs.
+     */
+    public function test_only_the_application_host_is_trusted(): void
+    {
+        $this->assertTrue(app(\Illuminate\Contracts\Http\Kernel::class)->hasMiddleware(\Illuminate\Http\Middleware\TrustHosts::class));
+        config(['app.url' => 'https://portal.example.edu.my']);
+
+        $middleware = new class($this->app) extends \Illuminate\Http\Middleware\TrustHosts
+        {
+            protected function shouldSpecifyTrustedHosts()
+            {
+                return true;
+            }
+        };
+
+        $forged = \Illuminate\Http\Request::create('https://attacker.example/login');
+        $middleware->handle($forged, fn ($r) => response('ok'));
+        try {
+            $forged->getHost();
+            $this->fail('A forged Host header must be rejected.');
+        } catch (\Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException) {
+        }
+
+        $real = \Illuminate\Http\Request::create('https://portal.example.edu.my/login');
+        $middleware->handle($real, fn ($r) => response('ok'));
+        $this->assertSame('portal.example.edu.my', $real->getHost());
+        \Illuminate\Http\Request::setTrustedHosts([]);
+    }
+
+    /** HTTPS scan on staging, 17 Nov 2026: the portal has no API, so no path sends CORS headers. */
+    public function test_no_cors_headers_are_sent_even_on_api_paths(): void
+    {
+        $this->get('/api/anything', ['Origin' => 'https://evil.example'])
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
+        $this->call('OPTIONS', '/api/anything', [], [], [], ['HTTP_ORIGIN' => 'https://evil.example', 'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST'])
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
     public function test_no_view_contains_inline_script_or_event_handlers(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views')));

@@ -84,7 +84,7 @@ class PerformanceSeeder extends Seeder
     private function user(array $attributes, string $role, string $hash): User
     {
         $user = User::where('email', $attributes['email'])->first() ?? new User;
-        $user->forceFill($attributes + ['password_hash' => $hash, 'role' => $role, 'status' => User::STATUS_ACTIVE]);
+        $user->forceFill($attributes + ['password_hash' => $hash, 'role' => $role, 'status' => User::STATUS_ACTIVE, 'email_verified_at' => now()]);
         $user->save();
 
         return $user;

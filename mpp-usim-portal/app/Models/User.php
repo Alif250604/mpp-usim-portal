@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\AccountStatus;
 use App\Enums\UserRole;
+use App\Jobs\SendAccountEmail;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,7 +20,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * used: in-app notifications use the blueprint `notifications` table via
  * App\Services\NotificationService.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements CanResetPassword
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
@@ -85,6 +87,7 @@ class User extends Authenticatable
         return [
             'password_hash' => 'hashed',
             'verified_at' => 'datetime',
+            'email_verified_at' => 'datetime',
         ];
     }
 
@@ -104,6 +107,20 @@ class User extends Authenticatable
     public static function normaliseEmail(string $value): string
     {
         return mb_strtolower(trim($value));
+    }
+
+    /** Same rule as sign-in: an e-mail (normalised) or a matric number, never a name. */
+    public static function findByLoginIdentifier(string $identifier): ?self
+    {
+        $identifier = trim($identifier);
+
+        if ($identifier === '') {
+            return null;
+        }
+
+        return str_contains($identifier, '@')
+            ? self::query()->where('email', self::normaliseEmail($identifier))->first()
+            : self::query()->where('matric_no', $identifier)->first();
     }
 
     // ---- Relationships ---------------------------------------------------
@@ -180,6 +197,29 @@ class User extends Authenticatable
     public function loginIdentifier(): string
     {
         return $this->role === self::ROLE_STUDENT && $this->matric_no ? $this->matric_no : $this->email;
+    }
+
+    /** True once the holder opened the verification link sent to this address (decision 18 Nov 2026). */
+    public function hasVerifiedEmail(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    public function markEmailVerified(): void
+    {
+        $this->forceFill(['email_verified_at' => now()]);
+    }
+
+    /** Password broker contract: the reset link goes to the account e-mail. */
+    public function getEmailForPasswordReset(): string
+    {
+        return $this->email;
+    }
+
+    /** Password broker contract: the link is e-mailed through the queue (never shown on screen). */
+    public function sendPasswordResetNotification($token): void
+    {
+        SendAccountEmail::dispatch($this->getKey(), SendAccountEmail::RESET, $token);
     }
 
     public function isActive(): bool

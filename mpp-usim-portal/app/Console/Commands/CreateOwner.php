@@ -83,6 +83,8 @@ class CreateOwner extends Command
             // The bootstrap owner is not verified by anyone: verified_by/verified_at stay NULL.
             $owner->role = User::ROLE_OWNER;
             $owner->status = User::STATUS_ACTIVE;
+            // Created by whoever runs the server command, so the address counts as confirmed.
+            $owner->markEmailVerified();
             $owner->save();
 
             AuditLogger::log(null, 'owner_created', $owner, [

@@ -7,7 +7,7 @@ Device: {{ $device }}
 IP address: {{ $ip }}
 
 If this was you, you don't need to do anything.
-If this wasn't you, contact the MPP straight away so the System Owner can suspend the account and secure it.
+If this wasn't you, reset your password straight away with "Forgot password?" on the sign-in page (this signs out every device), then tell the MPP.
 
 Open the portal: {{ $url }}
 

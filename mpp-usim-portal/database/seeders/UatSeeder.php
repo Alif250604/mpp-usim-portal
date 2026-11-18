@@ -154,6 +154,7 @@ class UatSeeder extends Seeder
         $user->forceFill([
             'first_name' => $first, 'last_name' => $last, 'matric_no' => $matric, 'email' => $email,
             'password_hash' => $hash, 'role' => $role, 'status' => $status,
+            'email_verified_at' => now(), // fictional accounts: no verification e-mail
         ])->save();
 
         return $user;

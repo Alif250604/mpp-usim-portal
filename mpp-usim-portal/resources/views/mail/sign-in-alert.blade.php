@@ -26,7 +26,7 @@
                             <tr><td style="padding:2px 16px 2px 0;color:#6b7280;">IP address</td><td style="padding:2px 0;">{{ $ip }}</td></tr>
                         </table>
                         <p style="margin:0 0 12px;">If this was you, you don't need to do anything.</p>
-                        <p style="margin:0 0 20px;"><strong>If this wasn't you</strong>, contact the MPP straight away so the System Owner can suspend the account and secure it.</p>
+                        <p style="margin:0 0 20px;"><strong>If this wasn't you</strong>, reset your password straight away with <strong>Forgot password?</strong> on the sign-in page (this signs out every device), then tell the MPP.</p>
                         <p style="margin:0;">
                             <a href="{{ $url }}" style="display:inline-block;background:#0b2545;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;">Open the portal</a>
                         </p>

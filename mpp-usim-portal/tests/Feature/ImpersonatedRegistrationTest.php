@@ -44,7 +44,7 @@ class ImpersonatedRegistrationTest extends TestCase
     /** The impostor registers (active at once and signed in); the Owner then suspends the account. */
     private function impostorSuspended(): User
     {
-        $this->register('Impostor', 'impostor-pass1')->assertRedirect(route('student.home'));
+        $this->register('Impostor', 'impostor-pass1')->assertRedirect(route('verification.notice'));
         $this->post('/logout');
         $impostor = User::where('matric_no', self::MATRIC)->firstOrFail();
         $this->actingAs($this->owner)->put(route('owner.users.status', $impostor), ['expected_status' => 'active', 'status' => 'suspended']);
@@ -79,7 +79,7 @@ class ImpersonatedRegistrationTest extends TestCase
         $this->assertSame([], \App\Services\AccountService::allowedTargets($released), 'can never be reactivated');
 
         // The genuine student registers with their own details and is active at once.
-        $this->register('Aisyah', 'genuine-pass1')->assertRedirect(route('student.home'));
+        $this->register('Aisyah', 'genuine-pass1')->assertRedirect(route('verification.notice'));
         $genuine = User::where('matric_no', self::MATRIC)->firstOrFail();
         $this->assertSame('active', $genuine->status);
         $this->assertNotSame($impostor->user_id, $genuine->user_id);

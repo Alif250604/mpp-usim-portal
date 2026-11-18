@@ -13,6 +13,9 @@ class HomeController extends Controller
     /** Sends each signed-in user to the dashboard for their role. */
     public function redirect(Request $request): RedirectResponse
     {
+        // Keep any message (for example "e-mail confirmed") for the page this hop leads to.
+        $request->session()->reflash();
+
         return match ($request->user()->role) {
             User::ROLE_OWNER => redirect()->route('owner.dashboard'),
             User::ROLE_ADMIN => redirect()->route('admin.dashboard'),

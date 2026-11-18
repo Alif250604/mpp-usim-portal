@@ -48,6 +48,7 @@ class AccountService
             }
 
             if ($decision === 'approve') {
+                $this->requireConfirmedEmail($user);
                 $user->status = User::STATUS_ACTIVE;
                 $this->markVerified($user, $owner);
                 $action = 'account_approved';
@@ -87,6 +88,10 @@ class AccountService
 
             if (! in_array($newStatus, self::allowedTargets($user), true)) {
                 throw new InvalidArgumentException('This status change is not allowed.');
+            }
+
+            if ($newStatus === User::STATUS_ACTIVE) {
+                $this->requireConfirmedEmail($user);
             }
 
             $from = $user->status;
@@ -233,6 +238,17 @@ class AccountService
             User::STATUS_REJECTED => [User::STATUS_ACTIVE],
             default => [],
         };
+    }
+
+    /**
+     * Activation needs a confirmed address (decided by the researcher, 18 Nov 2026), so public
+     * registration with someone else's e-mail can never become an active administrator.
+     */
+    private function requireConfirmedEmail(User $user): void
+    {
+        if (! $user->hasVerifiedEmail()) {
+            throw new InvalidArgumentException('This person has not confirmed their e-mail address yet, so the account cannot be activated. They can ask for a new confirmation link from the sign-in page.');
+        }
     }
 
     /** verified_by/verified_at record the successful owner verification (set as a pair). */

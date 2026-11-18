@@ -29,6 +29,15 @@
                         <dd class="col-sm-8">{{ $user->matric_no ?? 'Not provided' }}</dd>
                         <dt class="col-sm-4">Email</dt>
                         <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
+                        <dt class="col-sm-4">E-mail confirmed</dt>
+                        <dd class="col-sm-8">
+                            @if ($user->hasVerifiedEmail())
+                                <span class="badge text-bg-success">Yes</span> {{ $user->email_verified_at->local()->format('d M Y, g:i A') }}
+                            @else
+                                <span class="badge text-bg-warning">Not yet</span>
+                                <span class="d-block small text-secondary mt-1">The account can be approved only after the person opens the link sent to this address.</span>
+                            @endif
+                        </dd>
                         <dt class="col-sm-4">Registered</dt>
                         <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y, g:i A') }}</dd>
                     </dl>

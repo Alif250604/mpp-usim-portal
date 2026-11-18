@@ -173,6 +173,11 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - Attachment rows stay append-only: replacing or removing a poster only moves the pointer, and the old file and row are kept. The approval document is linked to the approving `proposal_reviews` row, which itself never changes.
   - No existing data changes. The rollback refuses while any attachment of the new types exists. No runtime grant change is needed.
   - Tests: `PostersCancellationAndApprovalDocumentTest` (18 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-posters-2026-11-17.sql`), then migrated.
+- **18 Nov 2026, e-mail verification decided by the researcher:** forward migration `2026_11_18_000300` adds `users.email_verified_at` (DATETIME, nullable): when the holder opened the confirmation link. It is separate from `verified_by`/`verified_at`, which record the System Owner's approval.
+  - Every account that existed before the migration is set to its `created_at`, so nobody already using the portal is locked out. New registrations start as NULL.
+  - Forgot password uses Laravel's existing `password_reset_tokens` table (no schema change). Tokens are stored hashed and are deleted when used.
+  - The rollback refuses once any account has a verification state recorded after the migration. The runtime account already has table-level rights on `users` and `password_reset_tokens`, so no grant change is needed.
+  - Tests: `PasswordResetAndEmailVerificationTest` (15 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-email-verification-2026-11-18.sql`), then migrated.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.

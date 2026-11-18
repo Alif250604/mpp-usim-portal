@@ -12,7 +12,9 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Student\ProposalController as StudentProposalController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
@@ -31,10 +33,29 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])
         ->middleware('throttle:10,1')->name('register.store');
     Route::get('/register/submitted', [RegisterController::class, 'submitted'])->name('register.submitted');
+
+    // Forgot password (decided by the researcher, 18 Nov 2026)
+    Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])
+        ->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:5,1')->name('password.update');
+
+    // New confirmation link for someone who cannot sign in yet (an administrator request)
+    Route::get('/verify-email/resend', [EmailVerificationController::class, 'resendForm'])->name('verification.resend-form');
 });
 
-Route::middleware(['auth', 'active'])->group(function () {
+// E-mail confirmation link: works signed in or signed out (signature checked in the controller).
+Route::get('/verify-email/{user}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware('throttle:10,1')->where('hash', '[0-9a-f]{40}')->name('verification.verify');
+// Signed-in: resend for the current account. Signed-out: by matric number or e-mail.
+Route::post('/verify-email/resend', [EmailVerificationController::class, 'resend'])
+    ->middleware('throttle:3,10')->name('verification.resend');
+
+Route::middleware(['auth', 'active', 'verified.email'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/home', [HomeController::class, 'redirect'])->name('home');
 
     // AUTH-06 Student home

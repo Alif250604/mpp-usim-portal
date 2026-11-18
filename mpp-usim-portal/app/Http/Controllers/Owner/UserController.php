@@ -71,8 +71,8 @@ class UserController extends Controller
         } catch (StaleAccountException) {
             return redirect()->route('owner.users.show', $user)
                 ->with('warning', 'This account was changed by another action after you opened it. Its latest status is shown below.');
-        } catch (\InvalidArgumentException) {
-            return back()->withErrors(['status' => 'That status change is not available for this account.']);
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['status' => $e->getMessage()]);
         }
 
         $message = "Account status for {$updated->fullName()} is now ".User::statusLabel($updated->status).'.';

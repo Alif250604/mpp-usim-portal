@@ -45,6 +45,8 @@ class VerificationController extends Controller
         } catch (StaleAccountException $e) {
             return redirect()->route('owner.users.show', $e->user)
                 ->with('warning', 'This account was already updated by another action. Review its latest status before making another change.');
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['decision' => $e->getMessage()]);
         }
 
         if ($updated->status === User::STATUS_ACTIVE) {

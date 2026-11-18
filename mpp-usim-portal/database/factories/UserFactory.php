@@ -34,7 +34,14 @@ class UserFactory extends Factory
             'password_hash' => self::$hash ??= Hash::make(self::plainPassword()),
             'role' => User::ROLE_STUDENT,
             'status' => User::STATUS_ACTIVE,
+            'email_verified_at' => now(),
         ];
+    }
+
+    /** Registered but has not opened the e-mail verification link yet. */
+    public function unverified(): static
+    {
+        return $this->state(fn () => ['email_verified_at' => null]);
     }
 
     public function pending(): static

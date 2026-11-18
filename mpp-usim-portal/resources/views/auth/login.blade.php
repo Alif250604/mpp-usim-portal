@@ -13,6 +13,8 @@
             <div class="alert alert-warning" role="alert">
                 <strong>Your account is awaiting verification.</strong>
                 The System Owner must approve your registration before you can sign in.
+                Confirm your e-mail address first: the request can only be approved after that.
+                <a href="{{ route('verification.resend-form') }}">Need a new confirmation link?</a>
             </div>
             @break
         @case('rejected')
@@ -43,7 +45,10 @@
             @enderror
         </div>
         <div class="mb-4">
-            <label for="password" class="form-label">Password</label>
+            <div class="d-flex justify-content-between align-items-baseline">
+                <label for="password" class="form-label">Password</label>
+                <a href="{{ route('password.request') }}" class="small">Forgot password?</a>
+            </div>
             <input type="password" id="password" name="password"
                    class="form-control @error('password') is-invalid @enderror"
                    autocomplete="current-password" required
@@ -59,5 +64,8 @@
     <p class="mb-0 text-center">
         New to the portal?
         <a href="{{ route('register') }}" class="fw-semibold">Register an account</a>
+    </p>
+    <p class="mb-0 mt-2 text-center small">
+        <a href="{{ route('verification.resend-form') }}">Did not get the confirmation e-mail?</a>
     </p>
 @endsection

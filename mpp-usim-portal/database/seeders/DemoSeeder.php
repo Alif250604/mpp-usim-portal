@@ -34,6 +34,7 @@ class DemoSeeder extends Seeder
             $user = new User($attrs + ['password_hash' => $password]);
             $user->role = $role;
             $user->status = $status;
+            $user->markEmailVerified(); // fictional seeded accounts: no verification e-mail
             $user->save();
         };
 

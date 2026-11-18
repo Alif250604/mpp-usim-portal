@@ -33,7 +33,9 @@
                         <tr>
                             <td data-label="Name" class="fw-semibold">{{ $user->fullName() }}</td>
                             <td data-label="Matric number">{{ $user->matric_no ?? '—' }}</td>
-                            <td data-label="Email" class="text-break">{{ $user->email }}</td>
+                            <td data-label="Email" class="text-break">{{ $user->email }}
+                                @unless ($user->hasVerifiedEmail())<span class="badge text-bg-warning ms-1">Not confirmed</span>@endunless
+                            </td>
                             <td data-label="Requested role">{{ \App\Models\User::roleLabel($user->role) }}</td>
                             <td data-label="Registered">{{ $user->created_at->local()->format('d M Y, g:i A') }}</td>
                             <td class="cell-actions text-end">

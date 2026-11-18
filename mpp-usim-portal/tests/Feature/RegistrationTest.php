@@ -28,7 +28,7 @@ class RegistrationTest extends TestCase
     public function test_student_registration_creates_an_active_account_and_signs_in(): void
     {
         $this->post('/register', $this->validStudent())
-            ->assertRedirect(route('student.home'))
+            ->assertRedirect(route('verification.notice'))
             ->assertSessionHas('success');
 
         $user = User::where('email', 'aisyah@raudah.usim.edu.my')->firstOrFail();
@@ -38,7 +38,12 @@ class RegistrationTest extends TestCase
         $this->assertNull($user->verified_by); // nobody verified it
         $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'account_registered']);
         $this->assertDatabaseHas('audit_logs', ['user_id' => $user->user_id, 'action_performed' => 'login']);
-        $this->get(route('student.home'))->assertOk();
+        // Signed in, but the portal stays closed until the e-mail address is confirmed.
+        $this->assertNull($user->email_verified_at);
+        $this->get(route('student.home'))->assertRedirect(route('verification.notice'));
+        $this->get(route('verification.notice'))->assertOk()->assertSee('Check your e-mail');
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $this->actingAs($user->fresh())->get(route('student.home'))->assertOk();
 
         // Next time they sign in normally with the matric number.
         $this->post('/logout');

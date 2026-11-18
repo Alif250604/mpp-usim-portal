@@ -75,6 +75,9 @@ class RegisterController extends Controller
                 'to_status' => $user->status,
             ]);
 
+            // Required e-mail confirmation (decided by the researcher, 18 Nov 2026).
+            EmailVerificationController::queue($user, 'registration');
+
             return $user;
         });
 
@@ -84,9 +87,9 @@ class RegisterController extends Controller
             $request->session()->regenerate();
             AuditLogger::log($user, 'login', $user, ['via' => 'registration']);
 
-            // Straight to the student home: a hop through /home would use up the message.
-            return redirect()->route('student.home')
-                ->with('success', 'Welcome to the MPP USIM Portal. Your student account is active. Next time, sign in with your matric number and password.');
+            // The portal opens once the e-mail address is confirmed (EnsureEmailIsVerified).
+            return redirect()->route('verification.notice')
+                ->with('success', 'Welcome to the MPP USIM Portal. Your student account is ready: confirm your e-mail address to start using it. Next time, sign in with your matric number and password.');
         }
 
         return redirect()->route('register.submitted')

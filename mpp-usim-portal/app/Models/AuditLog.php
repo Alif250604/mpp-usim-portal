@@ -45,6 +45,7 @@ class AuditLog extends Model
             'account_rejected' => 'Account rejected',
             'account_identifiers_released' => 'Matric number and email released',
             'account_status_changed' => 'Account status changed',
+            'account_deleted_by_student' => 'Account deleted by the student',
             'account_role_changed' => 'Account role changed',
             'owner_created' => 'Owner account created (setup)',
             'email_verification_sent' => 'E-mail confirmation link sent',

@@ -88,6 +88,7 @@ class User extends Authenticatable implements CanResetPassword
             'password_hash' => 'hashed',
             'verified_at' => 'datetime',
             'email_verified_at' => 'datetime',
+            'closed_at' => 'datetime',
         ];
     }
 
@@ -197,6 +198,12 @@ class User extends Authenticatable implements CanResetPassword
     public function loginIdentifier(): string
     {
         return $this->role === self::ROLE_STUDENT && $this->matric_no ? $this->matric_no : $this->email;
+    }
+
+    /** True once the student deleted (closed and anonymised) their own account. */
+    public function isClosedByHolder(): bool
+    {
+        return $this->closed_at !== null;
     }
 
     /** True once the holder opened the verification link sent to this address (decision 18 Nov 2026). */

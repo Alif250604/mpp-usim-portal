@@ -130,7 +130,13 @@
                 </div>
             @endif
 
-            @if ($user->identifiersReleased())
+            @if ($user->isClosedByHolder())
+                <div class="alert alert-secondary mt-4 mb-0" role="status">
+                    <strong>Deleted by the student</strong> on {{ $user->closed_at->local()->format('d M Y, g:i A') }}.
+                    Their name, matric number and email were removed; their records and history are kept.
+                    It cannot be reactivated. The person can register again as a new account.
+                </div>
+            @elseif ($user->identifiersReleased())
                 <div class="alert alert-secondary mt-4 mb-0" role="status">
                     This account's matric number and email were released so the genuine student could register.
                     It cannot be reactivated.

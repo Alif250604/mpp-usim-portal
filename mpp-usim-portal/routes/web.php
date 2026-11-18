@@ -8,6 +8,7 @@ use App\Http\Controllers\Student\EAduanController as StudentEAduanController;
 use App\Http\Controllers\Admin\VolunteerProgramController;
 use App\Http\Controllers\Student\VolunteerController as StudentVolunteerController;
 use App\Http\Controllers\Student\LetterheadController as StudentLetterheadController;
+use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Student\ProposalController as StudentProposalController;
@@ -57,6 +58,11 @@ Route::middleware(['auth', 'active', 'verified.email'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/home', [HomeController::class, 'redirect'])->name('home');
+
+    // Account settings (every role); students can delete their own account (19 Nov 2026).
+    Route::get('/account', [AccountSettingsController::class, 'show'])->name('account.settings');
+    Route::post('/account/delete', [AccountSettingsController::class, 'destroy'])
+        ->middleware('throttle:5,1')->name('account.destroy');
 
     // AUTH-06 Student home
     Route::middleware('role:student')->group(function () {

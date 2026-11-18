@@ -178,6 +178,11 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - Forgot password uses Laravel's existing `password_reset_tokens` table (no schema change). Tokens are stored hashed and are deleted when used.
   - The rollback refuses once any account has a verification state recorded after the migration. The runtime account already has table-level rights on `users` and `password_reset_tokens`, so no grant change is needed.
   - Tests: `PasswordResetAndEmailVerificationTest` (15 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-email-verification-2026-11-18.sql`), then migrated.
+- **19 Nov 2026, student account deletion decided by the researcher:** forward migration `2026_11_19_000100` adds `users.closed_at` (DATETIME, nullable): when a student deleted their own account.
+  - Deleting never removes the `users` row. It anonymises it (name "Deleted student", placeholder matric and e-mail as for an Owner release, random password), sets status `suspended` and `closed_at`, so every foreign key from proposals, reports, registrations, attachments, notifications and audit logs stays valid.
+  - Upcoming `volunteer_registrations` of that student are set to `cancelled`; nothing else changes.
+  - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
+  - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.

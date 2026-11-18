@@ -65,7 +65,9 @@
                             </td>
                             <td data-label="Sign-in ID">{{ $user->loginIdentifier() ?? 'Not assigned' }}</td>
                             <td data-label="Role">{{ \App\Models\User::roleLabel($user->role) }}</td>
-                            <td data-label="Status">@include('partials.status-badge', ['status' => $user->status])</td>
+                            <td data-label="Status">@include('partials.status-badge', ['status' => $user->status])
+                                @if ($user->isClosedByHolder())<span class="badge text-bg-light border ms-1">Deleted by student</span>@endif
+                            </td>
                             <td class="cell-actions text-end">
                                 @if ($user->status === 'pending')
                                     <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review account</a>

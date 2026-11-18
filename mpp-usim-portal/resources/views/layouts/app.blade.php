@@ -84,6 +84,9 @@
                             {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
                         </span>
                     </div>
+                    <a href="{{ route('account.settings') }}"
+                       class="nav-link d-inline-block mb-2 mb-xl-0 {{ request()->routeIs('account.*') ? 'active' : '' }}"
+                       @if (request()->routeIs('account.*')) aria-current="page" @endif>Settings</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>

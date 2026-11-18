@@ -131,6 +131,10 @@ class VolunteerService
                 'from_status' => RegistrationStatus::Registered->value,
                 'to_status' => RegistrationStatus::Cancelled->value,
             ]);
+            $this->notifications->notify($student, 'volunteer_cancelled', [
+                'entity_type' => 'volunteer_program',
+                'entity_id' => $program->getKey(),
+            ]);
 
             return $registration;
         });
@@ -228,6 +232,16 @@ class VolunteerService
                 },
                 'attachment_id' => $poster ? $program->poster_attachment_id : null,
             ]));
+
+            // Tell the students who are still registered (they see the message, link and poster).
+            VolunteerRegistration::query()
+                ->where('program_id', $program->getKey())
+                ->where('status', RegistrationStatus::Registered->value)
+                ->pluck('user_id')
+                ->each(fn (int $userId) => $this->notifications->notify($userId, 'volunteer_program_updated', [
+                    'entity_type' => 'volunteer_program',
+                    'entity_id' => $program->getKey(),
+                ]));
 
             return $program;
         }, $admin);

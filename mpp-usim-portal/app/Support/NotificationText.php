@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\AduanStatus;
 use App\Enums\ProposalStatus;
+use App\Models\User;
 use App\Models\UserNotification;
 
 /**
@@ -21,6 +22,7 @@ final class NotificationText
         return match ($n->type) {
             'proposal_submitted' => 'A new event proposal was submitted for review.',
             'proposal_resubmitted' => 'A revised event proposal was resubmitted (version '.($data['submission_version'] ?? '?').').',
+            'proposal_review_started' => 'The MPP started reviewing your event proposal.',
             'proposal_decided' => 'A decision was recorded on your event proposal: '.ProposalStatus::labelFor($status).'.',
             'proposal_document_added' => 'The MPP attached the approval document to your event proposal.',
             'letterhead_requested' => 'A new letterhead request is waiting to be processed.',
@@ -30,6 +32,10 @@ final class NotificationText
             'e_aduan_submitted' => 'A new E-Aduan report was submitted.',
             'e_aduan_status_changed' => 'Your E-Aduan report was updated to '.AduanStatus::labelFor($status).'.',
             'volunteer_registered' => 'Your volunteer registration was recorded.',
+            'volunteer_cancelled' => 'Your volunteer registration was cancelled and your place was released.',
+            'volunteer_program_updated' => 'The MPP updated the details of a volunteer program you registered for.',
+            'account_reactivated' => 'Your account is active again. You can sign in to the MPP USIM Portal.',
+            'account_role_changed' => 'Your account type was changed to '.(in_array($status, User::ROLES, true) ? User::roleLabel($status) : 'a new role').'. Please sign in again.',
             'account_verified' => 'Your account was verified. Welcome to the MPP USIM Portal.',
             default => 'You have a new update.',
         };

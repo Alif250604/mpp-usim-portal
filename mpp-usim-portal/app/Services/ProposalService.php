@@ -90,6 +90,7 @@ class ProposalService
                 'to_status' => ProposalStatus::UnderReview->value,
                 'submission_version' => $proposal->submission_version,
             ]);
+            $this->notifications->notify($proposal->user_id, 'proposal_review_started', $this->ref($proposal));
 
             return $proposal;
         });

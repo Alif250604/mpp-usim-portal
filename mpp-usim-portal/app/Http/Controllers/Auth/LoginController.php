@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendSignInAlert;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\DeviceSummary;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class LoginController extends Controller
 {
@@ -75,6 +79,7 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         AuditLogger::log($user, 'login', $user);
+        $this->queueSignInAlert($user, $request);
 
         // The remembered page may come from someone else who used this browser before
         // (found 17 Nov 2026: an Owner landed on an administrator page and saw "Access
@@ -84,6 +89,28 @@ class LoginController extends Controller
         return redirect()->to(
             is_string($intended) && $this->roleMayOpen($user, $intended) ? $intended : route('home')
         );
+    }
+
+    /** Sign-in confirmation e-mail. A mail or queue failure is logged and never blocks the sign-in. */
+    private function queueSignInAlert(User $user, Request $request): void
+    {
+        if (! config('portal.sign_in_alerts')) {
+            return;
+        }
+
+        try {
+            SendSignInAlert::dispatch(
+                $user->getKey(),
+                now()->toIso8601String(),
+                (string) $request->ip(),
+                DeviceSummary::from($request->userAgent()),
+            );
+        } catch (Throwable $e) {
+            Log::error('Sign-in e-mail could not be sent or queued.', [
+                'user_id' => $user->getKey(),
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /** True when $url is a GET page in this portal whose role:… rules all allow $user. */

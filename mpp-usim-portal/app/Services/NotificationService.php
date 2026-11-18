@@ -27,6 +27,7 @@ class NotificationService
     public const TYPES = [
         'proposal_submitted',     // to administrators
         'proposal_resubmitted',   // to administrators
+        'proposal_review_started', // to the submitting student
         'proposal_decided',       // to the submitting student
         'proposal_document_added', // to the submitting student (approval document attached later)
         'letterhead_requested',   // to administrators
@@ -34,7 +35,11 @@ class NotificationService
         'e_aduan_submitted',      // to administrators
         'e_aduan_status_changed', // to the submitting student
         'volunteer_registered',   // to the registering student
+        'volunteer_cancelled',    // to the student who cancelled
+        'volunteer_program_updated', // to the students still registered (message, group link or poster changed)
         'account_verified',       // to the verified user
+        'account_reactivated',    // to the user whose suspended account is active again
+        'account_role_changed',   // to the user whose role changed
     ];
 
     private const ALLOWED_DATA_KEYS = ['event', 'entity_type', 'entity_id', 'submission_version', 'status'];

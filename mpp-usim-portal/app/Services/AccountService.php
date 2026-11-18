@@ -109,6 +109,10 @@ class AccountService
                 'to_status' => $newStatus,
             ]);
 
+            if ($from === User::STATUS_SUSPENDED && $newStatus === User::STATUS_ACTIVE) {
+                $this->notifications->notify($user, 'account_reactivated', ['entity_type' => 'user', 'entity_id' => $user->getKey()]);
+            }
+
             return $user;
         });
     }
@@ -149,6 +153,7 @@ class AccountService
                 'from_role' => $from,
                 'to_role' => $newRole,
             ]);
+            $this->notifications->notify($user, 'account_role_changed', ['entity_type' => 'user', 'entity_id' => $user->getKey(), 'status' => $newRole]);
 
             return $user;
         });

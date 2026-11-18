@@ -94,6 +94,12 @@ return [
     */
     'email_notifications' => (bool) env('PORTAL_EMAIL_NOTIFICATIONS', true),
 
+    /*
+    | Sign-in confirmation e-mail after every successful sign-in, with the time, device and
+    | IP address (decided by the researcher, 18 Nov 2026). Queued like notification e-mails.
+    */
+    'sign_in_alerts' => (bool) env('PORTAL_SIGN_IN_ALERTS', true),
+
     'quota' => [
         'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB', 204800),
         'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB', 5242880),

@@ -5,6 +5,10 @@
 @php
     $isStudent = $user->role === \App\Models\User::ROLE_STUDENT;
     $pw = $errors->getBag('passwordForm');
+    // Password and delete forms stay folded until the user asks for them (20 Nov 2026),
+    // but reopen after a failed attempt so the error is visible.
+    $passwordOpen = $pw->any();
+    $deleteOpen = $errors->has('password') || $errors->has('confirm_delete');
 @endphp
 
 @section('content')
@@ -133,6 +137,11 @@
             <div class="card">
                 <div class="card-header">Password</div>
                 <div class="card-body">
+                    <p class="text-secondary mb-3">Change your password, or get a reset link if you have forgotten it.</p>
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#password-panel"
+                            aria-expanded="{{ $passwordOpen ? 'true' : 'false' }}" aria-controls="password-panel">Change password</button>
+                    <div class="collapse {{ $passwordOpen ? 'show' : '' }}" id="password-panel">
+                    <div class="border-top mt-3 pt-3">
                     <form method="POST" action="{{ route('account.password.update') }}" novalidate>
                         @csrf
                         @method('PUT')
@@ -153,7 +162,7 @@
                             <label for="new_password_confirmation" class="form-label">Confirm new password</label>
                             <input type="password" id="new_password_confirmation" name="password_confirmation" autocomplete="new-password" required class="form-control">
                         </div>
-                        <button type="submit" class="btn btn-outline-primary" data-loading-text="Changing…">Change password</button>
+                        <button type="submit" class="btn btn-primary" data-loading-text="Changing…">Save new password</button>
                     </form>
 
                     <hr>
@@ -163,6 +172,8 @@
                         <button type="submit" class="btn btn-link p-0"
                                 data-confirm="Send a password reset link to your e-mail and sign out now?">Send me a reset link</button>
                     </form>
+                    </div>
+                    </div>
                 </div>
             </div>
 
@@ -170,6 +181,11 @@
                 <div class="card border-danger mt-4">
                     <div class="card-header text-danger fw-semibold">Delete my account</div>
                     <div class="card-body">
+                        <p class="text-secondary mb-3">Permanently remove your account and personal details from the portal.</p>
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#delete-panel"
+                                aria-expanded="{{ $deleteOpen ? 'true' : 'false' }}" aria-controls="delete-panel">Delete account</button>
+                        <div class="collapse {{ $deleteOpen ? 'show' : '' }}" id="delete-panel">
+                        <div class="border-top mt-3 pt-3">
                         <p>Deleting your account:</p>
                         <ul>
                             <li>stops you signing in, straight away and on every device;</li>
@@ -221,6 +237,8 @@
                                     data-confirm="Delete your account now? You will be signed out and this cannot be undone."
                                     data-loading-text="Deleting…">Delete my account</button>
                         </form>
+                        </div>
+                        </div>
                     </div>
                 </div>
             @else

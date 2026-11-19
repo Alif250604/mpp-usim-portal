@@ -244,6 +244,24 @@ class StudentProfileAndFacultyTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action_performed' => 'password_changed']);
     }
 
+    public function test_password_and_delete_forms_stay_folded_until_asked_for_or_an_error(): void
+    {
+        $student = User::factory()->create();
+
+        $this->actingAs($student)->get(route('account.settings'))->assertOk()
+            ->assertSee('class="collapse " id="password-panel"', false)
+            ->assertSee('class="collapse " id="delete-panel"', false)
+            ->assertSee('data-bs-target="#password-panel"', false)
+            ->assertSee('data-bs-target="#delete-panel"', false);
+
+        $this->from(route('account.settings'))->put(route('account.password.update'), ['current_password' => 'Wrong-pass-1', 'password' => 'Baharu2026x', 'password_confirmation' => 'Baharu2026x']);
+        $this->get(route('account.settings'))->assertSee('class="collapse show" id="password-panel"', false)
+            ->assertSee('class="collapse " id="delete-panel"', false);
+
+        $this->from(route('account.settings'))->post(route('account.destroy'), ['password' => 'Wrong-pass-1']);
+        $this->get(route('account.settings'))->assertSee('class="collapse show" id="delete-panel"', false);
+    }
+
     public function test_forgot_password_from_settings_sends_a_link_and_signs_out(): void
     {
         Queue::fake();

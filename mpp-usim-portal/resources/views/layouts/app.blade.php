@@ -78,22 +78,33 @@
                             <span class="badge rounded-pill text-bg-warning nav-count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}<span class="visually-hidden"> unread</span></span>
                         @endif
                     </a>
-                    <div class="user-chip d-flex align-items-center gap-2 mb-2 mb-xl-0" title="{{ $authUser->loginIdentifier() }}">
-                        @include('partials.avatar', ['person' => $authUser, 'size' => 34])
-                        <div class="text-xl-end">
-                            <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
-                            <span class="d-block small">
-                                {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
+                    {{-- Account menu: the name opens Settings (19 Nov 2026). --}}
+                    <div class="dropdown user-menu mb-2 mb-xl-0">
+                        <button type="button" class="user-chip btn btn-link text-decoration-none d-flex align-items-center gap-2 p-0 dropdown-toggle {{ request()->routeIs('account.*') ? 'active' : '' }}"
+                                data-bs-toggle="dropdown" aria-expanded="false" title="{{ $authUser->loginIdentifier() }}">
+                            @include('partials.avatar', ['person' => $authUser, 'size' => 34])
+                            <span class="text-start text-xl-end">
+                                <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
+                                <span class="d-block small">
+                                    {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
+                                </span>
                             </span>
-                        </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-xl-end">
+                            <li><span class="dropdown-item-text small text-secondary">Signed in as {{ $authUser->loginIdentifier() }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item {{ request()->routeIs('account.*') ? 'active' : '' }}" href="{{ route('account.settings') }}"
+                                   @if (request()->routeIs('account.*')) aria-current="page" @endif>Settings</a>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">Sign out</button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
-                    <a href="{{ route('account.settings') }}"
-                       class="nav-link d-inline-block mb-2 mb-xl-0 {{ request()->routeIs('account.*') ? 'active' : '' }}"
-                       @if (request()->routeIs('account.*')) aria-current="page" @endif>Settings</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
-                    </form>
                 </div>
             </div>
         @endif

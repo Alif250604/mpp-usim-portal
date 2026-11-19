@@ -78,11 +78,14 @@
                             <span class="badge rounded-pill text-bg-warning nav-count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}<span class="visually-hidden"> unread</span></span>
                         @endif
                     </a>
-                    <div class="user-chip mb-2 mb-xl-0 text-xl-end" title="{{ $authUser->loginIdentifier() }}">
-                        <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
-                        <span class="d-block small">
-                            {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
-                        </span>
+                    <div class="user-chip d-flex align-items-center gap-2 mb-2 mb-xl-0" title="{{ $authUser->loginIdentifier() }}">
+                        @include('partials.avatar', ['person' => $authUser, 'size' => 34])
+                        <div class="text-xl-end">
+                            <span class="d-block fw-semibold">{{ $authUser->fullName() }}</span>
+                            <span class="d-block small">
+                                {{ \App\Models\User::roleLabel($authUser->role) }}<span class="d-xl-none"> · {{ $authUser->loginIdentifier() }}</span>
+                            </span>
+                        </div>
                     </div>
                     <a href="{{ route('account.settings') }}"
                        class="nav-link d-inline-block mb-2 mb-xl-0 {{ request()->routeIs('account.*') ? 'active' : '' }}"

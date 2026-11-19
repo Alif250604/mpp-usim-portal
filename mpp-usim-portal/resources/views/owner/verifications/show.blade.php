@@ -27,6 +27,12 @@
                         <dd class="col-sm-8"><strong>{{ \App\Models\User::roleLabel($user->role) }}</strong></dd>
                         <dt class="col-sm-4">Matric number</dt>
                         <dd class="col-sm-8">{{ $user->matric_no ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Faculty</dt>
+                        <dd class="col-sm-8">{{ $user->facultyName() ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Phone number</dt>
+                        <dd class="col-sm-8">{{ $user->phoneForDisplay() ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Profile picture</dt>
+                        <dd class="col-sm-8">@include('partials.avatar', ['person' => $user, 'size' => 56])</dd>
                         <dt class="col-sm-4">Email</dt>
                         <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
                         <dt class="col-sm-4">E-mail confirmed</dt>

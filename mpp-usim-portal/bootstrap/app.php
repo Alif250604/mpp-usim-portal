@@ -32,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureAccountIsActive::class,
             'verified.email' => \App\Http\Middleware\EnsureEmailIsVerified::class,
+            'profile.complete' => \App\Http\Middleware\EnsureStudentProfileIsComplete::class,
             'role' => EnsureUserHasRole::class,
         ]);
 

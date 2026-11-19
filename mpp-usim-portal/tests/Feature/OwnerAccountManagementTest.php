@@ -282,7 +282,7 @@ class OwnerAccountManagementTest extends TestCase
     public function test_audit_entries_never_contain_passwords(): void
     {
         $this->post('/register', [
-            'first_name' => 'Nur', 'last_name' => 'Iman', 'role' => 'student', 'matric_no' => '1239999',
+            'first_name' => 'Nur', 'last_name' => 'Iman', 'role' => 'student', 'faculty' => 'FST', 'phone_no' => '0123456789', 'matric_no' => '1239999',
             'email' => 'nur@raudah.usim.edu.my', 'password' => 'Secret123x', 'password_confirmation' => 'Secret123x',
         ]);
 

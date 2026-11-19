@@ -81,7 +81,16 @@
                         @if ($registration && $registration->status === \App\Enums\RegistrationStatus::Cancelled)
                             <div class="alert alert-secondary" role="status">You cancelled your registration on {{ $registration->updated_at->local()->format('d M Y, g:i A') }}. You can register again below.</div>
                         @endif
-                        <p class="small text-secondary">By registering you commit to the duties described. Places are confirmed only when your registration is saved.</p>
+                        <dl class="small border rounded p-2 mb-3 volunteer-registrant">
+                            <dt>You are registering as</dt>
+                            <dd class="mb-1">{{ auth()->user()->fullName() }} · {{ auth()->user()->matric_no }}</dd>
+                            <dt>Faculty</dt>
+                            <dd class="mb-1">{{ auth()->user()->facultyName() }}</dd>
+                            <dt>Phone number</dt>
+                            <dd class="mb-1">{{ auth()->user()->phoneForDisplay() }}</dd>
+                            <dd class="mb-0"><a href="{{ route('account.settings') }}">Wrong? Edit your profile</a></dd>
+                        </dl>
+                        <p class="small text-secondary">By registering you commit to the duties described. Places are confirmed only when your registration is saved. The MPP sees your name, matric number, faculty, email, phone number and picture.</p>
                         <form method="POST" action="{{ route('volunteer.register', $program) }}">
                             @csrf
                             <button type="submit" class="btn btn-primary w-100" data-loading-text="Registering…">Register as a volunteer</button>

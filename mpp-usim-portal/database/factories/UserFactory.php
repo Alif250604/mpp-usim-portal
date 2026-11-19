@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'matric_no' => (string) fake()->unique()->numerify('9######'),
+            'faculty' => fake()->randomElement(\App\Support\Faculty::codes()),
+            'phone_no' => '01'.fake()->numerify('########'),
             'email' => 'test.'.Str::lower(Str::random(10)).'@raudah.usim.edu.my',
             'password_hash' => self::$hash ??= Hash::make(self::plainPassword()),
             'role' => User::ROLE_STUDENT,

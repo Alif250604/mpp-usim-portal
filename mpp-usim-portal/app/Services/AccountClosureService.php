@@ -80,6 +80,7 @@ class AccountClosureService
             /** @var User $user */
             $user = User::whereKey($student->getKey())->lockForUpdate()->firstOrFail();
             $id = $user->getKey();
+            $oldPhoto = $user->profile_photo_path;
 
             $user->forceFill([
                 'first_name' => 'Deleted',
@@ -88,6 +89,8 @@ class AccountClosureService
                 // Students keep a non-empty matric (ck_users_student_matric); this can never match
                 // a real 7-digit matric number, so the person can register again later.
                 'matric_no' => "RELEASED-{$id}",
+                'phone_no' => null,
+                'profile_photo_path' => null,
                 'password_hash' => Str::random(64),
                 'remember_token' => null,
                 'status' => User::STATUS_SUSPENDED,
@@ -95,6 +98,11 @@ class AccountClosureService
             ])->save();
 
             DB::table('sessions')->where('user_id', $id)->delete();
+
+            // The picture is personal data with no record value: remove the file once committed.
+            if ($oldPhoto !== null) {
+                DB::afterCommit(fn () => app(\App\Services\Files\AttachmentService::class)->disk()->delete($oldPhoto));
+            }
             DB::table('password_reset_tokens')->where('email', $student->email)->delete();
 
             // No name, matric or e-mail in the audit details.

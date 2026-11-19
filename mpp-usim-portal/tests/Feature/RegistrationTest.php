@@ -17,6 +17,8 @@ class RegistrationTest extends TestCase
             'first_name' => 'Aisyah',
             'last_name' => 'Rahman',
             'role' => 'student',
+            'faculty' => 'FSU',
+            'phone_no' => '012-345 6789',
             'matric_no' => '1234567',
             'email' => 'aisyah@raudah.usim.edu.my',
             'password' => 'Secret123',

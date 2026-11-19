@@ -35,7 +35,7 @@ class ImpersonatedRegistrationTest extends TestCase
     private function register(string $first, string $password)
     {
         return $this->post(route('register.store'), [
-            'first_name' => $first, 'last_name' => 'Binti Test', 'role' => 'student',
+            'first_name' => $first, 'last_name' => 'Binti Test', 'role' => 'student', 'faculty' => 'FST', 'phone_no' => '0123456789',
             'matric_no' => self::MATRIC, 'email' => self::EMAIL,
             'password' => $password, 'password_confirmation' => $password,
         ]);

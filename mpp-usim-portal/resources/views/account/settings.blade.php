@@ -2,48 +2,178 @@
 
 @section('title', 'Account settings')
 
+@php
+    $isStudent = $user->role === \App\Models\User::ROLE_STUDENT;
+    $pw = $errors->getBag('passwordForm');
+@endphp
+
 @section('content')
     <h1 class="h3 page-title mb-4">Account settings</h1>
 
     <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card">
-                <div class="card-header">Your account</div>
-                <div class="card-body">
-                    <dl class="row mb-0">
-                        <dt class="col-sm-4">Name</dt>
-                        <dd class="col-sm-8">{{ $user->fullName() }}</dd>
-                        <dt class="col-sm-4">Account type</dt>
-                        <dd class="col-sm-8">{{ \App\Models\User::roleLabel($user->role) }}</dd>
-                        @if ($user->matric_no)
-                            <dt class="col-sm-4">Matric number</dt>
-                            <dd class="col-sm-8">{{ $user->matric_no }}</dd>
+        <div class="col-lg-7">
+            @if ($isStudent)
+                <div class="card {{ $user->profileIncomplete() ? 'border-warning' : '' }}">
+                    <div class="card-header">My profile</div>
+                    <div class="card-body">
+                        @if ($user->profileIncomplete())
+                            <p class="text-warning-emphasis fw-semibold">Complete your profile (faculty and phone number) to continue using the portal.</p>
                         @endif
-                        <dt class="col-sm-4">Email</dt>
-                        <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
-                        <dt class="col-sm-4">Member since</dt>
-                        <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y') }}</dd>
-                    </dl>
-                </div>
-            </div>
 
-            <div class="card mt-4">
-                <div class="card-header">Password</div>
-                <div class="card-body">
-                    <p class="mb-0">To change your password, sign out and use <strong>Forgot password?</strong> on the sign-in page. A link is sent to your USIM email.</p>
+                        <form method="POST" action="{{ route('account.profile.update') }}" enctype="multipart/form-data" novalidate>
+                            @csrf
+                            @method('PUT')
+
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                @include('partials.avatar', ['person' => $user, 'size' => 72])
+                                <div class="flex-grow-1">
+                                    <label for="photo" class="form-label mb-1">Profile picture <span class="text-secondary fw-normal">(optional)</span></label>
+                                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
+                                           class="form-control @error('photo') is-invalid @enderror" aria-describedby="photo-help">
+                                    <div id="photo-help" class="form-text">JPG, PNG or WebP, up to 2 MB. Only you and the MPP can see it.</div>
+                                    @error('photo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    @if ($user->profile_photo_path)
+                                        <div class="form-check mt-1">
+                                            <input class="form-check-input" type="checkbox" value="1" id="remove_photo" name="remove_photo">
+                                            <label class="form-check-label" for="remove_photo">Remove my picture</label>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label for="first_name" class="form-label">First name</label>
+                                    <input type="text" id="first_name" name="first_name" value="{{ old('first_name', $user->first_name) }}"
+                                           class="form-control @error('first_name') is-invalid @enderror" autocomplete="given-name" maxlength="150" required>
+                                    @error('first_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-sm-6">
+                                    <label for="last_name" class="form-label">Last name <span class="text-secondary fw-normal">(optional)</span></label>
+                                    <input type="text" id="last_name" name="last_name" value="{{ old('last_name', $user->last_name) }}"
+                                           class="form-control @error('last_name') is-invalid @enderror" autocomplete="family-name" maxlength="150">
+                                    @error('last_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="matric_no_view" class="form-label">Matric number</label>
+                                <input type="text" id="matric_no_view" value="{{ $user->matric_no }}" class="form-control" readonly aria-describedby="matric-locked">
+                                <div id="matric-locked" class="form-text">You sign in with your matric number, so it cannot be changed here. Ask the MPP if it is wrong.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="faculty" class="form-label">Faculty</label>
+                                <select id="faculty" name="faculty" class="form-select @error('faculty') is-invalid @enderror" required>
+                                    <option value="">Choose your faculty…</option>
+                                    @foreach (\App\Support\Faculty::ALL as $code => $name)
+                                        <option value="{{ $code }}" @selected(old('faculty', $user->faculty) === $code)>{{ $name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('faculty') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email address</label>
+                                <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}"
+                                       class="form-control @error('email') is-invalid @enderror" autocomplete="email" maxlength="254" required
+                                       aria-describedby="email-help">
+                                <div id="email-help" class="form-text">Your USIM email. If you change it, we send a confirmation link to the new address and you must open it before using the portal again.</div>
+                                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone_no" class="form-label">Phone number</label>
+                                <input type="tel" id="phone_no" name="phone_no" value="{{ old('phone_no', $user->phoneForDisplay()) }}"
+                                       class="form-control @error('phone_no') is-invalid @enderror" autocomplete="tel" inputmode="tel" maxlength="20" required
+                                       aria-describedby="phone-help">
+                                <div id="phone-help" class="form-text">Malaysian mobile number, for example 012-345 6789. The MPP may use it to contact you about your requests and volunteer duties.</div>
+                                @error('phone_no') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="current_password_profile" class="form-label">Current password <span class="text-secondary fw-normal">(only needed to change your email)</span></label>
+                                <input type="password" id="current_password_profile" name="current_password" autocomplete="current-password"
+                                       class="form-control @error('current_password') is-invalid @enderror">
+                                @error('current_password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" data-loading-text="Saving…">Save profile</button>
+                        </form>
+                    </div>
                 </div>
-            </div>
+            @else
+                <div class="card">
+                    <div class="card-header">Your account</div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Name</dt>
+                            <dd class="col-sm-8">{{ $user->fullName() }}</dd>
+                            <dt class="col-sm-4">Account type</dt>
+                            <dd class="col-sm-8">{{ \App\Models\User::roleLabel($user->role) }}</dd>
+                            @if ($user->matric_no)
+                                <dt class="col-sm-4">Matric number</dt>
+                                <dd class="col-sm-8">{{ $user->matric_no }}</dd>
+                            @endif
+                            @if ($user->faculty)
+                                <dt class="col-sm-4">Faculty</dt>
+                                <dd class="col-sm-8">{{ $user->facultyName() }}</dd>
+                            @endif
+                            <dt class="col-sm-4">Email</dt>
+                            <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
+                            <dt class="col-sm-4">Member since</dt>
+                            <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y') }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            @endif
         </div>
 
-        <div class="col-lg-6">
-            @if ($user->role === \App\Models\User::ROLE_STUDENT)
-                <div class="card border-danger">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Password</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('account.password.update') }}" novalidate>
+                        @csrf
+                        @method('PUT')
+                        <div class="mb-3">
+                            <label for="current_password" class="form-label">Current password</label>
+                            <input type="password" id="current_password" name="current_password" autocomplete="current-password" required
+                                   class="form-control {{ $pw->has('current_password') ? 'is-invalid' : '' }}">
+                            @if ($pw->has('current_password')) <div class="invalid-feedback">{{ $pw->first('current_password') }}</div> @endif
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_password" class="form-label">New password</label>
+                            <input type="password" id="new_password" name="password" autocomplete="new-password" required aria-describedby="new-password-help"
+                                   class="form-control {{ $pw->has('password') ? 'is-invalid' : '' }}">
+                            <div id="new-password-help" class="form-text">At least 8 characters, including letters and numbers.</div>
+                            @if ($pw->has('password')) <div class="invalid-feedback">{{ $pw->first('password') }}</div> @endif
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_password_confirmation" class="form-label">Confirm new password</label>
+                            <input type="password" id="new_password_confirmation" name="password_confirmation" autocomplete="new-password" required class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary" data-loading-text="Changing…">Change password</button>
+                    </form>
+
+                    <hr>
+                    <p class="mb-2"><strong>Forgot your password?</strong> We e-mail a reset link to {{ $user->email }} and sign you out so you can use it.</p>
+                    <form method="POST" action="{{ route('account.password.forgot') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-link p-0"
+                                data-confirm="Send a password reset link to your e-mail and sign out now?">Send me a reset link</button>
+                    </form>
+                </div>
+            </div>
+
+            @if ($isStudent)
+                <div class="card border-danger mt-4">
                     <div class="card-header text-danger fw-semibold">Delete my account</div>
                     <div class="card-body">
                         <p>Deleting your account:</p>
                         <ul>
                             <li>stops you signing in, straight away and on every device;</li>
-                            <li>removes your name, matric number and email from the portal;</li>
+                            <li>removes your name, matric number, email, phone number and picture from the portal;</li>
                             <li>cancels your upcoming volunteer registrations, so the places go to others.</li>
                         </ul>
                         <p>
@@ -94,7 +224,7 @@
                     </div>
                 </div>
             @else
-                <div class="card">
+                <div class="card mt-4">
                     <div class="card-header">Closing this account</div>
                     <div class="card-body">
                         <p class="mb-0">

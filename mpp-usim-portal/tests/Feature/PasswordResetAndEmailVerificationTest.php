@@ -179,7 +179,7 @@ class PasswordResetAndEmailVerificationTest extends TestCase
     private function registerStudent(): User
     {
         $this->post('/register', [
-            'first_name' => 'Aisyah', 'last_name' => 'Rahman', 'role' => 'student', 'matric_no' => '1234567',
+            'first_name' => 'Aisyah', 'last_name' => 'Rahman', 'role' => 'student', 'faculty' => 'FST', 'phone_no' => '0123456789', 'matric_no' => '1234567',
             'email' => 'aisyah@raudah.usim.edu.my', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
         ])->assertRedirect(route('verification.notice'));
 

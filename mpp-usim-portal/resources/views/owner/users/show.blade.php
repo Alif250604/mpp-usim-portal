@@ -27,6 +27,12 @@
                         <dd class="col-sm-8">@include('partials.status-badge', ['status' => $user->status])</dd>
                         <dt class="col-sm-4">Matric number</dt>
                         <dd class="col-sm-8">{{ $user->matric_no ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Faculty</dt>
+                        <dd class="col-sm-8">{{ $user->facultyName() ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Phone number</dt>
+                        <dd class="col-sm-8">{{ $user->phoneForDisplay() ?? 'Not provided' }}</dd>
+                        <dt class="col-sm-4">Profile picture</dt>
+                        <dd class="col-sm-8">@include('partials.avatar', ['person' => $user, 'size' => 56])</dd>
                         <dt class="col-sm-4">Verified by</dt>
                         <dd class="col-sm-8">{{ $user->verifier?->fullName() ?? '—' }}{{ $user->verified_at ? ' on '.$user->verified_at->local()->format('d M Y, g:i A') : '' }}</dd>
                         <dt class="col-sm-4">Email</dt>

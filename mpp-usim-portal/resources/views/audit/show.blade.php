@@ -57,7 +57,7 @@
                     @else
                         <ul class="list-unstyled mb-0">
                             @foreach ($log->details as $key => $value)
-                                <li><span class="text-secondary">{{ str_replace('_', ' ', $key) }}:</span> {{ is_scalar($value) ? $value : json_encode($value) }}</li>
+                                <li><span class="text-secondary">{{ str_replace('_', ' ', $key) }}:</span> {{ is_scalar($value) ? $value : (is_array($value) && array_is_list($value) ? str_replace('_', ' ', implode(', ', $value)) : json_encode($value)) }}</li>
                             @endforeach
                         </ul>
                     @endif

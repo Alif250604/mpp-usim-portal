@@ -139,6 +139,16 @@ return [
         ],
         // Poster image of a volunteer program or an announcement (decided by the researcher,
         // 17 Nov 2026). Images only, shown inline; never SVG (it can carry script).
+        // Optional student profile picture (decided by the researcher, 19 Nov 2026).
+        'avatar' => [
+            'mimes' => [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+            ],
+            'max_kb' => 2048,
+            'max_files' => 1,
+        ],
         'poster' => [
             'mimes' => [
                 'image/jpeg' => 'jpg',

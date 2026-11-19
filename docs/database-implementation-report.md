@@ -181,6 +181,12 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - **19 Nov 2026, student account deletion decided by the researcher:** forward migration `2026_11_19_000100` adds `users.closed_at` (DATETIME, nullable): when a student deleted their own account.
   - Deleting never removes the `users` row. It anonymises it (name "Deleted student", placeholder matric and e-mail as for an Owner release, random password), sets status `suspended` and `closed_at`, so every foreign key from proposals, reports, registrations, attachments, notifications and audit logs stays valid.
   - Upcoming `volunteer_registrations` of that student are set to `cancelled`; nothing else changes.
+- **19 Nov 2026, student faculty and profile editing decided by the researcher:** forward migration `2026_11_19_000200` adds `users.faculty` (VARCHAR(10), nullable, after `matric_no`): a code from `App\Support\Faculty` (FPQS, FSU, FKP, FEM, FST, FPSK, FPBU, FPg, FKAB, DQ, TAMHIDI).
+  - Required for new student registrations, optional for MPP Administrator requests, NULL for the System Owner. The allowed codes are checked in the application, not by a database ENUM, so the list can change without a migration.
+  - Existing rows were not backfilled (no faculty is guessed); a student with NULL faculty is asked to choose one at the next sign-in. `down()` refuses while any faculty is recorded.
+- **19 Nov 2026, full student biodata decided by the researcher:** forward migration `2026_11_19_000300` adds `users.phone_no` (VARCHAR(20), nullable, normalised Malaysian mobile number such as 0123456789) and `users.profile_photo_path` (VARCHAR(255), nullable, a server-generated path on the private disk under `avatar/`).
+  - Phone is required for new student registrations (application rule); existing students add it at the next sign-in. The picture is optional and is not an `attachments` row: it belongs to the person, not to a record, so it is replaced and deleted with the profile.
+  - When a student deletes their account both columns are set to NULL and the picture file is removed. `down()` refuses while any phone number or picture is recorded.
   - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
   - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
 

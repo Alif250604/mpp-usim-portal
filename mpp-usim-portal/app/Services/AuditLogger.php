@@ -42,6 +42,8 @@ class AuditLogger
         'priority', 'from_priority', 'to_priority', 'reason_code',
         'program_id', 'entity_type', 'entity_id', 'attachment_id', 'poster',
         'via', 'ip',
+        // Names of the profile fields a student changed (never their values), 19 Nov 2026.
+        'fields',
     ];
 
     /**

@@ -54,13 +54,20 @@ Route::get('/verify-email/{user}/{hash}', [EmailVerificationController::class, '
 Route::post('/verify-email/resend', [EmailVerificationController::class, 'resend'])
     ->middleware('throttle:3,10')->name('verification.resend');
 
-Route::middleware(['auth', 'active', 'verified.email'])->group(function () {
+Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/home', [HomeController::class, 'redirect'])->name('home');
 
     // Account settings (every role); students can delete their own account (19 Nov 2026).
     Route::get('/account', [AccountSettingsController::class, 'show'])->name('account.settings');
+    Route::put('/account/profile', [AccountSettingsController::class, 'updateProfile'])
+        ->middleware('throttle:20,1')->name('account.profile.update');
+    Route::put('/account/password', [AccountSettingsController::class, 'updatePassword'])
+        ->middleware('throttle:5,1')->name('account.password.update');
+    Route::post('/account/password/forgot', [AccountSettingsController::class, 'forgotPassword'])
+        ->middleware('throttle:3,10')->name('account.password.forgot');
+    Route::get('/account/photo/{user}', [AccountSettingsController::class, 'photo'])->name('account.photo');
     Route::post('/account/delete', [AccountSettingsController::class, 'destroy'])
         ->middleware('throttle:5,1')->name('account.destroy');
 

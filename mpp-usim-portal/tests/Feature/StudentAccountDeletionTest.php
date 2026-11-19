@@ -130,7 +130,7 @@ class StudentAccountDeletionTest extends TestCase
         $this->deleteAccount();
 
         $this->post('/register', [
-            'first_name' => 'Aisyah', 'role' => 'student', 'matric_no' => '1234567', 'email' => 'aisyah@raudah.usim.edu.my',
+            'first_name' => 'Aisyah', 'role' => 'student', 'faculty' => 'FST', 'phone_no' => '0123456789', 'matric_no' => '1234567', 'email' => 'aisyah@raudah.usim.edu.my',
             'password' => 'Baharu2026x', 'password_confirmation' => 'Baharu2026x',
         ])->assertSessionHasNoErrors()->assertRedirect(route('verification.notice'));
 

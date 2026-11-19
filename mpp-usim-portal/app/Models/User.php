@@ -58,6 +58,11 @@ class User extends Authenticatable implements CanResetPassword
 
     public const MATRIC_RULE = 'digits:7';
 
+    /** Malaysian mobile numbers after normalisePhone(): 01 + 8 or 9 digits (19 Nov 2026). */
+    public const PHONE_RULE = 'regex:/^01[0-9]{8,9}$/';
+
+    public const PHONE_RULE_MESSAGE = 'Enter a Malaysian mobile number, for example 012-345 6789.';
+
     public const MATRIC_RULE_MESSAGE = 'The matric number must be exactly 7 digits, for example 1234567.';
 
     protected $primaryKey = 'user_id';
@@ -73,6 +78,8 @@ class User extends Authenticatable implements CanResetPassword
         'first_name',
         'last_name',
         'matric_no',
+        'faculty',
+        'phone_no',
         'email',
         'password_hash',
     ];
@@ -105,6 +112,22 @@ class User extends Authenticatable implements CanResetPassword
         $this->attributes['email'] = self::normaliseEmail($value);
     }
 
+    /** "+60 12-345 6789", "012 345 6789" and "60123456789" all become "0123456789". */
+    public static function normalisePhone(?string $value): ?string
+    {
+        $digits = preg_replace('/[\s\-().]/', '', trim((string) $value));
+        if ($digits === '') {
+            return null;
+        }
+        if (str_starts_with($digits, '+60')) {
+            $digits = '0'.substr($digits, 3);
+        } elseif (str_starts_with($digits, '601')) {
+            $digits = '0'.substr($digits, 2);
+        }
+
+        return $digits;
+    }
+
     public static function normaliseEmail(string $value): string
     {
         return mb_strtolower(trim($value));
@@ -122,6 +145,37 @@ class User extends Authenticatable implements CanResetPassword
         return str_contains($identifier, '@')
             ? self::query()->where('email', self::normaliseEmail($identifier))->first()
             : self::query()->where('matric_no', $identifier)->first();
+    }
+
+    /** Faculty name for display (App\Support\Faculty), or null when none is recorded. */
+    public function facultyName(): ?string
+    {
+        return \App\Support\Faculty::name($this->faculty);
+    }
+
+    /** A student account made before 19 Nov 2026 must still add its faculty and phone number. */
+    public function profileIncomplete(): bool
+    {
+        return $this->role === self::ROLE_STUDENT && $this->closed_at === null
+            && ($this->faculty === null || $this->phone_no === null);
+    }
+
+    /** Shown as 012-345 6789 (or 011-2345 6789). */
+    public function phoneForDisplay(): ?string
+    {
+        $p = $this->phone_no;
+        if ($p === null || ! preg_match('/^01[0-9]{8,9}$/', $p)) {
+            return $p;
+        }
+
+        return substr($p, 0, 3).'-'.substr($p, 3, strlen($p) - 7).' '.substr($p, -4);
+    }
+
+    public function initials(): string
+    {
+        $parts = preg_split('/\s+/', trim($this->first_name.' '.$this->last_name)) ?: [];
+
+        return mb_strtoupper(implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice($parts, 0, 2)))) ?: '?';
     }
 
     // ---- Relationships ---------------------------------------------------

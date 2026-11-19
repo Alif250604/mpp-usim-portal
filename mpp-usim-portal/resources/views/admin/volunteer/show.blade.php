@@ -37,6 +37,8 @@
                                 <th scope="col">#</th>
                                 <th scope="col">Name</th>
                                 <th scope="col">Matric number</th>
+                                <th scope="col">Faculty</th>
+                                <th scope="col">Phone</th>
                                 <th scope="col">Email</th>
                                 <th scope="col">Registered</th>
                                 <th scope="col">Status</th>
@@ -46,8 +48,10 @@
                             @foreach ($registrations as $i => $reg)
                                 <tr>
                                     <td data-label="#">{{ $i + 1 }}</td>
-                                    <td data-label="Name" class="fw-semibold">{{ $reg->user->fullName() }}</td>
+                                    <td data-label="Name" class="fw-semibold"><span class="d-inline-flex align-items-center gap-2">@include('partials.avatar', ['person' => $reg->user, 'size' => 28]){{ $reg->user->fullName() }}</span></td>
                                     <td data-label="Matric number">{{ $reg->user->matric_no ?? '—' }}</td>
+                                    <td data-label="Faculty">{{ $reg->user->faculty ?? '—' }}</td>
+                                    <td data-label="Phone" class="text-nowrap">{{ $reg->user->phoneForDisplay() ?? '—' }}</td>
                                     <td data-label="Email" class="text-break">{{ $reg->user->email }}</td>
                                     <td data-label="Registered">{{ $reg->registered_at->local()->format('d M Y, g:i A') }}</td>
                                     <td data-label="Status">{{ $reg->status->label() }}</td>

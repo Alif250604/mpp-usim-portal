@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · MPP USIM Portal</title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 <body>
 <main id="main" class="container py-4 py-md-5">

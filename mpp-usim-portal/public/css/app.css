@@ -1,20 +1,75 @@
-/* MPP USIM Portal - navy and gold identity (thesis 4.6.1) */
+/* MPP USIM Portal - navy and gold identity (thesis 4.6.1), refined 20 Nov 2026 with a dark mode */
 :root {
     --mpp-navy: #0b2a4a;
     --mpp-navy-dark: #071d34;
-    --mpp-gold: #c9a227;
+    --mpp-navy-700: #1d4471;
+    --mpp-navy-50: #eef3f9;
+    --mpp-gold: #c9a227;          /* decoration on navy only (6:1 there, too faint on white) */
+    --mpp-gold-700: #8a6d0f;      /* gold that must be seen on white: 4.9:1 */
     --mpp-gold-light: #f3e7bf;
     --mpp-bg: #f5f6f8;
+    --mpp-text: #1f2933;
+    --mpp-muted: #52606d;
+    --mpp-border: #dde2e8;
+    --mpp-heading: #0b2a4a;
+    --mpp-surface-muted: #f1f3f5;
+    --mpp-unread-bg: #fffdf5;
+    --mpp-action: #0b2a4a;        /* primary buttons */
+    --mpp-action-hover: #071d34;
+    --mpp-action-text: #0b2a4a;   /* outline buttons and links */
+    --mpp-focus: #8a6d0f;
+    --mpp-shadow: 0 1px 2px rgba(11, 42, 74, .06), 0 2px 8px rgba(11, 42, 74, .05);
+    /* Faint eight-point star (Islamic geometric motif) for the navy brand areas only. */
+    --mpp-pattern: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3e%3cg fill='none' stroke='%23c9a227' stroke-opacity='.13' stroke-width='1'%3e%3crect x='12' y='12' width='24' height='24'/%3e%3cpath d='M24 7 41 24 24 41 7 24Z'/%3e%3c/g%3e%3c/svg%3e");
+
     --bs-primary: #0b2a4a;
     --bs-primary-rgb: 11, 42, 74;
     --bs-link-color: #0b2a4a;
     --bs-link-color-rgb: 11, 42, 74;
     --bs-link-hover-color: #071d34;
+    --bs-link-hover-color-rgb: 7, 29, 52;
+    --bs-body-bg: #f5f6f8;
+    --bs-body-color: #1f2933;
+    --bs-border-color: #dde2e8;
+    --bs-border-radius: .5rem;
+    --bs-border-radius-lg: .75rem;
+}
+
+/* Dark mode follows the device setting (js/theme.js sets data-bs-theme before the page draws). */
+[data-bs-theme="dark"] {
+    --mpp-gold: #d9b647;
+    --mpp-gold-700: #d9b647;
+    --mpp-gold-light: #f3e7bf;
+    --mpp-navy-50: #16304d;
+    --mpp-bg: #0b1622;
+    --mpp-text: #e6edf5;
+    --mpp-muted: #a7b4c2;
+    --mpp-border: #24384f;
+    --mpp-heading: #dbe7f5;
+    --mpp-surface-muted: #162a42;
+    --mpp-unread-bg: #1d2a33;
+    --mpp-action: #3a6ea5;        /* white text on it: 5.3:1 */
+    --mpp-action-hover: #2f5c8b;
+    --mpp-action-text: #8fb8e6;
+    --mpp-focus: #d9b647;
+    --mpp-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+
+    --bs-primary: #3a6ea5;
+    --bs-primary-rgb: 58, 110, 165;
+    --bs-link-color: #8fb8e6;
+    --bs-link-color-rgb: 143, 184, 230;
+    --bs-link-hover-color: #b7d2f0;
+    --bs-link-hover-color-rgb: 183, 210, 240;
+    --bs-body-bg: #0b1622;
+    --bs-body-color: #e6edf5;
+    --bs-border-color: #24384f;
+    --bs-secondary-color: #a7b4c2;
+    color-scheme: dark;
 }
 
 body {
     background: var(--mpp-bg);
-    color: #1f2933;
+    color: var(--mpp-text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -23,40 +78,54 @@ body {
 main { flex: 1 0 auto; }
 
 .btn-primary {
-    --bs-btn-bg: var(--mpp-navy);
-    --bs-btn-border-color: var(--mpp-navy);
-    --bs-btn-hover-bg: var(--mpp-navy-dark);
-    --bs-btn-hover-border-color: var(--mpp-navy-dark);
-    --bs-btn-active-bg: var(--mpp-navy-dark);
+    --bs-btn-bg: var(--mpp-action);
+    --bs-btn-border-color: var(--mpp-action);
+    --bs-btn-hover-bg: var(--mpp-action-hover);
+    --bs-btn-hover-border-color: var(--mpp-action-hover);
+    --bs-btn-active-bg: var(--mpp-action-hover);
+    --bs-btn-active-border-color: var(--mpp-action-hover);
     --bs-btn-disabled-bg: #50657c;
     --bs-btn-disabled-border-color: #50657c;
 }
 
 .btn-outline-primary {
-    --bs-btn-color: var(--mpp-navy);
-    --bs-btn-border-color: var(--mpp-navy);
-    --bs-btn-hover-bg: var(--mpp-navy);
-    --bs-btn-hover-border-color: var(--mpp-navy);
-    --bs-btn-active-bg: var(--mpp-navy-dark);
+    --bs-btn-color: var(--mpp-action-text);
+    --bs-btn-border-color: var(--mpp-action-text);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--mpp-action);
+    --bs-btn-hover-border-color: var(--mpp-action);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--mpp-action-hover);
+    --bs-btn-active-border-color: var(--mpp-action-hover);
+}
+
+/* A small press, never for people who ask for less motion. */
+.btn { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
+.btn:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:active { transform: none; }
 }
 
 .nav-pills {
-    --bs-nav-pills-link-active-bg: var(--mpp-navy);
-    --bs-nav-link-color: var(--mpp-navy);
-    --bs-nav-link-hover-color: var(--mpp-navy-dark);
+    --bs-nav-pills-link-active-bg: var(--mpp-action);
+    --bs-nav-link-color: var(--mpp-action-text);
+    --bs-nav-link-hover-color: var(--mpp-action-hover);
 }
+[data-bs-theme="dark"] .nav-pills { --bs-nav-link-hover-color: #b7d2f0; }
 
-/* Visible keyboard focus everywhere */
+/* Visible keyboard focus everywhere (dark gold: 3:1 or more on white and on the grey page). */
 a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
-    outline: 3px solid var(--mpp-gold);
+    outline: 3px solid var(--mpp-focus);
     outline-offset: 2px;
     box-shadow: none;
 }
 
 .navbar-mpp {
-    background: var(--mpp-navy);
+    background: var(--mpp-pattern) var(--mpp-navy);
     border-bottom: 4px solid var(--mpp-gold);
 }
+[data-bs-theme="dark"] .navbar-mpp, [data-bs-theme="dark"] .auth-brand { background-color: var(--mpp-navy-dark); }
 .navbar-mpp .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .02em; }
 .navbar-mpp .navbar-brand { gap: .6rem; }
 /* Official MPP USIM logo on a white badge: its lettering is navy and black, so it needs a light background. */
@@ -71,6 +140,8 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .navbar-mpp .nav-link { color: rgba(255,255,255,.88); padding-top: .6rem; padding-bottom: .6rem; }
 .navbar-mpp .nav-link:hover { color: #fff; }
 .navbar-mpp .nav-link.active { color: #fff; font-weight: 600; box-shadow: inset 0 -3px 0 var(--mpp-gold); }
+/* Focus on navy: the bright gold reads well there. */
+.navbar-mpp a:focus-visible, .navbar-mpp .btn:focus-visible { outline-color: var(--mpp-gold); }
 .navbar-mpp .navbar-toggler { border-color: rgba(255,255,255,.6); color: #fff; }
 .navbar-mpp .navbar-toggler-icon {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255,255,255,0.9%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
@@ -80,20 +151,46 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 
 .auth-shell { max-width: 30rem; }
 .auth-brand {
-    background: var(--mpp-navy); color: #fff;
+    background: var(--mpp-pattern) var(--mpp-navy); color: #fff;
     border-bottom: 4px solid var(--mpp-gold);
-    border-radius: .5rem .5rem 0 0;
+    border-radius: var(--bs-border-radius-lg) var(--bs-border-radius-lg) 0 0;
 }
 
-.page-title { color: var(--mpp-navy); font-weight: 700; }
+.page-title { color: var(--mpp-heading); font-weight: 700; }
 
-.card { border: 1px solid #dde2e8; }
-.card-header { background: #fff; font-weight: 600; }
+.card {
+    --bs-card-border-color: var(--mpp-border);
+    --bs-card-border-radius: var(--bs-border-radius-lg);
+    --bs-card-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
+    --bs-card-cap-bg: var(--mpp-navy-50);
+    box-shadow: var(--mpp-shadow);
+}
+[data-bs-theme="dark"] .card { --bs-card-bg: #12233a; }
+/* Bootstrap 5.3.0 keeps .text-secondary at #6c757d in dark mode (about 3.4:1 on dark cards). */
+[data-bs-theme="dark"] .text-secondary { color: var(--mpp-muted) !important; }
+.card-header { font-weight: 600; color: var(--mpp-heading); }
 
-.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--mpp-navy); }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--mpp-heading); }
 
 .module-tile { height: 100%; }
-.module-tile.is-unavailable { background: #f0f2f5; }
+.module-tile.is-unavailable { background: var(--mpp-surface-muted); box-shadow: none; }
+
+/* Lobby cards on the admin dashboard and student home (20 Nov 2026): the whole card is the link (Bootstrap stretched-link). */
+.dash-tile { transition: box-shadow .15s ease, transform .15s ease; }
+.dash-tile:hover { box-shadow: 0 0 0 2px var(--mpp-gold), var(--mpp-shadow); transform: translateY(-2px); }
+.dash-tile:focus-within { box-shadow: 0 0 0 3px var(--mpp-focus), var(--mpp-shadow); }
+.dash-tile .btn:focus-visible { outline: none; }  /* the card's ring shows focus instead */
+@media (prefers-reduced-motion: reduce) {
+    .dash-tile { transition: none; }
+    .dash-tile:hover { transform: none; }
+}
+.dash-tile .tile-label { color: var(--mpp-muted); font-weight: 600; }
+.dash-tile .tile-label .icon { color: var(--mpp-heading); }
+.dash-tile .stat-value { font-size: 2.25rem; line-height: 1.1; }
+/* Waiting work: a gold edge on the left (follows the rounded corner), plus the filled button and the number. */
+.dash-tile.is-waiting { box-shadow: inset 4px 0 0 var(--mpp-gold), var(--mpp-shadow); }
+.dash-tile.is-waiting:hover { box-shadow: inset 4px 0 0 var(--mpp-gold), 0 0 0 2px var(--mpp-gold), var(--mpp-shadow); }
+.dash-tile.is-waiting:focus-within { box-shadow: inset 4px 0 0 var(--mpp-gold), 0 0 0 3px var(--mpp-focus), var(--mpp-shadow); }
 
 /* Status labels always carry text, never colour alone */
 .status-badge { font-size: .8rem; font-weight: 600; padding: .35em .65em; }
@@ -102,24 +199,26 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .btn-sm { min-height: 36px; }
 
 .table > :not(caption) > * > * { vertical-align: middle; }
+/* Table headings (.table-light in the views) match the card headers, in light and dark mode. */
+.table-light { --bs-table-color: var(--mpp-heading); --bs-table-bg: var(--mpp-navy-50); --bs-table-border-color: var(--mpp-border); }
 
 /* Readable rows on phones: stack table cells with their labels */
 @media (max-width: 767.98px) {
     .table-stack thead { display: none; }
-    .table-stack tr { display: block; border-bottom: 1px solid #dde2e8; padding: .5rem 0; }
+    .table-stack tr { display: block; border-bottom: 1px solid var(--mpp-border); padding: .5rem 0; }
     .table-stack td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .25rem .75rem; }
-    .table-stack td::before { content: attr(data-label); font-weight: 600; color: #52606d; }
+    .table-stack td::before { content: attr(data-label); font-weight: 600; color: var(--mpp-muted); }
     .table-stack td.cell-actions { justify-content: flex-end; }
     .table-stack td.cell-actions::before { content: none; }
 }
 
-footer.site-footer { color: #52606d; font-size: .85rem; }
+footer.site-footer { color: var(--mpp-muted); font-size: .85rem; }
 
 /* Bootstrap 5.3 compiles .text-bg-primary with its default blue; use MPP navy. */
-.text-bg-primary { color: #fff !important; background-color: var(--mpp-navy) !important; }
+.text-bg-primary { color: #fff !important; background-color: var(--mpp-action) !important; }
 
 /* Unread notifications: a gold marker plus the word "Unread" (never colour alone). */
-.notification-unread { border-left: 4px solid var(--mpp-gold); background: #fffdf5; }
+.notification-unread { border-left: 4px solid var(--mpp-gold); background: var(--mpp-unread-bg); }
 .nav-count { font-size: .7rem; vertical-align: text-top; }
 
 /* Layout helpers that replace inline style="" attributes, so the CSP can forbid inline styles. */
@@ -131,10 +230,10 @@ footer.site-footer { color: #52606d; font-size: .85rem; }
 .max-w-52 { max-width: 52rem; }
 
 /* Poster images (volunteer programs and announcements). */
-.poster-img { display: block; width: 100%; max-height: 32rem; object-fit: contain; background: #f1f3f5; border-radius: .375rem; }
-.poster-thumb { display: block; width: 100%; height: 14rem; object-fit: contain; background: #f1f3f5; border-top-left-radius: calc(.375rem - 1px); border-top-right-radius: calc(.375rem - 1px); }
+.poster-img { display: block; width: 100%; max-height: 32rem; object-fit: contain; background: var(--mpp-surface-muted); border-radius: var(--bs-border-radius); }
+.poster-thumb { display: block; width: 100%; height: 14rem; object-fit: contain; background: var(--mpp-surface-muted); border-top-left-radius: calc(var(--bs-border-radius-lg) - 1px); border-top-right-radius: calc(var(--bs-border-radius-lg) - 1px); }
 .poster-preview { max-height: 8rem; width: auto; }
-.poster-side { width: 6rem; height: 8rem; object-fit: contain; border-radius: .375rem; background: #f1f3f5; flex-shrink: 0; }
+.poster-side { width: 6rem; height: 8rem; object-fit: contain; border-radius: var(--bs-border-radius); background: var(--mpp-surface-muted); flex-shrink: 0; }
 .min-w-0 { min-width: 0; }
 
 /* Profile picture or initials (19 Nov 2026) */

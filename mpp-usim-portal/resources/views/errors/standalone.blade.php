@@ -14,7 +14,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} · MPP USIM Portal</title>
     <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
+    <meta name="color-scheme" content="light dark">
     <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/theme.js"></script>
 </head>
 <body>
 <main id="main" class="container py-5">

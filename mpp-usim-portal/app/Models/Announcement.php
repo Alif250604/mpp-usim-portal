@@ -15,7 +15,7 @@ class Announcement extends Model
 
     protected $primaryKey = 'announcement_id';
 
-    protected $fillable = ['title', 'content', 'expires_at'];
+    protected $fillable = ['title', 'content', 'expires_at', 'event_date'];
 
     protected function casts(): array
     {
@@ -23,6 +23,7 @@ class Announcement extends Model
             'status' => AnnouncementStatus::class,
             'published_at' => 'datetime',
             'expires_at' => 'datetime',
+            'event_date' => 'date',
             'revision' => 'integer',
             'poster_attachment_id' => 'integer',
         ];

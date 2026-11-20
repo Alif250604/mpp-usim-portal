@@ -17,6 +17,7 @@
         $nav = match ($authUser->role) {
             'student' => [
                 ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
+                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
                 ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'Proposal', 'route' => 'proposals.index', 'active' => 'proposals.*'],
                 ['label' => 'Letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
@@ -25,6 +26,7 @@
             ],
             'admin' => [
                 ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
                 ['label' => 'Proposal', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
                 ['label' => 'Letterhead', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
                 ['label' => 'Volunteer', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
@@ -34,6 +36,7 @@
             ],
             'owner' => [
                 ['label' => 'Dashboard', 'route' => 'owner.dashboard', 'active' => 'owner.dashboard'],
+                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
                 ['label' => 'Verify new users', 'route' => 'owner.verifications.index', 'active' => 'owner.verifications.*'],
                 ['label' => 'Manage users', 'route' => 'owner.users.*', 'active' => 'owner.users.*', 'href' => route('owner.users.index')],
                 ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],

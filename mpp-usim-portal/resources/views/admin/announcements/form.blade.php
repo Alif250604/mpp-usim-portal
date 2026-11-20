@@ -80,6 +80,14 @@
                     @endif
                 </div>
 
+                <div class="mb-3">
+                    <label for="event_date" class="form-label">Event date <span class="text-secondary fw-normal">(optional)</span></label>
+                    <input type="date" id="event_date" name="event_date" value="{{ old('event_date', $announcement?->event_date?->toDateString()) }}" aria-describedby="event-date-help"
+                           class="form-control @error('event_date') is-invalid @enderror max-w-20">
+                    <div id="event-date-help" class="form-text">If this notice is about an event, its day. The announcement then appears on the calendar on that day.</div>
+                    @error('event_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
                 <div class="mb-4">
                     <label for="expires_at" class="form-label">Expiry date <span class="text-secondary fw-normal">(optional)</span></label>
                     <input type="datetime-local" id="expires_at" name="expires_at" value="{{ $expiryValue }}" aria-describedby="expiry-help"

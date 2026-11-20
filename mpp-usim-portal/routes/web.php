@@ -12,6 +12,7 @@ use App\Http\Controllers\Student\LetterheadController as StudentLetterheadContro
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\Student\ProposalController as StudentProposalController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -59,6 +60,8 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/verify-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::get('/home', [HomeController::class, 'redirect'])->name('home');
+    // Calendar of announcements and volunteer programs, every role (20 Nov 2026).
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
 
     // Account settings (every role); students can delete their own account (19 Nov 2026).
     Route::get('/account', [AccountSettingsController::class, 'show'])->name('account.settings');

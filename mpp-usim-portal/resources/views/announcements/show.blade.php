@@ -15,6 +15,9 @@
             <h1 class="h3 page-title">{{ $announcement->title }}</h1>
             <div class="small text-secondary mb-3">
                 Published {{ $announcement->published_at->local()->format('l, d M Y, g:i A') }}
+                @if ($announcement->event_date)
+                    · <strong>Event date: {{ $announcement->event_date->format('l, d M Y') }}</strong>
+                @endif
                 @if ($announcement->expires_at)
                     · Shown until {{ $announcement->expires_at->local()->format('d M Y, g:i A') }}
                 @endif

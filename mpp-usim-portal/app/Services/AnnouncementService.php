@@ -47,6 +47,7 @@ class AnnouncementService
                 'title' => $data['title'],
                 'content' => $data['content'],
                 'expires_at' => $data['expires_at'] ?? null,
+                'event_date' => $data['event_date'] ?? null,
                 'published_by' => $admin->getKey(),
                 'status' => $publish ? AnnouncementStatus::Published : AnnouncementStatus::Draft,
                 'published_at' => $publish ? $now : null,
@@ -98,6 +99,7 @@ class AnnouncementService
                 'title' => $data['title'],
                 'content' => $data['content'],
                 'expires_at' => $data['expires_at'] ?? null,
+                'event_date' => $data['event_date'] ?? null,
             ]);
 
             if ($publish && $from === AnnouncementStatus::Draft) {

@@ -155,6 +155,17 @@ class AccountSettingsController extends Controller
         return redirect()->route('account.settings')->with('success', 'Your profile was updated.');
     }
 
+    /** Light, dark or same as the device (every role, 20 Nov 2026). A display preference, so it is not audited. */
+    public function updateAppearance(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['theme' => ['required', Rule::in(array_keys(User::THEMES))]]);
+
+        $user = $request->user();
+        $user->forceFill(['theme_preference' => $data['theme'] === 'device' ? null : $data['theme']])->save();
+
+        return redirect()->route('account.settings')->with('success', 'Appearance saved: '.User::THEMES[$data['theme']].'.');
+    }
+
     /** Change the password while signed in: the current one is needed. Other devices are signed out. */
     public function updatePassword(Request $request): RedirectResponse
     {

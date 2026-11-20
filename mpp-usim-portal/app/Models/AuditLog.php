@@ -48,6 +48,7 @@ class AuditLog extends Model
             'account_deleted_by_student' => 'Account deleted by the student',
             'profile_updated' => 'Profile updated',
             'password_changed' => 'Password changed in Settings',
+            'volunteer_list_downloaded' => 'Volunteer list downloaded',
             'account_role_changed' => 'Account role changed',
             'owner_created' => 'Owner account created (setup)',
             'email_verification_sent' => 'E-mail confirmation link sent',

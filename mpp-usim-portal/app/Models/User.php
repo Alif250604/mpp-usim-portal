@@ -65,6 +65,9 @@ class User extends Authenticatable implements CanResetPassword
 
     public const MATRIC_RULE_MESSAGE = 'The matric number must be exactly 7 digits, for example 1234567.';
 
+    /** Appearance choices in Settings (20 Nov 2026); 'device' is stored as NULL. */
+    public const THEMES = ['device' => 'Same as my device', 'light' => 'Light', 'dark' => 'Dark'];
+
     protected $primaryKey = 'user_id';
 
     /** Blueprint column name for the hashed password. */

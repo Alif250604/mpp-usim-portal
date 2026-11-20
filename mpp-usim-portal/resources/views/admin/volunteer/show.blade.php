@@ -23,9 +23,15 @@
     <div class="row g-4">
         <div class="col-xl-9 col-lg-8">
             <div class="card">
-                <div class="card-header d-flex justify-content-between">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <span>Registered students</span>
-                    <span class="small text-secondary">{{ $taken }} of {{ $program->slots }} {{ \Illuminate\Support\Str::plural('place', $program->slots) }} taken</span>
+                    <span class="d-flex flex-wrap align-items-center gap-3">
+                        <span class="small text-secondary">{{ $taken }} of {{ $program->slots }} {{ \Illuminate\Support\Str::plural('place', $program->slots) }} taken</span>
+                        @if ($registrations->isNotEmpty())
+                            {{-- Participant list download (decided by the researcher, 20 Nov 2026). --}}
+                            <a href="{{ route('admin.volunteer.download', $program) }}" class="btn btn-outline-primary btn-sm">Download list (Excel/CSV)</a>
+                        @endif
+                    </span>
                 </div>
                 @if ($registrations->isEmpty())
                     <div class="card-body text-secondary">No students have registered yet.</div>

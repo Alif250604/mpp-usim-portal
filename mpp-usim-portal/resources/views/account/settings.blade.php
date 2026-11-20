@@ -134,6 +134,29 @@
         </div>
 
         <div class="col-lg-5">
+            {{-- Appearance, every role (decided by the researcher, 20 Nov 2026). --}}
+            @php $currentTheme = $user->theme_preference ?? 'device'; @endphp
+            <div class="card mb-4">
+                <div class="card-header">Appearance</div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('account.appearance.update') }}">
+                        @csrf
+                        @method('PUT')
+                        <fieldset>
+                            <legend class="form-label fs-6 mb-2">Show the portal in</legend>
+                            <div class="theme-choices d-flex flex-wrap gap-2 mb-3">
+                                @foreach (\App\Models\User::THEMES as $value => $label)
+                                    <input type="radio" class="btn-check" name="theme" id="theme-{{ $value }}" value="{{ $value }}" @checked($currentTheme === $value)>
+                                    <label class="btn btn-outline-primary btn-sm" for="theme-{{ $value }}">{{ $label }}</label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                        <p class="small text-secondary">"Same as my device" follows your phone or computer setting. Your choice is saved to your account, so it applies wherever you sign in.</p>
+                        <button type="submit" class="btn btn-primary" data-loading-text="Saving…">Save appearance</button>
+                    </form>
+                </div>
+            </div>
+
             <div class="card">
                 <div class="card-header">Password</div>
                 <div class="card-body">

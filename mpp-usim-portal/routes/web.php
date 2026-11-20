@@ -63,6 +63,8 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
     Route::get('/account', [AccountSettingsController::class, 'show'])->name('account.settings');
     Route::put('/account/profile', [AccountSettingsController::class, 'updateProfile'])
         ->middleware('throttle:20,1')->name('account.profile.update');
+    Route::put('/account/appearance', [AccountSettingsController::class, 'updateAppearance'])
+        ->middleware('throttle:20,1')->name('account.appearance.update');
     Route::put('/account/password', [AccountSettingsController::class, 'updatePassword'])
         ->middleware('throttle:5,1')->name('account.password.update');
     Route::post('/account/password/forgot', [AccountSettingsController::class, 'forgotPassword'])
@@ -130,6 +132,8 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::get('/admin/volunteer/new', [VolunteerProgramController::class, 'create'])->name('admin.volunteer.create');
         Route::post('/admin/volunteer', [VolunteerProgramController::class, 'store'])->name('admin.volunteer.store');
         Route::get('/admin/volunteer/{program}', [VolunteerProgramController::class, 'show'])->name('admin.volunteer.show');
+        Route::get('/admin/volunteer/{program}/download', [VolunteerProgramController::class, 'download'])
+            ->middleware('throttle:20,1')->name('admin.volunteer.download');
         Route::post('/admin/volunteer/{program}/status', [VolunteerProgramController::class, 'changeStatus'])->name('admin.volunteer.status');
         Route::post('/admin/volunteer/{program}/slots', [VolunteerProgramController::class, 'updateSlots'])->name('admin.volunteer.slots');
         Route::post('/admin/volunteer/{program}/details', [VolunteerProgramController::class, 'updateDetails'])->name('admin.volunteer.details');

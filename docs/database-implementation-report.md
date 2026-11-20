@@ -187,6 +187,7 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
 - **19 Nov 2026, full student biodata decided by the researcher:** forward migration `2026_11_19_000300` adds `users.phone_no` (VARCHAR(20), nullable, normalised Malaysian mobile number such as 0123456789) and `users.profile_photo_path` (VARCHAR(255), nullable, a server-generated path on the private disk under `avatar/`).
   - Phone is required for new student registrations (application rule); existing students add it at the next sign-in. The picture is optional and is not an `attachments` row: it belongs to the person, not to a record, so it is replaced and deleted with the profile.
   - When a student deletes their account both columns are set to NULL and the picture file is removed. `down()` refuses while any phone number or picture is recorded.
+- **20 Nov 2026, appearance choice decided by the researcher:** forward migration `2026_11_20_000100` adds `users.theme_preference` (VARCHAR(10), nullable): `light` or `dark`; NULL means "same as my device", which every existing account keeps, so nothing is guessed. It is a display preference only and is not audited. `down()` refuses while any account has chosen light or dark.
   - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
   - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
 

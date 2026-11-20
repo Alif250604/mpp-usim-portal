@@ -8,11 +8,14 @@ use App\Exceptions\Domain\InvalidUploadException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Models\LetterheadRequest;
+use App\Services\AuditLogger;
 use App\Services\LetterheadService;
+use App\Support\CsvExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Journey 3, administrator side: LTR-04 Process letterhead (issue an uploaded PDF, or reject). */
 class LetterheadProcessController extends Controller
@@ -39,6 +42,27 @@ class LetterheadProcessController extends Controller
             'requests' => $query->orderBy('request_id')->paginate(15)->withQueryString(),
             'counts' => LetterheadRequest::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
+    }
+
+    /** Full report of every letterhead request as CSV (decided by the researcher, 20 Nov 2026). Audited. */
+    public function report(Request $request): StreamedResponse
+    {
+        AuditLogger::log($request->user(), 'letterhead_report_downloaded', $request->user());
+        $templates = config('portal.letterhead_templates');
+        $local = fn ($t) => $t?->setTimezone(config('app.display_timezone'))->format('d M Y, g:i A') ?? '';
+
+        $rows = LetterheadRequest::query()->with(['user', 'issuer'])->orderBy('created_at')->orderBy('request_id')->get()
+            ->values()->map(fn (LetterheadRequest $r, $i) => [
+                $i + 1, $local($r->created_at), $r->user->fullName(), $r->user->matric_no ?? '', $r->user->facultyName() ?? '',
+                $templates[$r->template_type] ?? $r->template_type, $r->purpose, $r->date_needed?->format('d M Y') ?? '',
+                $r->status->label(), $r->issuer?->fullName() ?? '', $local($r->issued_at), $local($r->updated_at),
+            ]);
+
+        return CsvExport::download(
+            CsvExport::filename('letterhead-report'),
+            ['No.', 'Requested at', 'Student', 'Matric number', 'Faculty', 'Template', 'Purpose and recipient', 'Date needed', 'Status', 'Issued by', 'Issued at', 'Last updated'],
+            $rows,
+        );
     }
 
     public function show(LetterheadRequest $letterhead): View

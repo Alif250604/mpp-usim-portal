@@ -3,8 +3,14 @@
 @section('title', 'Letterhead requests')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">Letterhead requests</h1>
-    <p class="text-secondary mb-3">Pending requests are listed by the date needed, most urgent first.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="h3 page-title mb-1">Letterhead requests</h1>
+            <p class="text-secondary mb-0">Pending requests are listed by the date needed, most urgent first.</p>
+        </div>
+        {{-- Full report of every request (decided by the researcher, 20 Nov 2026). --}}
+        <a href="{{ route('admin.letterheads.report') }}" class="btn btn-outline-primary">Download full report (Excel/CSV)</a>
+    </div>
 
     <ul class="nav nav-pills mb-3 flex-wrap gap-1" aria-label="Filter by status">
         @foreach (['pending' => 'Pending', 'issued' => 'Issued', 'rejected' => 'Rejected', 'all' => 'All'] as $key => $label)

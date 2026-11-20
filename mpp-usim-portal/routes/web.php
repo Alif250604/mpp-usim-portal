@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\LetterheadProcessController;
 use App\Http\Controllers\Admin\EAduanReviewController;
+use App\Http\Controllers\Admin\ProposalPhaseController;
 use App\Http\Controllers\Admin\ProposalReviewController;
 use App\Http\Controllers\Student\EAduanController as StudentEAduanController;
 use App\Http\Controllers\Admin\VolunteerProgramController;
@@ -116,6 +117,11 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
 
         // Journey 2: PROP-03
         Route::get('/admin/proposals', [ProposalReviewController::class, 'index'])->name('admin.proposals.index');
+        // Proposal phases and the per-phase report (20 Nov 2026).
+        Route::post('/admin/phases', [ProposalPhaseController::class, 'store'])->middleware('throttle:20,1')->name('admin.phases.store');
+        Route::get('/admin/phases/{phase}/report', [ProposalPhaseController::class, 'report'])->name('admin.phases.report');
+        Route::get('/admin/phases/{phase}/report/download', [ProposalPhaseController::class, 'download'])->middleware('throttle:20,1')->name('admin.phases.download');
+        Route::post('/admin/proposals/{proposal}/phase', [ProposalPhaseController::class, 'assign'])->name('admin.proposals.phase');
         Route::get('/admin/proposals/{proposal}', [ProposalReviewController::class, 'show'])->name('admin.proposals.show');
         Route::post('/admin/proposals/{proposal}/start-review', [ProposalReviewController::class, 'startReview'])->name('admin.proposals.start-review');
         Route::post('/admin/proposals/{proposal}/decision', [ProposalReviewController::class, 'decide'])->name('admin.proposals.decide');
@@ -123,6 +129,7 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
 
         // Journey 3: LTR-04
         Route::get('/admin/letterheads', [LetterheadProcessController::class, 'index'])->name('admin.letterheads.index');
+        Route::get('/admin/letterheads/report/download', [LetterheadProcessController::class, 'report'])->middleware('throttle:20,1')->name('admin.letterheads.report');
         Route::get('/admin/letterheads/{letterhead}', [LetterheadProcessController::class, 'show'])->name('admin.letterheads.show');
         Route::post('/admin/letterheads/{letterhead}/issue', [LetterheadProcessController::class, 'issue'])->name('admin.letterheads.issue');
         Route::post('/admin/letterheads/{letterhead}/reject', [LetterheadProcessController::class, 'reject'])->name('admin.letterheads.reject');

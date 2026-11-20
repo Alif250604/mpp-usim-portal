@@ -39,3 +39,8 @@ window.addEventListener('pageshow', function () {
         form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) { btn.disabled = false; });
     });
 });
+
+// Print buttons on reports (data-print), 20 Nov 2026.
+document.addEventListener('click', function (event) {
+    if (event.target.closest('[data-print]')) { window.print(); }
+});

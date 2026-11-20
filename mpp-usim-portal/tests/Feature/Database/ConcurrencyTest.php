@@ -21,6 +21,9 @@ class ConcurrencyTest extends TestCase
 {
     use DatabaseTruncation;
 
+    /** Lookup rows created by migrations (Phase 1-3) must survive the clean-up, like the migrations table. */
+    protected $exceptTables = ['proposal_phases'];
+
     /**
      * Committed rows must not leak into later tests that use RefreshDatabase.
      * PHPUnit runs tearDown even when setUp failed, so truncate only after the
@@ -38,7 +41,9 @@ class ConcurrencyTest extends TestCase
     /** @return list<array{result:string,pid:int}> */
     private function race(string $action, array $argsPerWorker): array
     {
-        $startAt = microtime(true) + 4.0; // time for every process to boot
+        // Time for every process to boot before the shared start instant. 4 s was too short on a busy
+        // laptop (20 Nov 2026: a late worker failed with time_sleep_until in the past); the race is unchanged.
+        $startAt = microtime(true) + 8.0;
         $env = array_merge(getenv(), [
             'APP_ENV' => 'testing',
             'DB_CONNECTION' => config('database.default'),

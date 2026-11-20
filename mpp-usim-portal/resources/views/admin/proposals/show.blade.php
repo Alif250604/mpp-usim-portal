@@ -34,6 +34,32 @@
         </div>
 
         <div class="col-lg-5">
+            {{-- Phase (decided by the researcher, 20 Nov 2026). Separate from the review decision. --}}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Phase</span>
+                    @if ($proposal->phase)
+                        <a href="{{ route('admin.phases.report', $proposal->phase) }}" class="small">{{ $proposal->phase->name }} report</a>
+                    @endif
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ route('admin.proposals.phase', $proposal) }}" class="d-flex flex-wrap gap-2 align-items-end">
+                        @csrf
+                        <div class="flex-grow-1">
+                            <label for="phase_id" class="form-label small mb-1">Place this proposal in</label>
+                            <select id="phase_id" name="phase_id" class="form-select @error('phase_id') is-invalid @enderror">
+                                <option value="">Not in a phase</option>
+                                @foreach ($phases as $p)
+                                    <option value="{{ $p->phase_id }}" @selected($proposal->phase_id === $p->phase_id)>{{ $p->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('phase_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary">Save phase</button>
+                    </form>
+                </div>
+            </div>
+
             <div class="card mb-4">
                 <div class="card-header">Decision</div>
                 <div class="card-body">

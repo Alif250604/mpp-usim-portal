@@ -42,6 +42,12 @@ class Proposal extends Model
         return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
+    /** Set only by an MPP administrator (phase_id is not mass assignable). */
+    public function phase(): BelongsTo
+    {
+        return $this->belongsTo(ProposalPhase::class, 'phase_id', 'phase_id');
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(ProposalReview::class, 'proposal_id', 'proposal_id');

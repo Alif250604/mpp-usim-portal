@@ -16,8 +16,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use App\Support\CsvExport;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -96,29 +96,14 @@ class VolunteerProgramController extends Controller
         $registrations = $program->registrations()->with('user')->orderBy('registered_at')->orderBy('registration_id')->get();
         AuditLogger::log($request->user(), 'volunteer_list_downloaded', $program, ['program_id' => $program->getKey()]);
 
-        $filename = 'volunteers-'.(Str::slug(Str::limit($program->title, 40, '')) ?: 'program').'-'.now()->setTimezone(config('app.display_timezone'))->format('Y-m-d').'.csv';
-
-        return response()->streamDownload(function () use ($registrations) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");  // UTF-8 marker so Excel shows Malay names correctly
-            fputcsv($out, ['No.', 'Name', 'Matric number', 'Faculty', 'Phone number', 'Email', 'Registered at', 'Status']);
-            foreach ($registrations as $i => $reg) {
-                $u = $reg->user;
-                fputcsv($out, array_map([self::class, 'csvCell'], [
-                    $i + 1, $u->fullName(), $u->matric_no ?? '', $u->facultyName() ?? '', $u->phoneForDisplay() ?? '', $u->email,
-                    $reg->registered_at->local()->format('d M Y, g:i A'), $reg->status->label(),
-                ]));
-            }
-            fclose($out);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
-    }
-
-    /** Text a student typed must never run as a spreadsheet formula (CSV injection). */
-    private static function csvCell(mixed $value): string
-    {
-        $value = (string) $value;
-
-        return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
+        return CsvExport::download(
+            CsvExport::filename('volunteers', $program->title),
+            ['No.', 'Name', 'Matric number', 'Faculty', 'Phone number', 'Email', 'Registered at', 'Status'],
+            $registrations->values()->map(fn ($reg, $i) => [
+                $i + 1, $reg->user->fullName(), $reg->user->matric_no ?? '', $reg->user->facultyName() ?? '', $reg->user->phoneForDisplay() ?? '', $reg->user->email,
+                $reg->registered_at->local()->format('d M Y, g:i A'), $reg->status->label(),
+            ]),
+        );
     }
 
     public function changeStatus(Request $request, VolunteerProgram $program): RedirectResponse

@@ -26,6 +26,7 @@ class AuditLogController extends Controller
         'volunteer_registration' => 'Volunteer registrations',
         'e_aduan' => 'E-Aduan',
         'attachment' => 'File downloads',
+        'proposal_phase' => 'Proposal phases',
     ];
 
     public function index(Request $request): View

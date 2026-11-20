@@ -33,6 +33,7 @@ class AuditLogger
         VolunteerProgram::class => 'volunteer_program',
         VolunteerRegistration::class => 'volunteer_registration',
         Attachment::class => 'attachment',
+        \App\Models\ProposalPhase::class => 'proposal_phase',
     ];
 
     /** Keys permitted in `details`; anything else is dropped. */
@@ -44,6 +45,8 @@ class AuditLogger
         'via', 'ip',
         // Names of the profile fields a student changed (never their values), 19 Nov 2026.
         'fields',
+        // Proposal phases (20 Nov 2026): phase names only.
+        'phase', 'from_phase', 'to_phase',
     ];
 
     /**

@@ -9,6 +9,7 @@ use App\Exceptions\Domain\InvalidUploadException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Models\Proposal;
+use App\Models\ProposalPhase;
 use App\Services\ProposalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +28,21 @@ class ProposalReviewController extends Controller
     /** Review queue: awaiting decision by default, oldest submission first. */
     public function index(Request $request): View
     {
-        $filter = $request->validate(['status' => ['nullable', Rule::in(array_merge(['open', 'all'], ProposalStatus::values()))]])['status'] ?? 'open';
+        $phases = ProposalPhase::query()->orderBy('phase_id')->get();
+        $valid = $request->validate([
+            'status' => ['nullable', Rule::in(array_merge(['open', 'all'], ProposalStatus::values()))],
+            // Phase filter (20 Nov 2026): all, none (not yet in a phase) or a phase id.
+            'phase' => ['nullable', Rule::in(array_merge(['all', 'none'], $phases->pluck('phase_id')->map(fn ($id) => (string) $id)->all()))],
+        ]);
+        $filter = $valid['status'] ?? 'open';
+        $phase = $valid['phase'] ?? 'all';
 
-        $query = Proposal::query()->with('user');
+        $query = Proposal::query()->with(['user', 'phase']);
+        match ($phase) {
+            'all' => null,
+            'none' => $query->whereNull('phase_id'),
+            default => $query->where('phase_id', (int) $phase),
+        };
 
         match ($filter) {
             'all' => $query->orderByDesc('last_submitted_at'),
@@ -40,6 +53,8 @@ class ProposalReviewController extends Controller
         return view('admin.proposals.index', [
             'proposals' => $query->orderBy('proposal_id')->paginate(15)->withQueryString(),
             'filter' => $filter,
+            'phases' => $phases,
+            'phase' => $phase,
         ]);
     }
 
@@ -47,10 +62,11 @@ class ProposalReviewController extends Controller
     {
         $this->authorize('review', $proposal);
 
-        $proposal->load(['user', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
+        $proposal->load(['user', 'phase', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
 
         return view('admin.proposals.show', [
             'proposal' => $proposal,
+            'phases' => ProposalPhase::query()->orderBy('phase_id')->get(),
             'currentFiles' => $proposal->currentAttachments()->get(),
         ]);
     }

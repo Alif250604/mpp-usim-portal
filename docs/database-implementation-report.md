@@ -188,6 +188,10 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - Phone is required for new student registrations (application rule); existing students add it at the next sign-in. The picture is optional and is not an `attachments` row: it belongs to the person, not to a record, so it is replaced and deleted with the profile.
   - When a student deletes their account both columns are set to NULL and the picture file is removed. `down()` refuses while any phone number or picture is recorded.
 - **20 Nov 2026, appearance choice decided by the researcher:** forward migration `2026_11_20_000100` adds `users.theme_preference` (VARCHAR(10), nullable): `light` or `dark`; NULL means "same as my device", which every existing account keeps, so nothing is guessed. It is a display preference only and is not audited. `down()` refuses while any account has chosen light or dark.
+- **20 Nov 2026, proposal phases decided by the researcher:** forward migration `2026_11_20_000200` creates `proposal_phases` (`phase_id`, `name` VARCHAR(100) unique, `created_by` nullable FK to `users`, timestamps) with the rows Phase 1, Phase 2 and Phase 3, and adds `proposals.phase_id` (nullable FK `fk_proposals_phase`, ON DELETE RESTRICT, index `ix_proposals_phase`).
+  - Existing proposals keep `phase_id` NULL (not in a phase); nothing is guessed. Administrators add further phases in the portal.
+  - `ConcurrencyTest` keeps `proposal_phases` when it truncates, as it keeps `migrations`, because the three rows come from the migration.
+  - `down()` refuses while any proposal is in a phase or any phase was added by an administrator.
   - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
   - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
 

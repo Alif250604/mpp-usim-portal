@@ -11,4 +11,7 @@
     }
     apply();
     if (query.addEventListener) { query.addEventListener('change', apply); }
+    // Reports always print on white paper, whatever the screen shows.
+    window.addEventListener('beforeprint', function () { root.setAttribute('data-bs-theme', 'light'); });
+    window.addEventListener('afterprint', apply);
 })();

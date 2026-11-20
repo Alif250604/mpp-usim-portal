@@ -269,3 +269,14 @@ footer.site-footer { color: var(--mpp-muted); font-size: .85rem; }
 .navbar-mpp .user-chip.btn:focus-visible { outline: 2px solid var(--mpp-gold); outline-offset: 3px; }
 .navbar-mpp .user-chip.dropdown-toggle::after { color: var(--mpp-gold); margin-left: .25rem; }
 .navbar-mpp .user-menu .dropdown-menu { min-width: 14rem; }
+
+/* Printed reports (phase report, 20 Nov 2026): page content only, full table; js/theme.js switches to light for printing. */
+@media print {
+    .navbar-mpp, .site-footer, .no-print, .skip-link, .alert { display: none !important; }
+    .card { box-shadow: none !important; --bs-card-bg: #fff; }
+    .table-stack thead { display: table-header-group !important; }
+    .table-stack tr { display: table-row !important; }
+    .table-stack td { display: table-cell !important; }
+    .table-stack td::before { content: none !important; }
+    a { color: inherit !important; text-decoration: none !important; }
+}

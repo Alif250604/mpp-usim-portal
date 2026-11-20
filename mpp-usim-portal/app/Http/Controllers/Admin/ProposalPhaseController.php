@@ -117,22 +117,22 @@ class ProposalPhaseController extends Controller
             : 'Nothing was changed.');
     }
 
-    /** Place a proposal in a phase, or take it out of one. Does not change its review status. */
+    /** Move a proposal to another phase. Every proposal is in a phase. Does not change its review status. */
     public function assign(Request $request, Proposal $proposal): RedirectResponse
     {
         $this->authorize('review', $proposal);
-        $phaseId = $request->validate(['phase_id' => ['nullable', 'integer', Rule::exists('proposal_phases', 'phase_id')]])['phase_id'] ?? null;
+        $phaseId = (int) $request->validate(['phase_id' => ['required', 'integer', Rule::exists('proposal_phases', 'phase_id')]])['phase_id'];
 
         $changed = DB::transaction(function () use ($request, $proposal, $phaseId) {
             $locked = Proposal::query()->with('phase')->lockForUpdate()->findOrFail($proposal->getKey());
-            if ((int) $locked->phase_id === (int) $phaseId) {
+            if ($locked->phase_id === $phaseId) {
                 return false;
             }
-            $from = $locked->phase?->name;
+            $from = $locked->phase->name;
             $locked->forceFill(['phase_id' => $phaseId])->save();
             AuditLogger::log($request->user(), 'proposal_phase_changed', $locked, [
-                'from_phase' => $from ?? 'none',
-                'to_phase' => $locked->fresh('phase')->phase?->name ?? 'none',
+                'from_phase' => $from,
+                'to_phase' => $locked->fresh('phase')->phase->name,
             ]);
 
             return true;

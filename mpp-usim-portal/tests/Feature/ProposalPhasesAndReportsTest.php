@@ -38,33 +38,47 @@ class ProposalPhasesAndReportsTest extends TestCase
         $this->actingAs($student)->post(route('admin.phases.store'), ['name' => 'Phase 9', 'starts_on' => '2027-04-01', 'ends_on' => '2027-04-30'])->assertForbidden();
     }
 
-    public function test_the_mpp_places_proposals_in_phases_and_filters_by_phase(): void
+    public function test_the_mpp_moves_proposals_between_phases_and_filters_by_phase(): void
     {
         $admin = User::factory()->admin()->create();
         $phase1 = ProposalPhase::where('name', 'Phase 1')->first();
-        $inPhase = Proposal::factory()->create(['title' => 'Karnival Sukan']);
-        $outside = Proposal::factory()->create(['title' => 'Malam Kebudayaan']);
+        $phase2 = ProposalPhase::where('name', 'Phase 2')->first();
+        $moved = Proposal::factory()->create(['title' => 'Karnival Sukan']);
+        $stays = Proposal::factory()->create(['title' => 'Malam Kebudayaan']);
+        $this->assertSame($phase1->phase_id, $moved->phase_id, 'every proposal is in a phase; tests start in Phase 1');
 
-        $this->actingAs($admin)->post(route('admin.proposals.phase', $inPhase), ['phase_id' => $phase1->phase_id])
-            ->assertRedirect(route('admin.proposals.show', $inPhase))->assertSessionHas('success', 'Phase saved.');
-        $this->assertSame($phase1->phase_id, $inPhase->fresh()->phase_id);
-        $this->assertSame(ProposalStatus::Pending, $inPhase->fresh()->status, 'placing in a phase is not a review decision');
+        $this->actingAs($admin)->post(route('admin.proposals.phase', $moved), ['phase_id' => $phase2->phase_id])
+            ->assertRedirect(route('admin.proposals.show', $moved))->assertSessionHas('success', 'Phase saved.');
+        $this->assertSame($phase2->phase_id, $moved->fresh()->phase_id);
+        $this->assertSame(ProposalStatus::Pending, $moved->fresh()->status, 'moving to a phase is not a review decision');
         $log = AuditLog::where('action_performed', 'proposal_phase_changed')->sole();
-        $this->assertSame(['from_phase' => 'none', 'to_phase' => 'Phase 1'], array_intersect_key($log->details, array_flip(['from_phase', 'to_phase'])));
+        $this->assertSame(['from_phase' => 'Phase 1', 'to_phase' => 'Phase 2'], array_intersect_key($log->details, array_flip(['from_phase', 'to_phase'])));
+        $this->post(route('admin.proposals.phase', $moved), ['phase_id' => $phase2->phase_id])->assertSessionHas('success', 'The proposal was already in that phase.');
 
-        $this->get(route('admin.proposals.index', ['status' => 'all', 'phase' => $phase1->phase_id]))->assertOk()
+        $this->get(route('admin.proposals.index', ['status' => 'all', 'phase' => $phase2->phase_id]))->assertOk()
             ->assertSee('Karnival Sukan')->assertDontSee('Malam Kebudayaan')->assertSee('Phase report');
-        $this->get(route('admin.proposals.index', ['status' => 'all', 'phase' => 'none']))
+        $this->get(route('admin.proposals.index', ['status' => 'all', 'phase' => $phase1->phase_id]))
             ->assertSee('Malam Kebudayaan')->assertDontSee('Karnival Sukan');
+        $this->get(route('admin.proposals.index', ['status' => 'all']))->assertSee('Karnival Sukan')->assertSee('Malam Kebudayaan')->assertDontSee('Not in a phase');
         $this->get(route('admin.proposals.index', ['phase' => '999']))->assertSessionHasErrors('phase');
+        $this->get(route('admin.proposals.index', ['phase' => 'none']))->assertSessionHasErrors('phase');
 
-        // Taking it out of the phase again, and an unknown phase is refused.
-        $this->post(route('admin.proposals.phase', $inPhase), ['phase_id' => ''])->assertSessionHas('success');
-        $this->assertNull($inPhase->fresh()->phase_id);
-        $this->post(route('admin.proposals.phase', $outside), ['phase_id' => 999])->assertSessionHasErrors('phase_id');
+        // There is no way to take a proposal out of its phase, and an unknown phase is refused.
+        $this->get(route('admin.proposals.show', $moved))->assertOk()->assertSee('Move this proposal to')->assertDontSee('Not in a phase');
+        $this->post(route('admin.proposals.phase', $moved), ['phase_id' => ''])->assertSessionHasErrors('phase_id');
+        $this->post(route('admin.proposals.phase', $moved), ['phase_id' => 999])->assertSessionHasErrors('phase_id');
+        $this->assertSame($phase2->phase_id, $moved->fresh()->phase_id);
 
         $student = User::factory()->create();
-        $this->actingAs($student)->post(route('admin.proposals.phase', $outside), ['phase_id' => $phase1->phase_id])->assertForbidden();
+        $this->actingAs($student)->post(route('admin.proposals.phase', $stays), ['phase_id' => $phase2->phase_id])->assertForbidden();
+    }
+
+    public function test_the_database_does_not_allow_a_proposal_without_a_phase(): void
+    {
+        $proposal = Proposal::factory()->create();
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+        \Illuminate\Support\Facades\DB::table('proposals')->where('proposal_id', $proposal->proposal_id)->update(['phase_id' => null]);
     }
 
     public function test_phase_report_lists_events_and_budget_and_downloads(): void

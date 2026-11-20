@@ -19,7 +19,7 @@
     </ul>
 
     {{-- Phases (decided by the researcher, 20 Nov 2026): filter, open a phase report, manage the phases. --}}
-    @php $phaseTabs = ['all' => 'All phases'] + $phases->pluck('name', 'phase_id')->all() + ['none' => 'Not in a phase']; @endphp
+    @php $phaseTabs = ['all' => 'All phases'] + $phases->pluck('name', 'phase_id')->all(); @endphp
     <div class="card card-body py-2 mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="small fw-semibold text-secondary me-1" id="phase-filter-label">Phase</span>
@@ -31,7 +31,7 @@
                     </li>
                 @endforeach
             </ul>
-            @if (! in_array($phase, ['all', 'none'], true))
+            @if ($phase !== 'all')
                 <a href="{{ route('admin.phases.report', $phase) }}" class="btn btn-primary btn-sm">Phase report</a>
             @endif
             <a href="{{ route('admin.phases.index') }}" class="btn btn-outline-primary btn-sm text-nowrap">Manage phases</a>
@@ -68,7 +68,7 @@
                                 @endif
                             </td>
                             <td data-label="Applicant">{{ $proposal->user->fullName() }}</td>
-                            <td data-label="Phase">{{ $proposal->phase?->name ?? '—' }}</td>
+                            <td data-label="Phase">{{ $proposal->phase->name }}</td>
                             <td data-label="Event date">{{ $proposal->event_date->format('d M Y') }}</td>
                             <td data-label="Submitted">{{ $proposal->last_submitted_at->local()->format('d M Y, g:i A') }}</td>
                             <td data-label="Status">@include('partials.proposal-status', ['status' => $proposal->status])</td>

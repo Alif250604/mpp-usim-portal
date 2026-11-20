@@ -31,8 +31,8 @@ class ProposalReviewController extends Controller
         $phases = ProposalPhase::query()->orderBy('phase_id')->get();
         $valid = $request->validate([
             'status' => ['nullable', Rule::in(array_merge(['open', 'all'], ProposalStatus::values()))],
-            // Phase filter (20 Nov 2026): all, none (not yet in a phase) or a phase id.
-            'phase' => ['nullable', Rule::in(array_merge(['all', 'none'], $phases->pluck('phase_id')->map(fn ($id) => (string) $id)->all()))],
+            // Phase filter (20 Nov 2026): all, or a phase id. Every proposal is in a phase.
+            'phase' => ['nullable', Rule::in(array_merge(['all'], $phases->pluck('phase_id')->map(fn ($id) => (string) $id)->all()))],
         ]);
         $filter = $valid['status'] ?? 'open';
         $phase = $valid['phase'] ?? 'all';
@@ -40,7 +40,6 @@ class ProposalReviewController extends Controller
         $query = Proposal::query()->with(['user', 'phase']);
         match ($phase) {
             'all' => null,
-            'none' => $query->whereNull('phase_id'),
             default => $query->where('phase_id', (int) $phase),
         };
 

@@ -38,17 +38,14 @@
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span>Phase</span>
-                    @if ($proposal->phase)
-                        <a href="{{ route('admin.phases.report', $proposal->phase) }}" class="small">{{ $proposal->phase->name }} report</a>
-                    @endif
+                    <a href="{{ route('admin.phases.report', $proposal->phase) }}" class="small">{{ $proposal->phase->name }} report</a>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ route('admin.proposals.phase', $proposal) }}" class="d-flex flex-wrap gap-2 align-items-end">
                         @csrf
                         <div class="flex-grow-1">
-                            <label for="phase_id" class="form-label small mb-1">Place this proposal in</label>
-                            <select id="phase_id" name="phase_id" class="form-select @error('phase_id') is-invalid @enderror">
-                                <option value="">Not in a phase</option>
+                            <label for="phase_id" class="form-label small mb-1">Move this proposal to</label>
+                            <select id="phase_id" name="phase_id" class="form-select @error('phase_id') is-invalid @enderror" required>
                                 @foreach ($phases as $p)
                                     <option value="{{ $p->phase_id }}" @selected($proposal->phase_id === $p->phase_id)>{{ $p->name }}</option>
                                 @endforeach

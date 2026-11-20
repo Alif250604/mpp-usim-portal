@@ -17,7 +17,7 @@
             <dt class="col-sm-4">Venue</dt>
             <dd class="col-sm-8">{{ $proposal->venue }}</dd>
             <dt class="col-sm-4">Phase</dt>
-            <dd class="col-sm-8">{{ $proposal->phase?->name ?? 'Not in a phase' }}</dd>
+            <dd class="col-sm-8">{{ $proposal->phase->name }}</dd>
             <dt class="col-sm-4">First submitted</dt>
             <dd class="col-sm-8">{{ $proposal->submitted_at->local()->format('d M Y, g:i A') }}</dd>
             @if ($proposal->submission_version > 1)

@@ -37,7 +37,8 @@ class SchemaConstraintsTest extends TestCase
     private function proposalRow(int $userId, array $overrides = []): array
     {
         return $overrides + [
-            'user_id' => $userId, 'title' => 'T', 'description' => 'D', 'category' => 'C', 'budget' => '10.00',
+            'user_id' => $userId, 'phase_id' => DB::table('proposal_phases')->min('phase_id'),
+            'title' => 'T', 'description' => 'D', 'category' => 'C', 'budget' => '10.00',
             'event_date' => '2027-01-10', 'venue' => 'V', 'status' => 'pending', 'submission_version' => 1,
             'submitted_at' => '2026-11-01 00:00:00', 'last_submitted_at' => '2026-11-01 00:00:00',
         ];

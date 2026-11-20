@@ -3,7 +3,7 @@
 @section('title', 'Volunteer programs')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">Volunteer programs</h1>
+    <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'volunteer', 'size' => 22])</span>Volunteer programs</h1>
     <p class="text-secondary mb-4">MPP programs that need volunteers. Open a program to read the duties before registering.</p>
 
     @if ($programs->isEmpty())

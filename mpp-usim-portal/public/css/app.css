@@ -157,6 +157,21 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 }
 
 .page-title { color: var(--mpp-heading); font-weight: 700; }
+/* Module icon beside student page titles, the same icon as the lobby card (20 Nov 2026). */
+.page-icon {
+    width: 40px; height: 40px; border-radius: .6rem; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--mpp-navy-50); color: var(--mpp-heading);
+}
+/* Info notices in the portal's navy instead of Bootstrap's cyan, in both modes. */
+.alert-info {
+    --bs-alert-color: var(--mpp-heading);
+    --bs-alert-bg: var(--mpp-navy-50);
+    --bs-alert-border-color: var(--mpp-border);
+    --bs-alert-link-color: var(--mpp-heading);
+}
+/* Volunteer "You are registering as" box. */
+.volunteer-registrant { background: var(--mpp-navy-50); border-color: var(--mpp-border) !important; }
 
 .card {
     --bs-card-border-color: var(--mpp-border);
@@ -201,6 +216,8 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .table > :not(caption) > * > * { vertical-align: middle; }
 /* Table headings (.table-light in the views) match the card headers, in light and dark mode. */
 .table-light { --bs-table-color: var(--mpp-heading); --bs-table-bg: var(--mpp-navy-50); --bs-table-border-color: var(--mpp-border); }
+/* Tables inside cards take the card's colour (in dark mode they were darker than the card). */
+.card .table { --bs-table-bg: transparent; --bs-table-border-color: var(--mpp-border); }
 
 /* Readable rows on phones: stack table cells with their labels */
 @media (max-width: 767.98px) {

@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
         <div>
-            <h1 class="h3 page-title mb-1">My E-Aduan reports</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'aduan', 'size' => 22])</span>My E-Aduan reports</h1>
             <p class="text-secondary mb-0">Your complaints and feedback. Reports are private: only you and MPP administrators can see them.</p>
         </div>
         <a href="{{ route('aduan.create') }}" class="btn btn-primary">Submit E-Aduan</a>

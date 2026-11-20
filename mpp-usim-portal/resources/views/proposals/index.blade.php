@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
         <div>
-            <h1 class="h3 page-title mb-1">My event proposals</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'proposal', 'size' => 22])</span>My event proposals</h1>
             <p class="text-secondary mb-0">Your Kertas Kerja submissions and their review status.</p>
         </div>
         <a href="{{ route('proposals.create') }}" class="btn btn-primary">Submit event proposal</a>

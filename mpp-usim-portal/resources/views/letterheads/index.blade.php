@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
         <div>
-            <h1 class="h3 page-title mb-1">My letterhead requests</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'letterhead', 'size' => 22])</span>My letterhead requests</h1>
             <p class="text-secondary mb-0">Official MPP letterheads you have requested. Issued letters stay here so you can download them again.</p>
         </div>
         <a href="{{ route('letterheads.create') }}" class="btn btn-primary">Request letterhead</a>

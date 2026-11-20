@@ -124,12 +124,12 @@ class AuthenticationTest extends TestCase
 
     public function test_sign_in_is_rate_limited_after_five_failed_attempts(): void
     {
-        User::factory()->create(['matric_no' => '1234567']);
-
+        // A real account is locked after 3 (AccountLockoutTest); the 5-attempt wait covers unknown identifiers too.
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', ['login' => '1234567', 'password' => 'wrong-pass1']);
         }
 
+        User::factory()->create(['matric_no' => '1234567']);
         $this->post('/login', ['login' => '1234567', 'password' => $this->pw()])->assertSessionHasErrors('login');
 
         $this->assertStringContainsString('Too many sign-in attempts', session('errors')->first('login'));

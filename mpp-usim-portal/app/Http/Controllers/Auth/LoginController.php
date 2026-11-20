@@ -54,6 +54,13 @@ class LoginController extends Controller
             ? User::query()->where('email', User::normaliseEmail($identifier))->first()
             : User::query()->where('matric_no', $identifier)->first();
 
+        // Locked after 3 wrong passwords: refused even with the right one until the password is reset.
+        if ($user?->isLockedOut()) {
+            RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
+
+            throw ValidationException::withMessages(['login' => User::LOCKED_MESSAGE]);
+        }
+
         // Always run a hash check so response time does not reveal whether the account exists.
         $hash = $user?->password_hash ?? '$2y$12$'.str_repeat('a', 53);
         $passwordOk = Hash::check((string) $request->input('password'), $hash) && $user !== null;
@@ -61,12 +68,24 @@ class LoginController extends Controller
         if (! $passwordOk) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
+            if ($user) {
+                User::query()->whereKey($user->getKey())->increment('failed_login_attempts');
+                if ($user->refresh()->isLockedOut()) {
+                    AuditLogger::log(null, 'account_locked', $user);
+
+                    throw ValidationException::withMessages(['login' => User::LOCKED_MESSAGE]);
+                }
+            }
+
             throw ValidationException::withMessages([
                 'login' => 'Invalid credentials. Check your details and try again.',
             ]);
         }
 
         RateLimiter::clear($throttleKey);
+        if ($user->failed_login_attempts > 0) {
+            $user->forceFill(['failed_login_attempts' => 0])->save();
+        }
 
         // Credentials are correct, but only active accounts may enter.
         if (! $user->isActive()) {

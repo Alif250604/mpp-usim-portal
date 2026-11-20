@@ -168,7 +168,9 @@ try {
     [void](Login $jarBF '8000094' $Password)   # 6th attempt, even with the RIGHT password
     $page = (Http $jarBF 'GET' '/login').Body
     $homeCode = (Http $jarBF 'GET' '/student').Code
-    Add-Result 'S8' '5 wrong passwords, then the right one' 'locked: "Too many sign-in attempts", not signed in' "$(if ($page -match 'Too many sign-in attempts') { 'locked message shown' } else { 'no lock message' }), /student -> $homeCode" (($page -match 'Too many sign-in attempts') -and $homeCode -eq 302)
+    # Since 20 Nov 2026 the account locks after 3 wrong passwords (reset its password afterwards to unlock it).
+    $locked = $page -match 'Too many sign-in attempts|This account is locked after 3 wrong passwords'
+    Add-Result 'S8' '5 wrong passwords, then the right one' 'locked: "account is locked" or "Too many sign-in attempts", not signed in' "$(if ($locked) { 'locked message shown' } else { 'no lock message' }), /student -> $homeCode" ($locked -and $homeCode -eq 302)
 
     # ---------- S9 Suspension ends an active session ----------
     $jarV = New-Jar 'victim'

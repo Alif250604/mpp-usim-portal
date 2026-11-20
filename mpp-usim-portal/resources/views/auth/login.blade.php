@@ -56,6 +56,7 @@
             @error('password')
                 <div id="password-error" class="invalid-feedback">{{ $message }}</div>
             @enderror
+            <div class="form-text">After 3 wrong passwords the account is locked until its password is reset.</div>
         </div>
         <button type="submit" class="btn btn-primary w-100" data-loading-text="Signing in…">Sign in</button>
     </form>

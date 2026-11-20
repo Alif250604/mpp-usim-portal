@@ -112,7 +112,8 @@ class PasswordResetController extends Controller
         ], function (User $user, string $password) {
             DB::transaction(function () use ($user, $password) {
                 $user->password_hash = $password;
-                $user->forceFill(['remember_token' => Str::random(60)]);
+                // A reset also unlocks an account locked after 3 wrong passwords (20 Nov 2026).
+                $user->forceFill(['remember_token' => Str::random(60), 'failed_login_attempts' => 0]);
                 $firstVerification = ! $user->hasVerifiedEmail();
                 if ($firstVerification) {
                     $user->markEmailVerified();

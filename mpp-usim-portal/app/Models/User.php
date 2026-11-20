@@ -65,6 +65,16 @@ class User extends Authenticatable implements CanResetPassword
 
     public const MATRIC_RULE_MESSAGE = 'The matric number must be exactly 7 digits, for example 1234567.';
 
+    /** Wrong passwords in a row that lock the account until its password is reset (20 Nov 2026). */
+    public const MAX_FAILED_LOGINS = 3;
+
+    public const LOCKED_MESSAGE = 'This account is locked after 3 wrong passwords. Use "Forgot password?" to reset your password, which unlocks it.';
+
+    public function isLockedOut(): bool
+    {
+        return (int) $this->failed_login_attempts >= self::MAX_FAILED_LOGINS;
+    }
+
     /** Appearance choices in Settings (20 Nov 2026); 'device' is stored as NULL. */
     public const THEMES = ['device' => 'Same as my device', 'light' => 'Light', 'dark' => 'Dark'];
 

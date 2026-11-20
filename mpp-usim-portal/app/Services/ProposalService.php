@@ -8,6 +8,7 @@ use App\Exceptions\Domain\InvalidTransitionException;
 use App\Exceptions\Domain\NotPermittedException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Models\Proposal;
+use App\Models\ProposalPhase;
 use App\Models\ProposalReview;
 use App\Models\User;
 use App\Services\Concerns\ChecksActor;
@@ -39,17 +40,26 @@ class ProposalService
     }
 
     /** @param array{title:string,description:string,category:string,budget:string|float,event_date:string,venue:string} $data */
-    public function submit(User $student, array $data, UploadedFile $document): Proposal
+    /**
+     * A new proposal goes into the phase that is open now (20 Nov 2026) and is refused when none is open.
+     * $phase is passed only by seeders and tests; the web form never sets it.
+     */
+    public function submit(User $student, array $data, UploadedFile $document, ?ProposalPhase $phase = null): Proposal
     {
         $staged = [$this->files->stage($document, 'proposal')];
 
-        return $this->files->withStaged($staged, function () use ($student, $data, $staged) {
+        return $this->files->withStaged($staged, function () use ($student, $data, $staged, $phase) {
             $student = $this->requireActive($student, User::ROLE_STUDENT);
+            $phase ??= ProposalPhase::current();
+            if ($phase === null) {
+                throw new InvalidTransitionException(ProposalPhase::closedMessage());
+            }
             $now = now();
 
             $proposal = new Proposal($data);
             $proposal->forceFill([
                 'user_id' => $student->getKey(),
+                'phase_id' => $phase->getKey(),
                 'status' => ProposalStatus::Pending,
                 'submission_version' => 1,
                 'submitted_at' => $now,
@@ -61,6 +71,7 @@ class ProposalService
             AuditLogger::log($student, 'proposal_submitted', $proposal, [
                 'to_status' => ProposalStatus::Pending->value,
                 'submission_version' => 1,
+                'phase' => $phase->name,
             ]);
             $this->notifications->notifyActiveAdmins('proposal_submitted', $this->ref($proposal));
 

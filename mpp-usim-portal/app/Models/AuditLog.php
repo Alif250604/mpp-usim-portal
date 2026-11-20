@@ -50,6 +50,8 @@ class AuditLog extends Model
             'password_changed' => 'Password changed in Settings',
             'volunteer_list_downloaded' => 'Volunteer list downloaded',
             'proposal_phase_created' => 'Proposal phase added',
+            'proposal_phase_updated' => 'Proposal phase edited',
+            'proposal_phase_mode_changed' => 'Proposal phase opened or closed by hand',
             'proposal_phase_changed' => 'Proposal moved to another phase',
             'proposal_phase_report_downloaded' => 'Phase report downloaded',
             'letterhead_report_downloaded' => 'Letterhead report downloaded',

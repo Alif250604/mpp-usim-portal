@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Models\Attachment;
 use App\Models\AuditLog;
@@ -18,11 +19,13 @@ use Tests\TestCase;
 /** Retention decision (16 Nov 2026): only temporary data is removed after 7 days. */
 class RetentionTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     public function test_prunes_only_old_temporary_data_and_keeps_records_and_referenced_files(): void
     {
         Storage::fake('local');
+        $this->openProposalPhase();
         $disk = Storage::disk('local');
         $student = User::factory()->create();
         User::factory()->admin()->create();

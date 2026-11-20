@@ -118,7 +118,11 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         // Journey 2: PROP-03
         Route::get('/admin/proposals', [ProposalReviewController::class, 'index'])->name('admin.proposals.index');
         // Proposal phases and the per-phase report (20 Nov 2026).
+        Route::get('/admin/phases', [ProposalPhaseController::class, 'index'])->name('admin.phases.index');
         Route::post('/admin/phases', [ProposalPhaseController::class, 'store'])->middleware('throttle:20,1')->name('admin.phases.store');
+        Route::get('/admin/phases/{phase}/edit', [ProposalPhaseController::class, 'edit'])->name('admin.phases.edit');
+        Route::put('/admin/phases/{phase}', [ProposalPhaseController::class, 'update'])->middleware('throttle:20,1')->name('admin.phases.update');
+        Route::post('/admin/phases/{phase}/mode', [ProposalPhaseController::class, 'mode'])->middleware('throttle:20,1')->name('admin.phases.mode');
         Route::get('/admin/phases/{phase}/report', [ProposalPhaseController::class, 'report'])->name('admin.phases.report');
         Route::get('/admin/phases/{phase}/report/download', [ProposalPhaseController::class, 'download'])->middleware('throttle:20,1')->name('admin.phases.download');
         Route::post('/admin/proposals/{proposal}/phase', [ProposalPhaseController::class, 'assign'])->name('admin.proposals.phase');

@@ -18,7 +18,7 @@
         @endforeach
     </ul>
 
-    {{-- Phases (decided by the researcher, 20 Nov 2026): filter, add a phase, open a phase report. --}}
+    {{-- Phases (decided by the researcher, 20 Nov 2026): filter, open a phase report, manage the phases. --}}
     @php $phaseTabs = ['all' => 'All phases'] + $phases->pluck('name', 'phase_id')->all() + ['none' => 'Not in a phase']; @endphp
     <div class="card card-body py-2 mb-3">
         <div class="d-flex flex-wrap align-items-center gap-2">
@@ -34,14 +34,8 @@
             @if (! in_array($phase, ['all', 'none'], true))
                 <a href="{{ route('admin.phases.report', $phase) }}" class="btn btn-primary btn-sm">Phase report</a>
             @endif
-            <form method="POST" action="{{ route('admin.phases.store') }}" class="d-flex gap-1">
-                @csrf
-                <label for="new-phase" class="visually-hidden">New phase name</label>
-                <input type="text" id="new-phase" name="name" maxlength="100" class="form-control form-control-sm @error('name') is-invalid @enderror" placeholder="{{ \App\Models\ProposalPhase::nextName() }}">
-                <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap">Add phase</button>
-            </form>
+            <a href="{{ route('admin.phases.index') }}" class="btn btn-outline-primary btn-sm text-nowrap">Manage phases</a>
         </div>
-        @error('name') <div class="small text-danger mt-1">{{ $message }}</div> @enderror
     </div>
 
     @if ($proposals->isEmpty())

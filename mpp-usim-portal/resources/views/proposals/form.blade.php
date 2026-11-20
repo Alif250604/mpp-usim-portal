@@ -25,6 +25,11 @@
         <h1 class="h3 page-title mb-0">{{ $revising ? 'Revise proposal' : 'Submit event proposal' }}</h1>
         @if ($revising) @include('partials.proposal-status', ['status' => $proposal->status]) @endif
     </div>
+    @if (! $revising && isset($phase))
+        <div class="alert alert-info" role="status">You are submitting into <strong>{{ $phase->name }}</strong> ({{ lcfirst($phase->state()['label']) }}).</div>
+    @elseif ($revising)
+        <div class="alert alert-info" role="status">This proposal is in <strong>{{ $proposal->phase?->name ?? 'no phase' }}</strong>. A revision stays in the same phase, even after the phase has closed.</div>
+    @endif
     <p class="text-secondary mb-4">All fields are required. Your proposal is saved as <strong>Pending</strong> until an MPP administrator reviews it.</p>
 
     @if ($revising && $latestReview)

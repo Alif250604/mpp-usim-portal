@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AnnouncementService;
 use App\Services\EAduanService;
 use App\Services\LetterheadService;
+use App\Models\ProposalPhase;
 use App\Services\ProposalService;
 use App\Services\VolunteerService;
 use Illuminate\Database\Seeder;
@@ -89,6 +90,8 @@ class UatSeeder extends Seeder
         ]);
 
         $proposals = app(ProposalService::class);
+        // Sample proposals are placed in the first phase directly; the MPP's open/closed settings are not touched.
+        $samplePhase = ProposalPhase::query()->orderBy('phase_id')->firstOrFail();
         $studentAccounts = [];
         for ($i = 1; $i <= $students; $i++) {
             $code = sprintf('S%02d', $i);
@@ -96,7 +99,7 @@ class UatSeeder extends Seeder
             $studentAccounts[] = $student;
 
             // T7: a decided proposal, so a notification is waiting.
-            $proposal = $proposals->submit($student, $this->proposalData("Program Khidmat Masyarakat [{$code}]"), $this->pdf());
+            $proposal = $proposals->submit($student, $this->proposalData("Program Khidmat Masyarakat [{$code}]"), $this->pdf(), $samplePhase);
             $proposals->decide($setupAdmin, $proposal->proposal_id, ProposalStatus::Pending, 1, ReviewDecision::RevisionRequested, 'Please add the event budget breakdown.');
 
             $rows[] = [$code, 'student', $student->matric_no, 'T2-T7 ready-to-use account'];
@@ -120,8 +123,8 @@ class UatSeeder extends Seeder
             $exec = $this->user(sprintf('uat.e%02d@usim.edu.my', $i), 'UAT', "Executive {$code}", null, User::ROLE_ADMIN, $hash);
 
             // T8 and T9: two pending proposals per executive, labelled with their code.
-            $proposals->submit($helper, $this->proposalData("Program Kerjaya 2027 [{$code}]"), $this->pdf());
-            $proposals->submit($helper, $this->proposalData("Malam Kebudayaan [{$code}]"), $this->pdf());
+            $proposals->submit($helper, $this->proposalData("Program Kerjaya 2027 [{$code}]"), $this->pdf(), $samplePhase);
+            $proposals->submit($helper, $this->proposalData("Malam Kebudayaan [{$code}]"), $this->pdf(), $samplePhase);
             // T10: a pending sponsorship letterhead request.
             $letterheads->request($helper, [
                 'template_type' => 'sponsorship', 'date_needed' => now()->addDays(14)->toDateString(),

@@ -25,8 +25,8 @@ GRANT SELECT                         ON `__DB__`.`migrations` TO 'mpp_app'@'__HO
 GRANT SELECT, INSERT, UPDATE, DELETE ON `__DB__`.`notifications` TO 'mpp_app'@'__HOST__';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `__DB__`.`password_reset_tokens` TO 'mpp_app'@'__HOST__';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `__DB__`.`proposals` TO 'mpp_app'@'__HOST__';
--- Proposal phases (20 Nov 2026): phases are only added, never edited or deleted through the portal.
-GRANT SELECT, INSERT                 ON `__DB__`.`proposal_phases` TO 'mpp_app'@'__HOST__';
+-- Proposal phases (20 Nov 2026): added and edited (name, dates, open or closed) through the portal, never deleted.
+GRANT SELECT, INSERT, UPDATE         ON `__DB__`.`proposal_phases` TO 'mpp_app'@'__HOST__';
 GRANT SELECT, INSERT                 ON `__DB__`.`proposal_reviews` TO 'mpp_app'@'__HOST__';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `__DB__`.`sessions` TO 'mpp_app'@'__HOST__';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `__DB__`.`users` TO 'mpp_app'@'__HOST__';

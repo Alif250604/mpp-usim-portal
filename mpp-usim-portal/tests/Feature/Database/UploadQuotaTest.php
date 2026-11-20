@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Enums\ReviewDecision;
 use App\Exceptions\Domain\InvalidUploadException;
@@ -23,6 +24,7 @@ use Tests\TestCase;
  */
 class UploadQuotaTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     private User $student;
@@ -30,6 +32,7 @@ class UploadQuotaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->openProposalPhase();
         Storage::fake('local');
         $this->student = User::factory()->create();
     }

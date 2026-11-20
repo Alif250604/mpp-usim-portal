@@ -9,6 +9,7 @@ use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProposalFormRequest;
 use App\Models\Proposal;
+use App\Models\ProposalPhase;
 use App\Services\ProposalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,8 @@ class ProposalController extends Controller
         $this->authorize('create', Proposal::class);
 
         return view('proposals.index', [
+            'phase' => ProposalPhase::current(),
+            'closedMessage' => ProposalPhase::closedMessage(),
             'proposals' => $request->user()->proposals()
                 ->orderByDesc('last_submitted_at')->orderByDesc('proposal_id')
                 ->paginate(10),
@@ -35,11 +38,17 @@ class ProposalController extends Controller
     }
 
     /** PROP-02 Submit event proposal. */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
         $this->authorize('create', Proposal::class);
 
-        return view('proposals.form', ['proposal' => null]);
+        // A new proposal needs an open phase (20 Nov 2026); the form says which one it goes into.
+        $phase = ProposalPhase::current();
+        if ($phase === null) {
+            return redirect()->route('proposals.index')->with('warning', ProposalPhase::closedMessage());
+        }
+
+        return view('proposals.form', ['proposal' => null, 'phase' => $phase]);
     }
 
     public function store(ProposalFormRequest $request): RedirectResponse
@@ -50,6 +59,9 @@ class ProposalController extends Controller
             $proposal = $this->proposals->submit($request->user(), $request->proposalData(), $request->file('document'));
         } catch (InvalidUploadException $e) {
             throw ValidationException::withMessages(['document' => $e->getMessage()]);
+        } catch (DomainException $e) {
+            // The phase closed while the form was open.
+            return redirect()->route('proposals.index')->with('warning', $e->getMessage());
         }
 
         return redirect()->route('proposals.show', $proposal)

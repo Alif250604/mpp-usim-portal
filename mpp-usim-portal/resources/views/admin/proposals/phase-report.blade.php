@@ -14,7 +14,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
             <h1 class="h3 page-title mb-1">{{ $phase->name }}: event proposals and budget</h1>
-            <p class="text-secondary mb-0">Majlis Perwakilan Pelajar USIM · prepared {{ now()->setTimezone(config('app.display_timezone'))->format('d M Y, g:i A') }}</p>
+            <p class="text-secondary mb-0">Majlis Perwakilan Pelajar USIM · {{ $phase->timeline() }} · prepared {{ now()->setTimezone(config('app.display_timezone'))->format('d M Y, g:i A') }}</p>
         </div>
         <div class="d-flex gap-2 no-print">
             <button type="button" class="btn btn-outline-primary" data-print>Print</button>

@@ -8,14 +8,29 @@
             <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'proposal', 'size' => 22])</span>My event proposals</h1>
             <p class="text-secondary mb-0">Your Kertas Kerja submissions and their review status.</p>
         </div>
-        <a href="{{ route('proposals.create') }}" class="btn btn-primary">Submit event proposal</a>
+        @if ($phase)
+            <a href="{{ route('proposals.create') }}" class="btn btn-primary">Submit event proposal</a>
+        @else
+            {{-- Not available while no phase is open (decided by the researcher, 20 Nov 2026). --}}
+            <button type="button" class="btn btn-primary" disabled aria-describedby="phase-notice">Submit event proposal</button>
+        @endif
     </div>
+
+    @if ($phase)
+        <div id="phase-notice" class="alert alert-info" role="status">
+            <strong>Submissions are open.</strong> {{ $phase->name }}: {{ lcfirst($phase->state()['label']) }}. A proposal you submit now goes into this phase.
+        </div>
+    @else
+        <div id="phase-notice" class="alert alert-warning" role="status">{{ $closedMessage }}</div>
+    @endif
 
     @if ($proposals->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No proposals yet</h2>
             <p class="text-secondary">When you submit a Kertas Kerja, it will appear here with its current status.</p>
-            <div><a href="{{ route('proposals.create') }}" class="btn btn-primary">Submit event proposal</a></div>
+            @if ($phase)
+                <div><a href="{{ route('proposals.create') }}" class="btn btn-primary">Submit event proposal</a></div>
+            @endif
         </div>
     @else
         <div class="card">

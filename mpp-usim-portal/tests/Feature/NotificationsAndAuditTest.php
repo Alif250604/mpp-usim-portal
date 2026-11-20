@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Enums\ReviewDecision;
 use App\Models\AuditLog;
@@ -18,6 +19,7 @@ use Tests\TestCase;
 /** Journey 8: SUP-01..SUP-04 and the storyboard's accountability rules. */
 class NotificationsAndAuditTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     private User $student;
@@ -27,6 +29,7 @@ class NotificationsAndAuditTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->openProposalPhase();
         Storage::fake('local');
         $this->student = User::factory()->create();
         $this->admin = User::factory()->admin()->create();

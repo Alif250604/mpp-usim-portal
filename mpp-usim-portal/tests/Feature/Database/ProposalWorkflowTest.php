@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Enums\ReviewDecision;
 use App\Exceptions\Domain\InvalidTransitionException;
@@ -24,6 +25,7 @@ use Tests\TestCase;
 /** Blueprint checks 6, 7 (sequential), 8, 9, 15 and the proposal state rules. */
 class ProposalWorkflowTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     private ProposalService $service;
@@ -35,6 +37,7 @@ class ProposalWorkflowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->openProposalPhase();
         Storage::fake('local');
         $this->service = app(ProposalService::class);
         $this->student = User::factory()->create();

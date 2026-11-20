@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Models\Attachment;
 use App\Models\Proposal;
@@ -16,6 +17,7 @@ use Tests\TestCase;
 /** Journey 2 through the real HTTP screens: PROP-01..06, TC-05..TC-09, TC-15. */
 class ProposalJourneyTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     private User $student;
@@ -25,6 +27,7 @@ class ProposalJourneyTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->openProposalPhase();
         Storage::fake('local');
         $this->student = User::factory()->create();
         $this->admin = User::factory()->admin()->create();

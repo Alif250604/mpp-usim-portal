@@ -28,14 +28,14 @@ class ProposalPhasesAndReportsTest extends TestCase
         $admin = User::factory()->admin()->create();
         $this->assertSame(['Phase 1', 'Phase 2', 'Phase 3'], ProposalPhase::orderBy('phase_id')->pluck('name')->all());
 
-        $this->actingAs($admin)->post(route('admin.phases.store'), ['name' => ''])->assertSessionHas('success', 'Phase 4 added.');
-        $this->post(route('admin.phases.store'), ['name' => 'Phase 4'])->assertSessionHasErrors('name');
-        $this->post(route('admin.phases.store'), ['name' => 'Ramadan programmes'])->assertSessionHas('success');
+        $this->actingAs($admin)->post(route('admin.phases.store'), ['name' => 'Phase 4', 'starts_on' => '2027-01-01', 'ends_on' => '2027-01-31'])->assertSessionHas('success');
+        $this->post(route('admin.phases.store'), ['name' => 'Phase 4', 'starts_on' => '2027-02-01', 'ends_on' => '2027-02-28'])->assertSessionHasErrors('name');
+        $this->post(route('admin.phases.store'), ['name' => 'Ramadan programmes', 'starts_on' => '2027-03-01', 'ends_on' => '2027-03-31'])->assertSessionHas('success');
         $this->assertSame(5, ProposalPhase::count());
         $this->assertSame(2, AuditLog::where('action_performed', 'proposal_phase_created')->count());
 
         $student = User::factory()->create();
-        $this->actingAs($student)->post(route('admin.phases.store'), ['name' => 'Phase 9'])->assertForbidden();
+        $this->actingAs($student)->post(route('admin.phases.store'), ['name' => 'Phase 9', 'starts_on' => '2027-04-01', 'ends_on' => '2027-04-30'])->assertForbidden();
     }
 
     public function test_the_mpp_places_proposals_in_phases_and_filters_by_phase(): void

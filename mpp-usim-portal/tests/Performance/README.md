@@ -63,6 +63,7 @@ powershell -ExecutionPolicy Bypass -File tests\Performance\run.ps1 -Scenario pro
 - **Defaults:** 60 s ramp-up, then 300 s at full load. Targets: 95th percentile under 3000 ms and errors under 1 %, the Table 5.2 placeholders still to confirm. Change them with `-RampSeconds`, `-DurationSeconds`, `-TargetP95Ms` and `-TargetErrorPct`.
 - **Password handling:** the password goes into a temporary properties file that is deleted after the run. It is not on the command line or in any result file.
 - **Accounts:** the seeder creates 100 student accounts, so up to 100 users each have their own account.
+- **Proposal phase (20 Nov 2026):** P3 submits a proposal, and the portal accepts one only while a proposal phase is open. Before a P3 run, an administrator opens a phase on the perf database (Event proposals, Manage phases, Open now). Without one P3 fails with the "submissions are closed" message and the result is not valid.
 - **Reseeding:** P3 adds proposals to the perf database on every run. To start clean, ask before dropping and recreating `mpp_usim_portal_perf`; it is disposable.
 
 ## 4. Report in Chapter 5

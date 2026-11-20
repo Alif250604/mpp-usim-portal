@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Tests\Concerns\OpensProposalPhase;
 use App\Enums\ProposalStatus;
 use App\Enums\ReviewDecision;
 use App\Jobs\SendNotificationEmail;
@@ -27,11 +28,13 @@ use Tests\TestCase;
  */
 class EmailNotificationTest extends TestCase
 {
+    use OpensProposalPhase;
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->openProposalPhase();
         Storage::fake('local');
     }
 

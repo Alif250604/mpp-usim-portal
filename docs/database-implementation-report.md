@@ -192,6 +192,9 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - Existing proposals keep `phase_id` NULL (not in a phase); nothing is guessed. Administrators add further phases in the portal.
   - `ConcurrencyTest` keeps `proposal_phases` when it truncates, as it keeps `migrations`, because the three rows come from the migration.
   - `down()` refuses while any proposal is in a phase or any phase was added by an administrator.
+- **20 Nov 2026, phases become submission windows (decided by the researcher):** forward migration `2026_11_20_000300` adds `proposal_phases.starts_on` (DATE, nullable), `ends_on` (DATE, nullable) and `mode` (ENUM `auto`, `open`, `closed`, default `auto`).
+  - A phase is open when `mode` is `open`, or when `mode` is `auto` and today (Malaysia time) is between `starts_on` and `ends_on`; `closed` is never open. Phase 1-3 keep NULL dates and stay closed until edited; nothing is guessed.
+  - The runtime account now needs UPDATE on `proposal_phases` (see `deploy/runtime-grants.sql`); phases are still never deleted. `down()` refuses while any phase has dates or a non-default mode.
   - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
   - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
 

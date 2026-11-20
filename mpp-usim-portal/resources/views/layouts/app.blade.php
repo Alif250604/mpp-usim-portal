@@ -50,7 +50,7 @@
 <a href="#main" class="visually-hidden-focusable btn btn-light position-absolute m-2">Skip to main content</a>
 
 <nav class="navbar navbar-expand-xl navbar-mpp" aria-label="Main navigation">
-    <div class="container">
+    <div class="container-fluid px-3 px-xl-4">
         <a class="navbar-brand d-flex align-items-center" href="{{ $authUser ? route('home') : route('login') }}">
             <span class="brand-logo"><img src="{{ asset('images/mpp-usim-logo.png') }}" alt="" width="110" height="40"></span>
             <span class="brand-text">MPP USIM Portal</span>

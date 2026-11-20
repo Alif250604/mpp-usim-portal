@@ -133,8 +133,9 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .brand-logo img { display: block; height: 2.25rem; width: auto; }
 .brand-logo-lg { padding: .45rem .8rem; border-radius: .5rem; }
 .brand-logo-lg img { height: 4.5rem; }
-/* On narrow phones the logo already reads "MPP USIM": keep the text for screen readers only. */
-@media (max-width: 399.98px) {
+/* On narrow phones the logo already reads "MPP USIM": keep the text for screen readers only.
+   Also on 1200-1399 px screens, where the full menu sits in one row and needs the room (20 Nov 2026). */
+@media (max-width: 399.98px), (min-width: 1200px) and (max-width: 1399.98px) {
     .navbar-mpp .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 .navbar-mpp .nav-link { color: rgba(255,255,255,.88); padding-top: .6rem; padding-bottom: .6rem; }

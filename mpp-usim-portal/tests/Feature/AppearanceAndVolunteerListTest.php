@@ -13,11 +13,12 @@ class AppearanceAndVolunteerListTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_every_role_can_choose_light_dark_or_device(): void
+    public function test_every_role_can_choose_light_or_dark(): void
     {
         foreach ([User::factory()->create(), User::factory()->admin()->create()] as $user) {
             $this->actingAs($user)->get(route('account.settings'))->assertOk()
-                ->assertSee('Appearance')->assertSee('data-mpp-theme="device"', false);
+                ->assertSee('Appearance')->assertSee('data-mpp-theme="light"', false)
+                ->assertSee('id="theme-light" value="light" checked', false)->assertDontSee('Same as my device');
 
             $this->put(route('account.appearance.update'), ['theme' => 'dark'])
                 ->assertRedirect(route('account.settings'))->assertSessionHas('success');
@@ -25,11 +26,13 @@ class AppearanceAndVolunteerListTest extends TestCase
             $this->get(route('account.settings'))->assertSee('data-mpp-theme="dark"', false)
                 ->assertSee('id="theme-dark" value="dark" checked', false);
 
-            $this->put(route('account.appearance.update'), ['theme' => 'device']);
-            $this->assertNull($user->fresh()->theme_preference);
+            $this->put(route('account.appearance.update'), ['theme' => 'light']);
+            $this->assertSame('light', $user->fresh()->theme_preference);
 
+            // "Same as my device" is no longer offered (21 Nov 2026).
+            $this->put(route('account.appearance.update'), ['theme' => 'device'])->assertSessionHasErrors('theme');
             $this->put(route('account.appearance.update'), ['theme' => 'purple'])->assertSessionHasErrors('theme');
-            $this->assertNull($user->fresh()->theme_preference);
+            $this->assertSame('light', $user->fresh()->theme_preference);
         }
     }
 

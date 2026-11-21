@@ -161,7 +161,7 @@ class AccountSettingsController extends Controller
         $data = $request->validate(['theme' => ['required', Rule::in(array_keys(User::THEMES))]]);
 
         $user = $request->user();
-        $user->forceFill(['theme_preference' => $data['theme'] === 'device' ? null : $data['theme']])->save();
+        $user->forceFill(['theme_preference' => $data['theme']])->save();
 
         return redirect()->route('account.settings')->with('success', 'Appearance saved: '.User::THEMES[$data['theme']].'.');
     }

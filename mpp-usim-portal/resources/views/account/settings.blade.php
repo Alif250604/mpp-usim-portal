@@ -135,7 +135,7 @@
 
         <div class="col-lg-5">
             {{-- Appearance, every role (decided by the researcher, 20 Nov 2026). --}}
-            @php $currentTheme = $user->theme_preference ?? 'device'; @endphp
+            @php $currentTheme = $user->theme_preference ?? 'light'; @endphp
             <div class="card mb-4">
                 <div class="card-header">Appearance</div>
                 <div class="card-body">
@@ -151,7 +151,7 @@
                                 @endforeach
                             </div>
                         </fieldset>
-                        <p class="small text-secondary">"Same as my device" follows your phone or computer setting. Your choice is saved to your account, so it applies wherever you sign in.</p>
+                        <p class="small text-secondary">Your choice is saved to your account, so it applies wherever you sign in.</p>
                         <button type="submit" class="btn btn-primary" data-loading-text="Saving…">Save appearance</button>
                     </form>
                 </div>

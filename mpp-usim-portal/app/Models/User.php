@@ -75,8 +75,8 @@ class User extends Authenticatable implements CanResetPassword
         return (int) $this->failed_login_attempts >= self::MAX_FAILED_LOGINS;
     }
 
-    /** Appearance choices in Settings (20 Nov 2026); 'device' is stored as NULL. */
-    public const THEMES = ['device' => 'Same as my device', 'light' => 'Light', 'dark' => 'Dark'];
+    /** Appearance choices in Settings (20 Nov 2026). "Same as my device" was removed on 21 Nov 2026: NULL now shows Light. */
+    public const THEMES = ['light' => 'Light', 'dark' => 'Dark'];
 
     protected $primaryKey = 'user_id';
 

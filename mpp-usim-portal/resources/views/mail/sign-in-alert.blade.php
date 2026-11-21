@@ -6,13 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>MPP USIM Portal</title>
 </head>
-<body style="margin:0;padding:0;background:#f4f6f9;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f9;padding:24px 12px;">
+<body style="margin:0;padding:0;background:#f7f7ec;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7ec;padding:24px 12px;">
     <tr>
         <td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:8px;overflow:hidden;">
                 <tr>
-                    <td style="background:#0b2545;border-bottom:4px solid #c9a227;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold;">
+                    <td style="background:#55142b;border-bottom:4px solid #c9a227;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold;">
                         MPP USIM Portal
                     </td>
                 </tr>
@@ -28,7 +28,7 @@
                         <p style="margin:0 0 12px;">If this was you, you don't need to do anything.</p>
                         <p style="margin:0 0 20px;"><strong>If this wasn't you</strong>, reset your password straight away with <strong>Forgot password?</strong> on the sign-in page (this signs out every device), then tell the MPP.</p>
                         <p style="margin:0;">
-                            <a href="{{ $url }}" style="display:inline-block;background:#0b2545;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;">Open the portal</a>
+                            <a href="{{ $url }}" style="display:inline-block;background:#55142b;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;">Open the portal</a>
                         </p>
                     </td>
                 </tr>

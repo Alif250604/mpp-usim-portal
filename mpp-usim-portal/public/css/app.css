@@ -1,72 +1,73 @@
-/* MPP USIM Portal - navy and gold identity (thesis 4.6.1), refined 20 Nov 2026 with a dark mode */
+/* MPP USIM Portal - burgundy, beige and gold (decided by the researcher, 21 Nov 2026; was navy and gold),
+   with a deep burgundy dark mode. Contrast ratios are against white text or the surface they sit on. */
 :root {
-    --mpp-navy: #0b2a4a;
-    --mpp-navy-dark: #071d34;
-    --mpp-navy-700: #1d4471;
-    --mpp-navy-50: #eef3f9;
-    --mpp-gold: #c9a227;          /* decoration on navy only (6:1 there, too faint on white) */
-    --mpp-gold-700: #8a6d0f;      /* gold that must be seen on white: 4.9:1 */
+    --mpp-brand: #55142b;         /* burgundy: menu bar, buttons, headings; white text 13.8:1 */
+    --mpp-brand-dark: #3d0e1f;
+    --mpp-tint: #f6ebee;          /* card and table headers, soft panels */
+    --mpp-gold: #c9a227;          /* decoration on burgundy only (5.7:1 there, too faint on white) */
+    --mpp-gold-700: #8a6d0f;      /* gold that must be seen on white or beige: 4.5:1 or more */
     --mpp-gold-light: #f3e7bf;
-    --mpp-bg: #f5f6f8;
-    --mpp-text: #1f2933;
-    --mpp-muted: #52606d;
-    --mpp-border: #dde2e8;
-    --mpp-heading: #0b2a4a;
-    --mpp-surface-muted: #f1f3f5;
+    --mpp-bg: #f7f7ec;            /* beige page; cards stay white */
+    --mpp-text: #241a1d;
+    --mpp-muted: #5f5458;         /* 7.3:1 on white, 6.7:1 on beige */
+    --mpp-border: #e4dcd2;
+    --mpp-heading: #55142b;
+    --mpp-surface-muted: #efeee2;
     --mpp-unread-bg: #fffdf5;
-    --mpp-action: #0b2a4a;        /* primary buttons */
-    --mpp-action-hover: #071d34;
-    --mpp-action-text: #0b2a4a;   /* outline buttons and links */
+    --mpp-action: #55142b;        /* primary buttons */
+    --mpp-action-hover: #3d0e1f;
+    --mpp-action-text: #55142b;   /* outline buttons and links */
     --mpp-focus: #8a6d0f;
-    --mpp-shadow: 0 1px 2px rgba(11, 42, 74, .06), 0 2px 8px rgba(11, 42, 74, .05);
-    /* Faint eight-point star (Islamic geometric motif) for the navy brand areas only. */
+    --mpp-shadow: 0 1px 2px rgba(85, 20, 43, .07), 0 2px 8px rgba(85, 20, 43, .05);
+    /* Faint eight-point star (Islamic geometric motif) for the burgundy brand areas only. */
     --mpp-pattern: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3e%3cg fill='none' stroke='%23c9a227' stroke-opacity='.13' stroke-width='1'%3e%3crect x='12' y='12' width='24' height='24'/%3e%3cpath d='M24 7 41 24 24 41 7 24Z'/%3e%3c/g%3e%3c/svg%3e");
 
-    --bs-primary: #0b2a4a;
-    --bs-primary-rgb: 11, 42, 74;
-    --bs-link-color: #0b2a4a;
-    --bs-link-color-rgb: 11, 42, 74;
-    --bs-link-hover-color: #071d34;
-    --bs-link-hover-color-rgb: 7, 29, 52;
-    --bs-body-bg: #f5f6f8;
-    --bs-body-color: #1f2933;
-    --bs-border-color: #dde2e8;
+    --bs-primary: #55142b;
+    --bs-primary-rgb: 85, 20, 43;
+    --bs-link-color: #55142b;
+    --bs-link-color-rgb: 85, 20, 43;
+    --bs-link-hover-color: #3d0e1f;
+    --bs-link-hover-color-rgb: 61, 14, 31;
+    --bs-body-bg: #fff;           /* cards, fields and menus; the page itself is beige (body rule) */
+    --bs-body-color: #241a1d;
+    --bs-border-color: #e4dcd2;
+    --bs-secondary-color: #5f5458;
     --bs-border-radius: .5rem;
     --bs-border-radius-lg: .75rem;
 }
 
-/* Dark mode follows the device setting (js/theme.js sets data-bs-theme before the page draws). */
+/* Dark mode: deep burgundy (js/theme.js sets data-bs-theme before the page draws). */
 [data-bs-theme="dark"] {
+    --mpp-brand-dark: #3d0e1f;
     --mpp-gold: #d9b647;
     --mpp-gold-700: #d9b647;
     --mpp-gold-light: #f3e7bf;
-    --mpp-navy-50: #16304d;
-    --mpp-bg: #0b1622;
-    --mpp-text: #e6edf5;
-    --mpp-muted: #a7b4c2;
-    --mpp-border: #24384f;
-    --mpp-heading: #dbe7f5;
-    --mpp-surface-muted: #162a42;
-    --mpp-unread-bg: #1d2a33;
-    --mpp-action: #3a6ea5;        /* white text on it: 5.3:1 */
-    --mpp-action-hover: #2f5c8b;
-    --mpp-action-text: #8fb8e6;
+    --mpp-tint: #3b1824;
+    --mpp-bg: #160a0f;
+    --mpp-text: #f7f7ec;          /* beige text: 16.3:1 on the cards */
+    --mpp-muted: #cbbcc1;
+    --mpp-border: #4a2632;
+    --mpp-heading: #f7f7ec;
+    --mpp-surface-muted: #22101a;
+    --mpp-unread-bg: #33171f;
+    --mpp-action: #8c2a4a;        /* white text on it: 8.3:1 */
+    --mpp-action-hover: #a3375b;
+    --mpp-action-text: #eaa9bd;
     --mpp-focus: #d9b647;
-    --mpp-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    --mpp-shadow: 0 1px 2px rgba(0, 0, 0, .4);
 
-    --bs-primary: #3a6ea5;
-    --bs-primary-rgb: 58, 110, 165;
-    --bs-link-color: #8fb8e6;
-    --bs-link-color-rgb: 143, 184, 230;
-    --bs-link-hover-color: #b7d2f0;
-    --bs-link-hover-color-rgb: 183, 210, 240;
-    --bs-body-bg: #0b1622;
-    --bs-body-color: #e6edf5;
-    --bs-border-color: #24384f;
-    --bs-secondary-color: #a7b4c2;
+    --bs-primary: #8c2a4a;
+    --bs-primary-rgb: 140, 42, 74;
+    --bs-link-color: #eaa9bd;
+    --bs-link-color-rgb: 234, 169, 189;
+    --bs-link-hover-color: #f5cdd8;
+    --bs-link-hover-color-rgb: 245, 205, 216;
+    --bs-body-bg: #1f0e15;
+    --bs-body-color: #f7f7ec;
+    --bs-border-color: #4a2632;
+    --bs-secondary-color: #cbbcc1;
     color-scheme: dark;
 }
-
 body {
     background: var(--mpp-bg);
     color: var(--mpp-text);
@@ -84,8 +85,8 @@ main { flex: 1 0 auto; }
     --bs-btn-hover-border-color: var(--mpp-action-hover);
     --bs-btn-active-bg: var(--mpp-action-hover);
     --bs-btn-active-border-color: var(--mpp-action-hover);
-    --bs-btn-disabled-bg: #50657c;
-    --bs-btn-disabled-border-color: #50657c;
+    --bs-btn-disabled-bg: #8a6b75;
+    --bs-btn-disabled-border-color: #8a6b75;
 }
 
 .btn-outline-primary {
@@ -112,7 +113,7 @@ main { flex: 1 0 auto; }
     --bs-nav-link-color: var(--mpp-action-text);
     --bs-nav-link-hover-color: var(--mpp-action-hover);
 }
-[data-bs-theme="dark"] .nav-pills { --bs-nav-link-hover-color: #b7d2f0; }
+[data-bs-theme="dark"] .nav-pills { --bs-nav-link-hover-color: #f5cdd8; }
 
 /* Visible keyboard focus everywhere (dark gold: 3:1 or more on white and on the grey page). */
 a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
@@ -122,10 +123,10 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 }
 
 .navbar-mpp {
-    background: var(--mpp-pattern) var(--mpp-navy);
+    background: var(--mpp-pattern) var(--mpp-brand);
     border-bottom: 4px solid var(--mpp-gold);
 }
-[data-bs-theme="dark"] .navbar-mpp, [data-bs-theme="dark"] .auth-brand { background-color: var(--mpp-navy-dark); }
+[data-bs-theme="dark"] .navbar-mpp, [data-bs-theme="dark"] .auth-brand { background-color: var(--mpp-brand-dark); }
 .navbar-mpp .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .02em; }
 .navbar-mpp .navbar-brand { gap: .6rem; }
 /* Official MPP USIM logo on a white badge: its lettering is navy and black, so it needs a light background. */
@@ -152,7 +153,7 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 
 .auth-shell { max-width: 30rem; }
 .auth-brand {
-    background: var(--mpp-pattern) var(--mpp-navy); color: #fff;
+    background: var(--mpp-pattern) var(--mpp-brand); color: #fff;
     border-bottom: 4px solid var(--mpp-gold);
     border-radius: var(--bs-border-radius-lg) var(--bs-border-radius-lg) 0 0;
 }
@@ -162,28 +163,28 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .page-icon {
     width: 40px; height: 40px; border-radius: .6rem; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--mpp-navy-50); color: var(--mpp-heading);
+    background: var(--mpp-tint); color: var(--mpp-heading);
 }
 /* Info notices in the portal's navy instead of Bootstrap's cyan, in both modes. */
 .alert-info {
     --bs-alert-color: var(--mpp-heading);
-    --bs-alert-bg: var(--mpp-navy-50);
+    --bs-alert-bg: var(--mpp-tint);
     --bs-alert-border-color: var(--mpp-border);
     --bs-alert-link-color: var(--mpp-heading);
 }
 /* Volunteer "You are registering as" box. */
-.volunteer-registrant { background: var(--mpp-navy-50); border-color: var(--mpp-border) !important; }
+.volunteer-registrant { background: var(--mpp-tint); border-color: var(--mpp-border) !important; }
 
 .card {
     --bs-card-border-color: var(--mpp-border);
     --bs-card-border-radius: var(--bs-border-radius-lg);
     --bs-card-inner-border-radius: calc(var(--bs-border-radius-lg) - 1px);
-    --bs-card-cap-bg: var(--mpp-navy-50);
+    --bs-card-cap-bg: var(--mpp-tint);
     box-shadow: var(--mpp-shadow);
 }
-[data-bs-theme="dark"] .card { --bs-card-bg: #12233a; }
-/* Bootstrap 5.3.0 keeps .text-secondary at #6c757d in dark mode (about 3.4:1 on dark cards). */
-[data-bs-theme="dark"] .text-secondary { color: var(--mpp-muted) !important; }
+[data-bs-theme="dark"] .card { --bs-card-bg: #2a1119; }
+/* Bootstrap 5.3.0 keeps .text-secondary at #6c757d: 4.1:1 on beige and 3.4:1 on dark cards, too faint. */
+.text-secondary { color: var(--mpp-muted) !important; }
 .card-header { font-weight: 600; color: var(--mpp-heading); }
 
 .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--mpp-heading); }
@@ -216,7 +217,7 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 
 .table > :not(caption) > * > * { vertical-align: middle; }
 /* Table headings (.table-light in the views) match the card headers, in light and dark mode. */
-.table-light { --bs-table-color: var(--mpp-heading); --bs-table-bg: var(--mpp-navy-50); --bs-table-border-color: var(--mpp-border); }
+.table-light { --bs-table-color: var(--mpp-heading); --bs-table-bg: var(--mpp-tint); --bs-table-border-color: var(--mpp-border); }
 /* Tables inside cards take the card's colour (in dark mode they were darker than the card). */
 .card .table { --bs-table-bg: transparent; --bs-table-border-color: var(--mpp-border); }
 
@@ -288,7 +289,7 @@ footer.site-footer { color: var(--mpp-muted); font-size: .85rem; }
 .cal-day.is-other-month { background: var(--mpp-surface-muted); }
 .cal-day.is-other-month .cal-day-num { color: var(--mpp-muted); font-weight: 400; }
 .cal-day-num { font-size: .85rem; font-weight: 600; margin-bottom: .25rem; }
-.cal-day.is-today .cal-day-num { display: inline-block; min-width: 1.75rem; text-align: center; border-radius: 999px; background: var(--mpp-gold); color: #1f2933; }
+.cal-day.is-today .cal-day-num { display: inline-block; min-width: 1.75rem; text-align: center; border-radius: 999px; background: var(--mpp-gold); color: #241a1d; }
 .cal-tag { display: flex; align-items: center; gap: .3rem; max-width: 100%; font-size: .78rem; font-weight: 600; line-height: 1.3; padding: .2rem .45rem; margin-bottom: .25rem; border-radius: .35rem; color: #fff; text-decoration: none; }
 .cal-tag .icon { flex-shrink: 0; }
 .cal-tag-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

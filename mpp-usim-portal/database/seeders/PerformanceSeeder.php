@@ -60,6 +60,9 @@ class PerformanceSeeder extends Seeder
                 'email' => sprintf('perf.s%03d@raudah.usim.edu.my', $i),
                 'first_name' => 'Perf',
                 'last_name' => sprintf('Student %03d', $i),
+                // Students need a faculty and phone number since 19 Nov 2026, or they are sent to complete their profile.
+                'faculty' => 'FST',
+                'phone_no' => sprintf('0112%06d', $i),
             ], User::ROLE_STUDENT, $hash);
             $rows[] = $matric;
         }
@@ -84,7 +87,9 @@ class PerformanceSeeder extends Seeder
     private function user(array $attributes, string $role, string $hash): User
     {
         $user = User::where('email', $attributes['email'])->first() ?? new User;
-        $user->forceFill($attributes + ['password_hash' => $hash, 'role' => $role, 'status' => User::STATUS_ACTIVE, 'email_verified_at' => now()]);
+        // A re-seed also clears the wrong-password count, so the brute-force check (S8) can run again.
+        $user->forceFill($attributes + ['password_hash' => $hash, 'role' => $role, 'status' => User::STATUS_ACTIVE,
+            'email_verified_at' => now(), 'failed_login_attempts' => 0]);
         $user->save();
 
         return $user;

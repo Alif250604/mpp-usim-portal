@@ -51,6 +51,8 @@ Beyond Table 5.1, the 18 database-blueprint checks also pass (see `database-impl
 
 The script `mpp-usim-portal/tests/Security/security-checks.ps1` ran against the disposable perf database through PHP's built-in server: **44 checks, 44 passed**. Evidence: `docs/testing/evidence/B2_security-checks_perf-server_2026-11-16.csv`.
 
+**Re-run 22 Nov 2026 (after decisions 17 to 28):** the perf database was migrated forward (11 migrations), re-seeded with a new password (perf students now have a faculty and phone number, as required since 19 Nov) and Phase 1 opened. Same script, same server type: **44 checks, 44 passed**. Evidence: `docs/testing/evidence/B2_security-checks_perf-server_2026-11-22.csv`. The read-only `live-checks.ps1` (CSRF TC-16 and headers) also ran against HTTPS staging: **10 checks, 10 passed**. The full script is never run against staging, because it writes test records. Nikto 2.6.1 re-scanned HTTPS staging the same day: **7,971 requests, 0 errors, 1 informational item** (allowed methods are GET and HEAD only), the same as on 17 Nov. Evidence: `docs/testing/evidence/B3_nikto-https_staging_2026-11-22.htm`. Setup note: Nikto 2.6.1 needs the Perl module XML::Writer (0.900, from CPAN, kept in `C:\Users\alif2\Tools\perl-lib`), and runs with Git's Perl, which has HTTPS support.
+
 Each check also has a control: the right person *can* open the record, so a 403 means access was refused, not that the page was broken.
 
 | ID | Result |
@@ -233,6 +235,6 @@ These are recorded in full in [release-readiness-2026-11-17.md](release-readines
 | Part | Result | Evidence |
 |---|---|---|
 | A. Automated suite | 241 passed, 1,645 assertions, 0 failures, on both stacks | `testing/evidence/A2_phpunit-results_7e0e890_*.xml` |
-| B. Security on HTTPS staging | Live checks 10/10; S1–S10 44/44; Nikto: 2 findings fixed, rescan clean apart from the informational OPTIONS item | `testing/evidence/B_live-…staging-https…`, `B2_…staging-https…`, `B3_nikto-https…` |
+| B. Security on HTTPS staging | Live checks 10/10; S1–S10 44/44; Nikto: 2 findings fixed, rescan clean apart from the informational OPTIONS item; re-scan 22 Nov 2026 after decisions 17 to 28: 7,971 requests, 0 errors, only the same informational OPTIONS item (`testing/evidence/B3_nikto-https_staging_2026-11-22.htm`) | `testing/evidence/B_live-…staging-https…`, `B2_…staging-https…`, `B3_nikto-https…` |
 | C. Performance on HTTPS staging | 3 scenarios × 3 runs at 50 users; all meet the provisional targets after a JMeter keep-alive fix. Preliminary only: same laptop, targets not yet approved | `testing/evidence/C_performance_staging_2026-11-17/` |
 | D. UAT | Staging data and materials ready; **no sessions yet**; decisions pending | `uat/README.md` |

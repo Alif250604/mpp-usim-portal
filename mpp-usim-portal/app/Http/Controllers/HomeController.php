@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\AuditLog;
+use App\Models\EAduan;
+use App\Models\LetterheadRequest;
+use App\Models\Proposal;
 use App\Models\User;
+use App\Models\VolunteerProgram;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -23,16 +28,37 @@ class HomeController extends Controller
         };
     }
 
-    /** AUTH-06 Student home */
-    public function student(): View
+    /** AUTH-06 Student home: only the student's own records are counted. The view only draws (22 Nov 2026). */
+    public function student(Request $request): View
     {
-        return view('student.home');
+        $student = $request->user();
+        $proposalCounts = $student->proposals()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
+
+        return view('student.home', [
+            'submitted' => (int) $proposalCounts->sum(),
+            'needsAction' => (int) ($proposalCounts['revision_requested'] ?? 0),
+            'lettersWaiting' => $student->letterheadRequests()->where('status', 'pending')->count(),
+            'lettersIssued' => $student->letterheadRequests()->where('status', 'issued')->count(),
+            'feedCount' => Announcement::query()->activeFeed()->count(),
+            'upcomingDuties' => $student->volunteerRegistrations()->where('status', 'registered')
+                ->whereHas('program', fn ($q) => $q->whereDate('event_date', '>=', $today))->count(),
+            'reportsOpen' => $student->eAduanReports()->whereIn('status', ['open', 'in_progress'])->count(),
+            'latest' => Announcement::query()->activeFeed()->limit(3)->get(),
+        ]);
     }
 
-    /** MPP Administrator dashboard (modules arrive in later journeys). */
+    /** MPP Administrator dashboard: the queues and what is waiting. The view only draws (22 Nov 2026). */
     public function admin(): View
     {
-        return view('admin.dashboard');
+        return view('admin.dashboard', [
+            'awaiting' => Proposal::whereIn('status', ['pending', 'under_review'])->count(),
+            'activeReports' => EAduan::whereIn('status', ['open', 'in_progress'])->count(),
+            'openPrograms' => VolunteerProgram::where('status', 'open')->count(),
+            'pendingLetters' => LetterheadRequest::where('status', 'pending')->count(),
+            'published' => Announcement::query()->activeFeed()->count(),
+            'drafts' => Announcement::where('status', 'draft')->count(),
+        ]);
     }
 
     /** OWN-01 Owner dashboard */

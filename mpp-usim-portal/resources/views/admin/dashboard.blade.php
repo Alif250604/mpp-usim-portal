@@ -4,13 +4,7 @@
 
 @section('content')
     @php
-        $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
-        $activeReports = \App\Models\EAduan::whereIn('status', ['open', 'in_progress'])->count();
-        $openPrograms = \App\Models\VolunteerProgram::where('status', 'open')->count();
-        $pendingLetters = \App\Models\LetterheadRequest::where('status', 'pending')->count();
-        $published = \App\Models\Announcement::query()->activeFeed()->count();
-        $drafts = \App\Models\Announcement::where('status', 'draft')->count();
-
+        // Counts: HomeController::admin.
         $waiting = array_filter([
             $awaiting ? $awaiting.' '.($awaiting === 1 ? 'proposal' : 'proposals') : null,
             $pendingLetters ? $pendingLetters.' letterhead '.($pendingLetters === 1 ? 'request' : 'requests') : null,

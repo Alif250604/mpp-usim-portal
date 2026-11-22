@@ -183,6 +183,7 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::put('/users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
         Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
         Route::post('/users/{user}/release-identifiers', [UserController::class, 'releaseIdentifiers'])->name('users.release');
+        Route::post('/users/{user}/unlock', [UserController::class, 'unlock'])->name('users.unlock');
     });
 
     // OWN-06 Audit log (admin + owner, thesis Table 4.1)

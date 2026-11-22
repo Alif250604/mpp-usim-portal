@@ -49,6 +49,7 @@ class AuditLog extends Model
             'profile_updated' => 'Profile updated',
             'password_changed' => 'Password changed in Settings',
             'account_locked' => 'Account locked after 3 wrong passwords',
+            'account_unlocked' => 'Account unlocked by the System Owner',
             'volunteer_list_downloaded' => 'Volunteer list downloaded',
             'proposal_phase_created' => 'Proposal phase added',
             'proposal_phase_updated' => 'Proposal phase edited',

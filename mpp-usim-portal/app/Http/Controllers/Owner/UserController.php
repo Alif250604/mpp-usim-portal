@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Services\AuditLogger;
 use App\Services\StaleAccountException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -51,7 +53,7 @@ class UserController extends Controller
             'roleTargets' => AccountService::allowedRoleTargets($user),
             'history' => AuditLog::with('user')
                 ->where('target_entity', 'user')->where('target_id', $user->getKey())
-                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_identifiers_released', 'account_status_changed', 'account_role_changed', 'owner_created'])
+                ->whereIn('action_performed', ['account_registered', 'account_approved', 'account_rejected', 'account_identifiers_released', 'account_status_changed', 'account_role_changed', 'owner_created', 'account_locked', 'account_unlocked'])
                 ->orderByDesc('timestamp')->orderByDesc('log_id')
                 ->limit(10)->get(),
         ]);
@@ -99,6 +101,28 @@ class UserController extends Controller
 
         return redirect()->route('owner.users.show', $user)->with('success',
             'The matric number and email are released. The genuine student can now register with them; the new registration will wait for your approval as usual.');
+    }
+
+    /**
+     * Unlock an account locked after 3 wrong passwords (decided by the researcher, 22 Nov 2026), so a student
+     * locked by someone else's guesses does not depend on the reset e-mail. The password is not changed.
+     */
+    public function unlock(Request $request, User $user): RedirectResponse
+    {
+        $unlocked = DB::transaction(function () use ($request, $user) {
+            $locked = User::query()->lockForUpdate()->findOrFail($user->getKey());
+            if (! $locked->isLockedOut()) {
+                return false;
+            }
+            $locked->forceFill(['failed_login_attempts' => 0])->save();
+            AuditLogger::log($request->user(), 'account_unlocked', $locked, ['role' => $locked->role]);
+
+            return true;
+        });
+
+        return redirect()->route('owner.users.show', $user)->with(...($unlocked
+            ? ['success', "{$user->fullName()} can sign in again with their current password."]
+            : ['status', 'This account is not locked.']));
     }
 
     public function updateRole(Request $request, User $user, AccountService $accounts): RedirectResponse

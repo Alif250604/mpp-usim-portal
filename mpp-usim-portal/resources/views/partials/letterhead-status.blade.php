@@ -1,10 +1,2 @@
-@php
-    $value = $status instanceof \BackedEnum ? $status->value : $status;
-    $class = match ($value) {
-        'pending' => 'status-waiting',
-        'issued' => 'status-done',
-        'rejected' => 'status-refused',
-        default => 'status-closed',
-    };
-@endphp
-<span class="badge status-badge {{ $class }}">{{ \App\Enums\LetterheadStatus::labelFor($value) }}</span>
+{{-- Letterhead request label; colours: App\Support\StatusTone. --}}
+<span class="badge status-badge {{ \App\Support\StatusTone::css('letterhead', $status) }}">{{ \App\Enums\LetterheadStatus::labelFor($status instanceof \BackedEnum ? $status->value : $status) }}</span>

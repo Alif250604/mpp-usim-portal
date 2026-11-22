@@ -50,9 +50,8 @@ class LoginController extends Controller
 
         // One field accepts a normalised email OR a matric number (decision 16 Nov 2026,
         // database blueprint). Never matched by name. Admins without a matric use email.
-        $user = str_contains($identifier, '@')
-            ? User::query()->where('email', User::normaliseEmail($identifier))->first()
-            : User::query()->where('matric_no', $identifier)->first();
+        // The same lookup as password reset and e-mail confirmation, so they always agree.
+        $user = User::findByLoginIdentifier($identifier);
 
         // An identifier with no account also shows "locked" after 3 wrong passwords, so the message
         // never tells a stranger whether a matric number or e-mail is registered (22 Nov 2026).

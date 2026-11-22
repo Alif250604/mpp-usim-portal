@@ -80,6 +80,40 @@ class AccountLockoutTest extends TestCase
         $this->post('/login', ['login' => '7777777', 'password' => UserFactory::plainPassword()])->assertRedirect(route('home'));
     }
 
+    /** 22 Nov 2026: the System Owner can unlock a locked account; nobody else can, and the password does not change. */
+    public function test_the_owner_can_unlock_a_locked_account(): void
+    {
+        $owner = User::factory()->owner()->create();
+        $admin = User::factory()->admin()->create();
+        $student = User::factory()->create(['matric_no' => '1234567']);
+        $this->wrong();
+        $this->wrong();
+        $this->wrong();
+        $this->assertTrue($student->fresh()->isLockedOut());
+
+        // An administrator or the student cannot unlock.
+        $this->actingAs($admin)->post(route('owner.users.unlock', $student))->assertForbidden();
+        $this->assertTrue($student->fresh()->isLockedOut());
+
+        $this->actingAs($owner)->get(route('owner.users.index'))->assertSee('>Locked</span>', false);
+        $this->get(route('owner.users.show', $student))->assertSee('Locked after 3 wrong passwords')->assertSee('Unlock account');
+        $this->post(route('owner.users.unlock', $student))
+            ->assertRedirect(route('owner.users.show', $student))->assertSessionHas('success');
+        $this->assertFalse($student->fresh()->isLockedOut());
+        $this->get(route('owner.users.show', $student))->assertDontSee('Unlock account')->assertSee('Account unlocked by the System Owner');
+
+        $log = AuditLog::where('action_performed', 'account_unlocked')->sole();
+        $this->assertSame([$owner->user_id, $student->user_id], [$log->user_id, $log->target_id]);
+
+        // Unlocking again changes nothing and logs nothing.
+        $this->post(route('owner.users.unlock', $student))->assertSessionHas('status', 'This account is not locked.');
+        $this->assertSame(1, AuditLog::where('action_performed', 'account_unlocked')->count());
+
+        // The student signs in with the same password as before.
+        $this->post(route('logout'));
+        $this->post('/login', ['login' => '1234567', 'password' => UserFactory::plainPassword()])->assertRedirect(route('home'));
+    }
+
     /** 22 Nov 2026: a new password set in Settings unlocks the account, like the e-mailed reset. */
     public function test_changing_the_password_in_settings_unlocks_the_account(): void
     {

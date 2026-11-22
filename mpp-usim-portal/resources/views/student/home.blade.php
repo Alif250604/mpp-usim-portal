@@ -8,20 +8,8 @@
     <p class="text-secondary mb-4">{{ auth()->user()->fullName() }} · only your own submissions and requests are shown here.</p>
 
     @php
-        $proposalCounts = auth()->user()->proposals()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-        $needsAction = (int) ($proposalCounts['revision_requested'] ?? 0);
-        $student = auth()->user();
-
         // Same lobby cards as the MPP Administrator dashboard (decided by the researcher, 20 Nov 2026):
-        // the number leads, and a gold edge marks something the student must act on. Only the student's own records are counted.
-        $feedCount = \App\Models\Announcement::query()->activeFeed()->count();
-        $submitted = (int) $proposalCounts->sum();
-        $lettersWaiting = $student->letterheadRequests()->where('status', 'pending')->count();
-        $lettersIssued = $student->letterheadRequests()->where('status', 'issued')->count();
-        $upcomingDuties = $student->volunteerRegistrations()->where('status', 'registered')
-            ->whereHas('program', fn ($q) => $q->whereDate('event_date', '>=', now()->setTimezone(config('app.display_timezone'))->toDateString()))->count();
-        $reportsOpen = $student->eAduanReports()->whereIn('status', ['open', 'in_progress'])->count();
-
+        // the number leads, and a gold edge marks something the student must act on. Counts: HomeController::student.
         $tiles = [
             ['icon' => 'proposal', 'label' => 'My proposals', 'value' => $submitted,
                 'note' => $needsAction > 0 ? 'submitted · '.$needsAction.' '.($needsAction === 1 ? 'needs' : 'need').' revision' : 'Kertas Kerja submitted',
@@ -44,7 +32,6 @@
         @endforeach
     </div>
 
-    @php $latest = \App\Models\Announcement::query()->activeFeed()->limit(3)->get(); @endphp
     <section class="card" aria-labelledby="latest-heading">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h2 id="latest-heading" class="h6 mb-0">Latest announcements</h2>

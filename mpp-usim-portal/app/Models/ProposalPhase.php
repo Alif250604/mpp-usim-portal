@@ -94,14 +94,16 @@ class ProposalPhase extends Model
     {
         $today = self::today();
 
-        return match (true) {
-            $this->mode === 'open' => ['label' => 'Open (opened by the MPP)', 'class' => 'status-done'],
-            $this->mode === 'closed' => ['label' => 'Closed (closed by the MPP)', 'class' => 'status-closed'],
-            $this->starts_on === null => ['label' => 'Closed (no dates set)', 'class' => 'status-closed'],
-            $this->isOpen($today) => ['label' => 'Open until '.$this->ends_on->format('j M Y'), 'class' => 'status-done'],
-            $this->starts_on->toDateString() > $today => ['label' => 'Opens on '.$this->starts_on->format('j M Y'), 'class' => 'status-waiting'],
-            default => ['label' => 'Closed on '.$this->ends_on->format('j M Y'), 'class' => 'status-closed'],
+        [$label, $tone] = match (true) {
+            $this->mode === 'open' => ['Open (opened by the MPP)', 'open'],
+            $this->mode === 'closed' => ['Closed (closed by the MPP)', 'closed'],
+            $this->starts_on === null => ['Closed (no dates set)', 'closed'],
+            $this->isOpen($today) => ['Open until '.$this->ends_on->format('j M Y'), 'open'],
+            $this->starts_on->toDateString() > $today => ['Opens on '.$this->starts_on->format('j M Y'), 'upcoming'],
+            default => ['Closed on '.$this->ends_on->format('j M Y'), 'closed'],
         };
+
+        return ['label' => $label, 'class' => \App\Support\StatusTone::css('phase', $tone)];
     }
 
     /** Suggested name for the Add phase box. */

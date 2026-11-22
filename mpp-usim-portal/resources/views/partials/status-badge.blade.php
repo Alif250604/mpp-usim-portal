@@ -1,10 +1,2 @@
-@php
-    $class = match ($status) {
-        'active' => 'status-done',
-        'pending' => 'status-waiting',
-        'rejected' => 'status-refused',
-        'suspended' => 'status-closed',
-        default => 'status-closed',
-    };
-@endphp
-<span class="badge status-badge {{ $class }}">{{ \App\Models\User::statusLabel($status) }}</span>
+{{-- Account status. Colours come from App\Support\StatusTone (one place for every module). --}}
+<span class="badge status-badge {{ \App\Support\StatusTone::css('account', $status) }}">{{ \App\Models\User::statusLabel($status) }}</span>

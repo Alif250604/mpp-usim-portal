@@ -71,6 +71,23 @@
         </div>
 
         <div class="col-lg-5">
+            {{-- Locked after 3 wrong passwords (22 Nov 2026): the Owner can unlock, as well as the reset e-mail. --}}
+            @if ($user->isLockedOut())
+                <div class="card mb-4">
+                    <div class="card-header">Locked after 3 wrong passwords</div>
+                    <div class="card-body">
+                        <p>Nobody can sign in to this account, even with the right password, until it is unlocked here or its password is reset by e-mail.</p>
+                        <p class="small text-secondary">Someone else may have typed the wrong passwords. Unlock it only after {{ $user->first_name }} asks you to. The password does not change.</p>
+                        <form method="POST" action="{{ route('owner.users.unlock', $user) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-primary w-100"
+                                    data-confirm="Unlock the account of {{ $user->fullName() }}? They will sign in with their current password."
+                                    data-loading-text="Unlocking…">Unlock account</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <div class="card">
                 <div class="card-header">Change access</div>
                 <div class="card-body">

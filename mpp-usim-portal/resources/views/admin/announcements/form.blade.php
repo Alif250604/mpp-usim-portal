@@ -19,7 +19,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
         <h1 class="h3 page-title mb-0">{{ $editing ? 'Edit announcement' : 'Announcement editor' }}</h1>
         @if ($editing)
-            <span class="badge status-badge {{ $isDraft ? 'status-waiting' : 'status-done' }}">{{ $announcement->status->label() }}</span>
+            <span class="badge status-badge {{ \App\Support\StatusTone::css('announcement', $announcement->status) }}">{{ $announcement->status->label() }}</span>
         @endif
     </div>
     <p class="text-secondary mb-4">

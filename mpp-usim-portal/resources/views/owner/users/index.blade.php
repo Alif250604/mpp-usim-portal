@@ -67,6 +67,7 @@
                             <td data-label="Role">{{ \App\Models\User::roleLabel($user->role) }}</td>
                             <td data-label="Status">@include('partials.status-badge', ['status' => $user->status])
                                 @if ($user->isClosedByHolder())<span class="badge status-badge status-closed ms-1">Deleted by student</span>@endif
+                                @if ($user->isLockedOut())<span class="badge status-badge status-action ms-1">Locked</span>@endif
                             </td>
                             <td class="cell-actions text-end">
                                 @if ($user->status === 'pending')

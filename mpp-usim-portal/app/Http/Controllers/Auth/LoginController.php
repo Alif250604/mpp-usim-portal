@@ -54,8 +54,14 @@ class LoginController extends Controller
             ? User::query()->where('email', User::normaliseEmail($identifier))->first()
             : User::query()->where('matric_no', $identifier)->first();
 
+        // An identifier with no account also shows "locked" after 3 wrong passwords, so the message
+        // never tells a stranger whether a matric number or e-mail is registered (22 Nov 2026).
+        // shortcut: the count for unknown identifiers is forgotten after 30 days; a real lock lasts until a reset.
+        $unknownKey = 'unknown-login|'.Str::lower($identifier);
+        $unknownLocked = fn () => $user === null && RateLimiter::attempts($unknownKey) >= User::MAX_FAILED_LOGINS;
+
         // Locked after 3 wrong passwords: refused even with the right one until the password is reset.
-        if ($user?->isLockedOut()) {
+        if ($user?->isLockedOut() || $unknownLocked()) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             throw ValidationException::withMessages(['login' => User::LOCKED_MESSAGE]);
@@ -73,6 +79,11 @@ class LoginController extends Controller
                 if ($user->refresh()->isLockedOut()) {
                     AuditLogger::log(null, 'account_locked', $user);
 
+                    throw ValidationException::withMessages(['login' => User::LOCKED_MESSAGE]);
+                }
+            } else {
+                RateLimiter::hit($unknownKey, 30 * 24 * 3600);
+                if ($unknownLocked()) {
                     throw ValidationException::withMessages(['login' => User::LOCKED_MESSAGE]);
                 }
             }

@@ -61,11 +61,40 @@ class AccountLockoutTest extends TestCase
         $this->assertFalse($student->fresh()->isLockedOut());
     }
 
-    public function test_unknown_accounts_keep_the_generic_message(): void
+    /** 22 Nov 2026: an identifier with no account answers exactly like a real one, so the messages never reveal who is registered. */
+    public function test_unknown_accounts_show_the_same_messages_as_real_ones(): void
     {
-        for ($i = 0; $i < 4; $i++) {
-            $this->wrong('7777777')->assertSessionHasErrors(['login' => self::GENERIC]);
+        User::factory()->create(['matric_no' => '1234567']);
+        foreach (['1234567', '7777777', 'Nobody@usim.edu.my'] as $login) {
+            $this->wrong($login)->assertSessionHasErrors(['login' => self::GENERIC]);
+            $this->wrong($login)->assertSessionHasErrors(['login' => self::GENERIC]);
+            $this->wrong($login)->assertSessionHasErrors(['login' => User::LOCKED_MESSAGE]);
+            $this->post('/login', ['login' => $login, 'password' => UserFactory::plainPassword()])
+                ->assertSessionHasErrors(['login' => User::LOCKED_MESSAGE]);
         }
+        $this->assertGuest();
+        $this->assertSame(1, AuditLog::where('action_performed', 'account_locked')->count(), 'only the real account is audited');
+
+        // Someone who registers later with that matric number is not locked by the earlier guesses.
+        User::factory()->create(['matric_no' => '7777777']);
+        $this->post('/login', ['login' => '7777777', 'password' => UserFactory::plainPassword()])->assertRedirect(route('home'));
+    }
+
+    /** 22 Nov 2026: a new password set in Settings unlocks the account, like the e-mailed reset. */
+    public function test_changing_the_password_in_settings_unlocks_the_account(): void
+    {
+        Mail::fake();
+        $student = User::factory()->create(['matric_no' => '1234567']);
+        $this->actingAs($student);  // signed in on another device while someone else types wrong passwords
+        $student->forceFill(['failed_login_attempts' => User::MAX_FAILED_LOGINS])->save();
+
+        $this->put(route('account.password.update'), [
+            'current_password' => UserFactory::plainPassword(), 'password' => 'Baharu2026x', 'password_confirmation' => 'Baharu2026x',
+        ])->assertSessionHasNoErrors();
+        $this->assertFalse($student->fresh()->isLockedOut());
+
+        $this->post(route('logout'));
+        $this->post('/login', ['login' => '1234567', 'password' => 'Baharu2026x'])->assertRedirect(route('home'));
     }
 
     public function test_resetting_the_password_unlocks_the_account(): void

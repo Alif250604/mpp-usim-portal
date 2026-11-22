@@ -186,7 +186,8 @@ class AccountSettingsController extends Controller
 
         DB::transaction(function () use ($user, $data, $request) {
             $user->password_hash = $data['password'];
-            $user->forceFill(['remember_token' => Str::random(60)])->save();
+            // A new password also unlocks an account locked after 3 wrong passwords, like the e-mailed reset (22 Nov 2026).
+            $user->forceFill(['remember_token' => Str::random(60), 'failed_login_attempts' => 0])->save();
 
             DB::table('sessions')->where('user_id', $user->getKey())
                 ->where('id', '!=', $request->session()->getId())->delete();

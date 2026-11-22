@@ -1,5 +1,5 @@
 @php
     $value = $priority instanceof \BackedEnum ? $priority->value : $priority;
-    $class = match ($value) { 'high' => 'text-bg-danger', 'medium' => 'text-bg-warning', default => 'text-bg-light border' };
+    $class = match ($value) { 'high' => 'priority-high', 'medium' => 'priority-medium', default => 'priority-low' };
 @endphp
-<span class="badge status-badge {{ $class }}">{{ ucfirst($value) }} priority</span>
+<span class="badge status-badge priority-badge {{ $class }}">{{ ucfirst($value) }} priority</span>

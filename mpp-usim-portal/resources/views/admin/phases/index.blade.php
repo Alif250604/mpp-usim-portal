@@ -11,7 +11,7 @@
         </ol>
     </nav>
 
-    <h1 class="h3 page-title mb-1">Proposal phases</h1>
+    <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'proposal', 'size' => 22])</span>Proposal phases</h1>
     <p class="text-secondary mb-3">
         Students can submit a proposal only while a phase is open, and it goes into that phase. A phase opens and closes by itself on its dates.
         You can also open or close it by hand at any time, whatever its dates say.
@@ -26,50 +26,63 @@
         <div class="alert alert-warning" role="status">More than one phase is open. New proposals go into the one you opened by hand, otherwise the one that opened first. Close one of them.</div>
     @endif
 
+    {{-- One "Manage" menu per phase (22 Nov 2026), so the table fits without its own scrollbar. --}}
     <div class="card mb-4">
-        <div class="table-responsive">
-            <table class="table table-stack mb-0">
-                <caption class="visually-hidden">Proposal phases, their dates and whether they are open</caption>
-                <thead class="table-light">
+        <table class="table table-stack mb-0">
+            <caption class="visually-hidden">Proposal phases, their dates and whether they are open</caption>
+            <thead class="table-light">
+            <tr>
+                <th scope="col">Phase</th>
+                <th scope="col">Dates</th>
+                <th scope="col">Now</th>
+                <th scope="col">Proposals</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach ($phases as $phase)
+                @php $state = $phase->state(); @endphp
                 <tr>
-                    <th scope="col">Phase</th>
-                    <th scope="col">Dates</th>
-                    <th scope="col">Now</th>
-                    <th scope="col">Proposals</th>
-                    <th scope="col">Open or close</th>
-                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    <td data-label="Phase" class="fw-semibold">{{ $phase->name }}</td>
+                    <td data-label="Dates" class="text-nowrap">
+                        @if ($phase->starts_on)
+                            {{ $phase->timeline() }}
+                        @else
+                            <span class="text-secondary">Not set</span>
+                        @endif
+                    </td>
+                    <td data-label="Now"><span class="badge status-badge {{ $state['class'] }}">{{ $state['label'] }}</span></td>
+                    <td data-label="Proposals">
+                        <a href="{{ route('admin.proposals.index', ['status' => 'all', 'phase' => $phase->phase_id]) }}">{{ $phase->proposals_count }}<span class="visually-hidden"> proposals in {{ $phase->name }}</span></a>
+                    </td>
+                    <td class="cell-actions text-end">
+                        <div class="dropdown">
+                            <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                Manage<span class="visually-hidden"> {{ $phase->name }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <form method="POST" action="{{ route('admin.phases.mode', $phase) }}">
+                                    @csrf
+                                    <h3 class="dropdown-header">Open or close</h3>
+                                    @foreach (['open' => 'Open now', 'closed' => 'Close now', 'auto' => 'Follow its dates'] as $mode => $label)
+                                        <button type="submit" name="mode" value="{{ $mode }}" class="dropdown-item d-flex justify-content-between gap-3"
+                                                @if ($phase->mode === $mode) disabled aria-current="true" @endif
+                                                @if ($mode === 'open') data-confirm="Open {{ $phase->name }} now? Students will be able to submit proposals into it, whatever its dates say." @endif
+                                                @if ($mode === 'closed') data-confirm="Close {{ $phase->name }} now? Students will not be able to submit proposals into it, whatever its dates say." @endif>
+                                            {{ $label }}@if ($phase->mode === $mode)<span class="small">current</span>@endif
+                                        </button>
+                                    @endforeach
+                                </form>
+                                <hr class="dropdown-divider">
+                                <a href="{{ route('admin.phases.edit', $phase) }}" class="dropdown-item">Edit name and dates</a>
+                                <a href="{{ route('admin.phases.report', $phase) }}" class="dropdown-item">Phase report</a>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
-                </thead>
-                <tbody>
-                @foreach ($phases as $phase)
-                    @php $state = $phase->state(); @endphp
-                    <tr>
-                        <td data-label="Phase" class="fw-semibold">{{ $phase->name }}</td>
-                        <td data-label="Dates" class="text-nowrap">{{ $phase->timeline() }}</td>
-                        <td data-label="Now"><span class="badge status-badge {{ $state['class'] }}">{{ $state['label'] }}</span></td>
-                        <td data-label="Proposals">
-                            <a href="{{ route('admin.proposals.index', ['status' => 'all', 'phase' => $phase->phase_id]) }}">{{ $phase->proposals_count }}</a>
-                        </td>
-                        <td data-label="Open or close">
-                            <form method="POST" action="{{ route('admin.phases.mode', $phase) }}" class="btn-group btn-group-sm" role="group" aria-label="Open or close {{ $phase->name }}">
-                                @csrf
-                                @foreach (['auto' => 'Follow dates', 'open' => 'Open now', 'closed' => 'Close now'] as $mode => $label)
-                                    <button type="submit" name="mode" value="{{ $mode }}" aria-pressed="{{ $phase->mode === $mode ? 'true' : 'false' }}"
-                                            class="btn {{ $phase->mode === $mode ? 'btn-primary' : 'btn-outline-primary' }}"
-                                            @if ($mode === 'open') data-confirm="Open {{ $phase->name }} now? Students will be able to submit proposals into it, whatever its dates say." @endif
-                                            @if ($mode === 'closed') data-confirm="Close {{ $phase->name }} now? Students will not be able to submit proposals into it, whatever its dates say." @endif>{{ $label }}</button>
-                                @endforeach
-                            </form>
-                        </td>
-                        <td class="cell-actions text-end text-nowrap">
-                            <a href="{{ route('admin.phases.edit', $phase) }}" class="btn btn-outline-primary btn-sm">Edit</a>
-                            <a href="{{ route('admin.phases.report', $phase) }}" class="btn btn-outline-primary btn-sm">Report</a>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
+            @endforeach
+            </tbody>
+        </table>
     </div>
 
     <div class="card max-w-52">

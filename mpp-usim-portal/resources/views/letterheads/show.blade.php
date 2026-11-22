@@ -24,7 +24,7 @@
             @break
         @case(\App\Enums\LetterheadStatus::Issued)
             <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span><strong>Issued</strong> on {{ $letterhead->issued_at->local()->format('d M Y, g:i A') }}. Your official letter is ready.</span>
+                <span><strong>Issued</strong> on {{ $letterhead->issued_at->local()->format('j M Y, g:i A') }}. Your official letter is ready.</span>
                 <a href="{{ route('letterheads.download', $letterhead) }}" class="btn btn-primary">Download PDF</a>
             </div>
             @break
@@ -36,6 +36,4 @@
     @endswitch
 
     <div class="max-w-52">@include('letterheads.partials.details')</div>
-
-    <a href="{{ route('letterheads.index') }}" class="btn btn-outline-primary">Back to my requests</a>
 @endsection

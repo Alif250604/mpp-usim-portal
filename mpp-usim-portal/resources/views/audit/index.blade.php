@@ -3,7 +3,7 @@
 @section('title', 'Audit log')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">Audit log</h1>
+    <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'audit', 'size' => 22])</span>Audit log</h1>
     <p class="text-secondary mb-4">Recorded actions with the user responsible and the time. Passwords and other secrets are never recorded.</p>
 
     <form method="GET" action="{{ route('audit.index') }}" class="card card-body mb-3">
@@ -54,12 +54,12 @@
                     <tbody>
                     @foreach ($logs as $log)
                         <tr>
-                            <td data-label="Date and time">{{ $log->timestamp->local()->format('d M Y, g:i:s A') }}</td>
+                            <td data-label="Date and time">{{ $log->timestamp->local()->format('j M Y, g:i A') }}</td>
                             <td data-label="Action">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
                             <td data-label="User responsible">{{ $log->user?->fullName() ?? 'System' }}</td>
                             <td data-label="Target">{{ $log->target_entity ? ($areas[$log->target_entity] ?? $log->target_entity).' #'.$log->target_id : '—' }}</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">View log details</a>
+                                <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: log entry {{ $log->log_id }}</span></a>
                             </td>
                         </tr>
                     @endforeach

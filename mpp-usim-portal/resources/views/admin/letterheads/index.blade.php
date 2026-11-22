@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
-            <h1 class="h3 page-title mb-1">Letterhead requests</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'letterhead', 'size' => 22])</span>Letterhead requests</h1>
             <p class="text-secondary mb-0">Pending requests are listed by the date needed, most urgent first.</p>
         </div>
         {{-- Full report of every request (decided by the researcher, 20 Nov 2026). --}}
@@ -47,14 +47,14 @@
                             <td data-label="Student" class="fw-semibold">{{ $r->user->fullName() }}</td>
                             <td data-label="Template">{{ config('portal.letterhead_templates')[$r->template_type] ?? \Illuminate\Support\Str::headline($r->template_type) }}</td>
                             <td data-label="Date needed">
-                                {{ $r->date_needed?->format('d M Y') ?? '—' }}
-                                @if ($urgent) <span class="badge text-bg-warning ms-1">Due soon</span> @endif
+                                {{ $r->date_needed?->format('j M Y') ?? '—' }}
+                                @if ($urgent) <span class="badge status-badge status-action ms-1">Due soon</span> @endif
                             </td>
-                            <td data-label="Requested">{{ $r->created_at->local()->format('d M Y') }}</td>
+                            <td data-label="Requested">{{ $r->created_at->local()->format('j M Y') }}</td>
                             <td data-label="Status">@include('partials.letterhead-status', ['status' => $r->status])</td>
                             <td class="cell-actions text-end">
                                 <a href="{{ route('admin.letterheads.show', $r) }}" class="btn btn-sm {{ $r->status === \App\Enums\LetterheadStatus::Pending ? 'btn-primary' : 'btn-outline-primary' }}">
-                                    {{ $r->status === \App\Enums\LetterheadStatus::Pending ? 'Process' : 'View' }}
+                                    {{ $r->status === \App\Enums\LetterheadStatus::Pending ? 'Process' : 'Open' }}<span class="visually-hidden">: request from {{ $r->user->fullName() }}</span>
                                 </a>
                             </td>
                         </tr>

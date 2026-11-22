@@ -95,7 +95,7 @@ class CalendarTest extends TestCase
         ])->assertSessionHasNoErrors();
         $announcement = Announcement::sole();
         $this->assertSame('2026-12-18', $announcement->event_date->toDateString());
-        $this->get(route('announcements.show', $announcement))->assertSee('Event date: Friday, 18 Dec 2026');
+        $this->get(route('announcements.show', $announcement))->assertSee('Event date: 18 Dec 2026');
 
         $this->post(route('admin.announcements.store'), ['title' => 'T', 'content' => 'C', 'event_date' => '18/12/2026', 'action' => 'publish'])
             ->assertSessionHasErrors('event_date');

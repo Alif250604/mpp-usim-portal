@@ -13,16 +13,16 @@
             <dt class="col-sm-4">Budget</dt>
             <dd class="col-sm-8">RM {{ number_format((float) $proposal->budget, 2) }}</dd>
             <dt class="col-sm-4">Event date</dt>
-            <dd class="col-sm-8">{{ $proposal->event_date->format('d M Y') }}</dd>
+            <dd class="col-sm-8">{{ $proposal->event_date->format('j M Y') }}</dd>
             <dt class="col-sm-4">Venue</dt>
             <dd class="col-sm-8">{{ $proposal->venue }}</dd>
             <dt class="col-sm-4">Phase</dt>
             <dd class="col-sm-8">{{ $proposal->phase->name }}</dd>
             <dt class="col-sm-4">First submitted</dt>
-            <dd class="col-sm-8">{{ $proposal->submitted_at->local()->format('d M Y, g:i A') }}</dd>
+            <dd class="col-sm-8">{{ $proposal->submitted_at->local()->format('j M Y, g:i A') }}</dd>
             @if ($proposal->submission_version > 1)
                 <dt class="col-sm-4">Last resubmitted</dt>
-                <dd class="col-sm-8">{{ $proposal->last_submitted_at->local()->format('d M Y, g:i A') }}</dd>
+                <dd class="col-sm-8">{{ $proposal->last_submitted_at->local()->format('j M Y, g:i A') }}</dd>
             @endif
             <dt class="col-sm-4">Description</dt>
             <dd class="col-sm-8 text-pre-line">{{ $proposal->description }}</dd>

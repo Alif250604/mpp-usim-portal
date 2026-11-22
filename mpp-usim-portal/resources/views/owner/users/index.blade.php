@@ -3,7 +3,7 @@
 @section('title', 'Manage users')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">Manage users</h1>
+    <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'users', 'size' => 22])</span>Manage users</h1>
     <p class="text-secondary mb-4">Find an account to check its role and access status.</p>
 
     <form method="GET" action="{{ route('owner.users.index') }}" class="card card-body mb-3" role="search">
@@ -66,13 +66,13 @@
                             <td data-label="Sign-in ID">{{ $user->loginIdentifier() ?? 'Not assigned' }}</td>
                             <td data-label="Role">{{ \App\Models\User::roleLabel($user->role) }}</td>
                             <td data-label="Status">@include('partials.status-badge', ['status' => $user->status])
-                                @if ($user->isClosedByHolder())<span class="badge text-bg-light border ms-1">Deleted by student</span>@endif
+                                @if ($user->isClosedByHolder())<span class="badge status-badge status-closed ms-1">Deleted by student</span>@endif
                             </td>
                             <td class="cell-actions text-end">
                                 @if ($user->status === 'pending')
-                                    <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review account</a>
+                                    <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
                                 @else
-                                    <a href="{{ route('owner.users.show', $user) }}" class="btn btn-outline-primary btn-sm">Open user details</a>
+                                    <a href="{{ route('owner.users.show', $user) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
                                 @endif
                             </td>
                         </tr>

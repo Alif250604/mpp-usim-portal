@@ -48,7 +48,7 @@
                        aria-describedby="date-needed-help"
                        class="form-control @error('date_needed') is-invalid @enderror">
                 <div id="date-needed-help" class="form-text">
-                    At least {{ config('portal.letterhead_min_notice_working_days') }} working days: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('D, d M Y') }}.
+                    At least {{ config('portal.letterhead_min_notice_working_days') }} working days: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('j M Y') }}.
                 </div>
                 @error('date_needed') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>

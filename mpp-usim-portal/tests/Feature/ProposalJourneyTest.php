@@ -138,7 +138,7 @@ class ProposalJourneyTest extends TestCase
         $this->assertSame(1, UserNotification::where('user_id', $this->student->user_id)->where('type', 'proposal_decided')->count());
 
         $this->actingAs($this->student)->get(route('proposals.show', $proposal))
-            ->assertSee('badge status-badge text-bg-success">Approved', false);
+            ->assertSee('badge status-badge status-done">Approved', false);
     }
 
     /** TC-08 */

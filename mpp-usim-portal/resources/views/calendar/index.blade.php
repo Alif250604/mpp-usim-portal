@@ -14,10 +14,6 @@
             <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'calendar', 'size' => 22])</span>Calendar</h1>
             <p class="text-secondary mb-0">Events from MPP announcements and volunteer programs.</p>
         </div>
-        <div class="d-flex align-items-center gap-2" role="note" aria-label="Colour key">
-            <span class="cal-tag is-announcement">@include('partials.icon', ['name' => 'announcement', 'size' => 14])Announcement</span>
-            <span class="cal-tag is-volunteer">@include('partials.icon', ['name' => 'volunteer', 'size' => 14])Volunteer</span>
-        </div>
     </div>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -25,7 +21,7 @@
             @foreach ($filters as $key => $label)
                 <li class="nav-item">
                     <a class="nav-link {{ $type === $key ? 'active' : '' }}" @if ($type === $key) aria-current="page" @endif
-                       href="{{ $link(['type' => $key]) }}">{{ $label }}</a>
+                       href="{{ $link(['type' => $key]) }}">@if ($key !== 'all')<span class="cal-dot is-{{ $key }}" aria-hidden="true"></span>@endif{{ $label }}</a>
                 </li>
             @endforeach
         </ul>
@@ -50,7 +46,8 @@
             </thead>
             <tbody>
             @foreach ($weeks as $week)
-                <tr>
+                @php $busy = collect($week)->contains(fn ($d) => $d->month === $month->month && ! empty($byDate[$d->toDateString()] ?? [])); @endphp
+                <tr class="{{ $busy ? '' : 'is-quiet' }}">
                     @foreach ($week as $day)
                         @php $date = $day->toDateString(); $inMonth = $day->month === $month->month; @endphp
                         <td class="cal-day {{ $inMonth ? '' : 'is-other-month' }} {{ $date === $today ? 'is-today' : '' }}">
@@ -72,7 +69,7 @@
     <div class="d-md-none">
         @forelse ($byDate->sortKeys() as $date => $entries)
             <div class="card mb-2">
-                <div class="card-header {{ $date === $today ? 'fw-bold' : '' }}">{{ \Carbon\CarbonImmutable::parse($date)->format('l, d M') }}@if ($date === $today) · Today @endif</div>
+                <div class="card-header {{ $date === $today ? 'fw-semibold' : '' }}">{{ \Carbon\CarbonImmutable::parse($date)->format('l, j M') }}@if ($date === $today) · Today @endif</div>
                 <div class="card-body py-2">
                     @foreach ($entries as $entry)
                         @include('calendar.tag', ['entry' => $entry])

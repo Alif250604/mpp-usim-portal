@@ -3,7 +3,7 @@
 @section('title', 'Verify new users')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">Verify new users</h1>
+    <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'user-check', 'size' => 22])</span>Verify new users</h1>
     <p class="text-secondary mb-4">Registrations awaiting verification, oldest first. Review each one before approving or rejecting it.</p>
 
     @if ($pending->isEmpty())
@@ -34,12 +34,12 @@
                             <td data-label="Name" class="fw-semibold">{{ $user->fullName() }}</td>
                             <td data-label="Matric number">{{ $user->matric_no ?? '—' }}</td>
                             <td data-label="Email" class="text-break">{{ $user->email }}
-                                @unless ($user->hasVerifiedEmail())<span class="badge text-bg-warning ms-1">Not confirmed</span>@endunless
+                                @unless ($user->hasVerifiedEmail())<span class="badge status-badge status-action ms-1">Not confirmed</span>@endunless
                             </td>
                             <td data-label="Requested role">{{ \App\Models\User::roleLabel($user->role) }}</td>
-                            <td data-label="Registered">{{ $user->created_at->local()->format('d M Y, g:i A') }}</td>
+                            <td data-label="Registered">{{ $user->created_at->local()->format('j M Y, g:i A') }}</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review account</a>
+                                <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
                             </td>
                         </tr>
                     @endforeach

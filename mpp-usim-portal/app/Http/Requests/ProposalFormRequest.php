@@ -58,7 +58,7 @@ class ProposalFormRequest extends FormRequest
             'document.mimetypes' => 'Invalid file type. Upload a PDF or DOCX file.',
             'document.max' => "File too large. The maximum is {$max} MB.",
             'event_date.after_or_equal' => 'The event must be at least '.config('portal.proposal_min_notice_days').' days from today (on or after '
-                .\Illuminate\Support\Carbon::parse(self::earliestEventDate())->format('d M Y').').',
+                .\Illuminate\Support\Carbon::parse(self::earliestEventDate())->format('j M Y').').',
             'budget.decimal' => 'Enter the budget in RM with at most 2 decimal places, e.g. 1500.50.',
             'category.in' => 'Choose a category from the list.',
         ];

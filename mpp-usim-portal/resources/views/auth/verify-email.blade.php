@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="text-center">
-        <span class="badge status-badge text-bg-warning mb-3">E-mail not confirmed yet</span>
+        <span class="badge status-badge status-action mb-3">E-mail not confirmed yet</span>
         <h1 class="h4 page-title">Check your e-mail</h1>
     </div>
 

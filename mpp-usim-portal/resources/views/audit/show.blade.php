@@ -16,7 +16,7 @@
         <div class="card-body">
             <dl class="row mb-0">
                 <dt class="col-sm-4">Date and time</dt>
-                <dd class="col-sm-8">{{ $log->timestamp->local()->format('d M Y, g:i:s A') }}</dd>
+                <dd class="col-sm-8">{{ $log->timestamp->local()->format('j M Y, g:i:s A') }}</dd>
 
                 <dt class="col-sm-4">User responsible</dt>
                 <dd class="col-sm-8">
@@ -65,6 +65,4 @@
             </dl>
         </div>
     </div>
-
-    <a href="{{ route('audit.index') }}" class="btn btn-outline-primary mt-3">Back to audit log</a>
 @endsection

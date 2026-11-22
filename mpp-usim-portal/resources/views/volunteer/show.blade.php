@@ -40,9 +40,9 @@
                         <dt class="col-5">Venue</dt>
                         <dd class="col-7">{{ $program->venue }}</dd>
                         <dt class="col-5">Event date</dt>
-                        <dd class="col-7">{{ $program->event_date->format('l, d M Y') }}</dd>
+                        <dd class="col-7">{{ $program->event_date->format('j M Y') }}</dd>
                         <dt class="col-5">Register by</dt>
-                        <dd class="col-7">{{ $program->deadline->format('d M Y') }} <span class="small text-secondary d-block">(until 11:59 PM Malaysia time)</span></dd>
+                        <dd class="col-7">{{ $program->deadline->format('j M Y') }} <span class="small text-secondary d-block">(until 11:59 PM Malaysia time)</span></dd>
                         <dt class="col-5">Places</dt>
                         <dd class="col-7 mb-0">{{ $program->placesLeft($taken) }} left of {{ $program->slots }}</dd>
                     </dl>
@@ -55,7 +55,7 @@
                         {{-- VOL-04: the place is recorded; no second Register action. --}}
                         <div class="alert alert-success mb-3" role="status">
                             <strong>You are registered.</strong>
-                            Registered on {{ $registration->registered_at->local()->format('d M Y, g:i A') }}.
+                            Registered on {{ $registration->registered_at->local()->format('j M Y, g:i A') }}.
                         </div>
                         @if ($program->hasVolunteerInfo())
                             {{-- Shown only to registered volunteers (decided by the researcher, 17 Nov 2026). --}}
@@ -79,7 +79,7 @@
                         @endif
                     @elseif ($availability === 'open')
                         @if ($registration && $registration->status === \App\Enums\RegistrationStatus::Cancelled)
-                            <div class="alert alert-secondary" role="status">You cancelled your registration on {{ $registration->updated_at->local()->format('d M Y, g:i A') }}. You can register again below.</div>
+                            <div class="alert alert-secondary" role="status">You cancelled your registration on {{ $registration->updated_at->local()->format('j M Y, g:i A') }}. You can register again below.</div>
                         @endif
                         <dl class="small border rounded p-2 mb-3 volunteer-registrant">
                             <dt>You are registering as</dt>
@@ -98,12 +98,12 @@
                     @else
                         {{-- VOL-06: explain why registration is unavailable. --}}
                         @if ($registration && $registration->status === \App\Enums\RegistrationStatus::Cancelled)
-                            <p class="small text-secondary">You cancelled your registration on {{ $registration->updated_at->local()->format('d M Y, g:i A') }}.</p>
+                            <p class="small text-secondary">You cancelled your registration on {{ $registration->updated_at->local()->format('j M Y, g:i A') }}.</p>
                         @endif
                         <div class="alert alert-secondary mb-2">
                             @switch($availability)
                                 @case('full') <strong>This program is full.</strong> All {{ $program->slots }} {{ \Illuminate\Support\Str::plural('place', $program->slots) }} {{ $program->slots === 1 ? 'has' : 'have' }} been taken. @break
-                                @case('deadline_passed') <strong>Registration has closed.</strong> The deadline was {{ $program->deadline->format('d M Y') }}. @break
+                                @case('deadline_passed') <strong>Registration has closed.</strong> The deadline was {{ $program->deadline->format('j M Y') }}. @break
                                 @case('closed') <strong>Registration is closed</strong> by the MPP for this program. @break
                                 @case('completed') <strong>This program has been completed.</strong> @break
                             @endswitch
@@ -114,6 +114,4 @@
             </div>
         </div>
     </div>
-
-    <a href="{{ route('volunteer.index') }}" class="btn btn-outline-primary mt-4">Back to programs</a>
 @endsection

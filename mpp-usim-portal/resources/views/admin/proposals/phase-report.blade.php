@@ -14,7 +14,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
             <h1 class="h3 page-title mb-1">{{ $phase->name }}: event proposals and budget</h1>
-            <p class="text-secondary mb-0">Majlis Perwakilan Pelajar USIM · {{ $phase->timeline() }} · prepared {{ now()->setTimezone(config('app.display_timezone'))->format('d M Y, g:i A') }}</p>
+            <p class="text-secondary mb-0">Majlis Perwakilan Pelajar USIM · {{ $phase->timeline() }} · prepared {{ now()->setTimezone(config('app.display_timezone'))->format('j M Y, g:i A') }}</p>
         </div>
         <div class="d-flex gap-2 no-print">
             <button type="button" class="btn btn-outline-primary" data-print>Print</button>
@@ -58,7 +58,7 @@
                             <td data-label="Event title" class="fw-semibold"><a href="{{ route('admin.proposals.show', $p) }}">{{ $p->title }}</a></td>
                             <td data-label="Applicant">{{ $p->user->fullName() }}</td>
                             <td data-label="Category">{{ $p->category }}</td>
-                            <td data-label="Event date" class="text-nowrap">{{ $p->event_date->format('d M Y') }}</td>
+                            <td data-label="Event date" class="text-nowrap">{{ $p->event_date->format('j M Y') }}</td>
                             <td data-label="Venue">{{ $p->venue }}</td>
                             <td data-label="Status">@include('partials.proposal-status', ['status' => $p->status])</td>
                             <td data-label="Budget (RM)" class="text-end text-nowrap">{{ number_format((float) $p->budget, 2) }}</td>

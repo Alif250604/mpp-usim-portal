@@ -85,7 +85,7 @@
                                 @csrf
                                 <input type="hidden" name="expected_version" value="{{ $proposal->submission_version }}">
                                 <button type="submit" class="btn btn-outline-primary w-100" data-loading-text="Starting…">Start review</button>
-                                <div class="form-text">Optional: marks the proposal Under Review so the student sees it is being looked at.</div>
+                                <div class="form-text">Optional: marks the proposal "Under review" so the student sees it is being looked at.</div>
                             </form>
                         @endif
 
@@ -134,6 +134,4 @@
             @include('proposals.partials.history', ['showReviewer' => true])
         </div>
     </div>
-
-    <a href="{{ route('admin.proposals.index') }}" class="btn btn-outline-primary mt-4">Back to event proposals</a>
 @endsection

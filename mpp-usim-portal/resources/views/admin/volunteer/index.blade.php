@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
-            <h1 class="h3 page-title mb-1">Volunteer programs</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'volunteer', 'size' => 22])</span>Volunteer programs</h1>
             <p class="text-secondary mb-0">Create programs and follow recruitment. Places taken are counted from current registrations.</p>
         </div>
         <a href="{{ route('admin.volunteer.create') }}" class="btn btn-primary">Create volunteer program</a>
@@ -48,11 +48,11 @@
                                     @include('partials.program-availability', ['availability' => $p->availabilityFor($taken)])
                                 @endif
                             </td>
-                            <td data-label="Event date">{{ $p->event_date->format('d M Y') }}</td>
-                            <td data-label="Deadline">{{ $p->deadline->format('d M Y') }}</td>
+                            <td data-label="Event date">{{ $p->event_date->format('j M Y') }}</td>
+                            <td data-label="Deadline">{{ $p->deadline->format('j M Y') }}</td>
                             <td data-label="Registered">{{ $taken }} / {{ $p->slots }}</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('admin.volunteer.show', $p) }}" class="btn btn-outline-primary btn-sm">View registrations</a>
+                                <a href="{{ route('admin.volunteer.show', $p) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $p->title }}</span></a>
                             </td>
                         </tr>
                     @endforeach

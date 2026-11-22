@@ -92,7 +92,7 @@
                        aria-describedby="event-date-help"
                        class="form-control @error('event_date') is-invalid @enderror">
                 <div id="event-date-help" class="form-text">
-                    At least {{ config('portal.proposal_min_notice_days') }} days' notice: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('d M Y') }}.
+                    At least {{ config('portal.proposal_min_notice_days') }} days' notice: on or after {{ \Illuminate\Support\Carbon::parse($earliest)->format('j M Y') }}.
                 </div>
                 @error('event_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>

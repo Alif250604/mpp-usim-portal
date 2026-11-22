@@ -1,10 +1,10 @@
 @php
     $class = match ($status) {
-        'active' => 'text-bg-success',
-        'pending' => 'text-bg-warning',
-        'rejected' => 'text-bg-danger',
-        'suspended' => 'text-bg-secondary',
-        default => 'text-bg-light border',
+        'active' => 'status-done',
+        'pending' => 'status-waiting',
+        'rejected' => 'status-refused',
+        'suspended' => 'status-closed',
+        default => 'status-closed',
     };
 @endphp
 <span class="badge status-badge {{ $class }}">{{ \App\Models\User::statusLabel($status) }}</span>

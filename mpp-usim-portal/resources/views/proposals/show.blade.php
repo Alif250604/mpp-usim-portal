@@ -27,7 +27,7 @@
             <div class="alert alert-warning" role="alert">
                 <h2 class="h5">Revision requested</h2>
                 @if ($latestReview)
-                    <p class="small text-secondary mb-2">Reviewed {{ $latestReview->reviewed_at->local()->format('d M Y, g:i A') }}</p>
+                    <p class="small text-secondary mb-2">Reviewed {{ $latestReview->reviewed_at->local()->format('j M Y, g:i A') }}</p>
                     <div class="mb-3 text-pre-line"><strong>Required corrections:</strong> {{ $latestReview->comments }}</div>
                 @endif
                 <a href="{{ route('proposals.edit', $proposal) }}" class="btn btn-primary">Edit and resubmit</a>
@@ -36,7 +36,7 @@
         @case(\App\Enums\ProposalStatus::Approved)
             <div class="alert alert-success">
                 <h2 class="h5 mb-1">Approved</h2>
-                This is the decision recorded by the MPP USIM Portal{{ $latestReview ? ' on '.$latestReview->reviewed_at->local()->format('d M Y') : '' }}.
+                This is the decision recorded by the MPP USIM Portal{{ $latestReview ? ' on '.$latestReview->reviewed_at->local()->format('j M Y') : '' }}.
                 @if ($latestReview && $latestReview->documents->isNotEmpty())
                     <div class="mt-3">
                         <a href="{{ route('files.download', $latestReview->documents->last()) }}" class="btn btn-success">Download approval document</a>
@@ -60,6 +60,4 @@
         <div class="col-lg-7">@include('proposals.partials.details')</div>
         <div class="col-lg-5">@include('proposals.partials.history')</div>
     </div>
-
-    <a href="{{ route('proposals.index') }}" class="btn btn-outline-primary mt-4">Back to my proposals</a>
 @endsection

@@ -4,7 +4,7 @@ Three scenarios from the thesis, each a thread group in `mpp-portal.jmx`. A run 
 
 | Scenario | What each virtual user does | Checked by |
 |---|---|---|
-| **P1 Login** | Opens `/login`, reads the CSRF token, signs in with its own synthetic account. Each round starts a new session | The student home page shows "Welcome, Perf" |
+| **P1 Login** | Opens `/login`, reads the CSRF token, signs in with its own synthetic account. Each round starts a new session | The student home page shows "Open my proposals" (was "Welcome, Perf" before 22 Nov 2026) |
 | **P2 Announcement feed** | Signs in once (setup, not measured), then opens `/announcements` and one random notice, again and again | Both pages list "Performance test notice" |
 | **P3 Proposal submission** | Signs in once (setup), then opens the proposal form and submits a proposal with a PDF (`fixtures/sample-proposal.pdf`), with the event 30 days ahead | "…is now Pending review" appears after submitting |
 

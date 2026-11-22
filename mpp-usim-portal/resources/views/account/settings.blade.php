@@ -126,7 +126,7 @@
                             <dt class="col-sm-4">Email</dt>
                             <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
                             <dt class="col-sm-4">Member since</dt>
-                            <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y') }}</dd>
+                            <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('j M Y') }}</dd>
                         </dl>
                     </div>
                 </div>

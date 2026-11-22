@@ -19,7 +19,7 @@
     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
         <h1 class="h3 page-title mb-0">{{ $editing ? 'Edit announcement' : 'Announcement editor' }}</h1>
         @if ($editing)
-            <span class="badge status-badge {{ $isDraft ? 'text-bg-secondary' : 'text-bg-success' }}">{{ $announcement->status->label() }}</span>
+            <span class="badge status-badge {{ $isDraft ? 'status-waiting' : 'status-done' }}">{{ $announcement->status->label() }}</span>
         @endif
     </div>
     <p class="text-secondary mb-4">
@@ -118,7 +118,7 @@
                             <dt>Status</dt>
                             <dd>{{ $announcement->status->label() }}</dd>
                             <dt>Published</dt>
-                            <dd>{{ $announcement->published_at?->local()->format('d M Y, g:i A') ?? 'Not yet' }}</dd>
+                            <dd>{{ $announcement->published_at?->local()->format('j M Y, g:i A') ?? 'Not yet' }}</dd>
                             <dt>Author</dt>
                             <dd class="mb-0">{{ $announcement->author->fullName() }}</dd>
                         </dl>

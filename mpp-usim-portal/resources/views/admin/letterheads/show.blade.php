@@ -82,7 +82,7 @@
                     <div class="card-header">Outcome</div>
                     <div class="card-body">
                         @if ($letterhead->isIssued())
-                            <p>Issued by <strong>{{ $letterhead->issuer->fullName() }}</strong> on {{ $letterhead->issued_at->local()->format('d M Y, g:i A') }}.</p>
+                            <p>Issued by <strong>{{ $letterhead->issuer->fullName() }}</strong> on {{ $letterhead->issued_at->local()->format('j M Y, g:i A') }}.</p>
                             <a href="{{ route('letterheads.download', $letterhead) }}" class="btn btn-outline-primary">Download issued PDF</a>
                         @else
                             <p class="mb-0">This request was rejected. The reason is recorded in the audit log.</p>
@@ -92,6 +92,4 @@
             @endif
         </div>
     </div>
-
-    <a href="{{ route('admin.letterheads.index') }}" class="btn btn-outline-primary mt-4">Back to letterhead requests</a>
 @endsection

@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="text-center">
-        <span class="badge status-badge text-bg-warning mb-3">Pending verification</span>
+        <span class="badge status-badge status-waiting mb-3">Pending verification</span>
         <h1 class="h4 page-title">Registration received</h1>
     </div>
 

@@ -59,7 +59,7 @@
                                     <td data-label="Faculty">{{ $reg->user->faculty ?? '—' }}</td>
                                     <td data-label="Phone" class="text-nowrap">{{ $reg->user->phoneForDisplay() ?? '—' }}</td>
                                     <td data-label="Email" class="text-break">{{ $reg->user->email }}</td>
-                                    <td data-label="Registered">{{ $reg->registered_at->local()->format('d M Y, g:i A') }}</td>
+                                    <td data-label="Registered">{{ $reg->registered_at->local()->format('j M Y, g:i A') }}</td>
                                     <td data-label="Status">{{ $reg->status->label() }}</td>
                                 </tr>
                             @endforeach
@@ -76,8 +76,8 @@
                 <div class="card-body">
                     <dl class="mb-0">
                         <dt>Venue</dt><dd>{{ $program->venue }}</dd>
-                        <dt>Event date</dt><dd>{{ $program->event_date->format('l, d M Y') }}</dd>
-                        <dt>Registration deadline</dt><dd>{{ $program->deadline->format('d M Y') }}</dd>
+                        <dt>Event date</dt><dd>{{ $program->event_date->format('j M Y') }}</dd>
+                        <dt>Registration deadline</dt><dd>{{ $program->deadline->format('j M Y') }}</dd>
                         <dt>Program status</dt><dd>{{ $status->label() }}</dd>
                         <dt>Created by</dt><dd>{{ $program->creator->fullName() }}</dd>
                         <dt>Poster</dt>

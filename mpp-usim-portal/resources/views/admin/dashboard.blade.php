@@ -3,9 +3,6 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <h1 class="h3 page-title mb-1">MPP Administrator dashboard</h1>
-    <p class="text-secondary mb-4">Signed in as {{ auth()->user()->fullName() }} ({{ auth()->user()->email }}).</p>
-
     @php
         $awaiting = \App\Models\Proposal::whereIn('status', ['pending', 'under_review'])->count();
         $activeReports = \App\Models\EAduan::whereIn('status', ['open', 'in_progress'])->count();
@@ -13,7 +10,18 @@
         $pendingLetters = \App\Models\LetterheadRequest::where('status', 'pending')->count();
         $published = \App\Models\Announcement::query()->activeFeed()->count();
         $drafts = \App\Models\Announcement::where('status', 'draft')->count();
+
+        $waiting = array_filter([
+            $awaiting ? $awaiting.' '.($awaiting === 1 ? 'proposal' : 'proposals') : null,
+            $pendingLetters ? $pendingLetters.' letterhead '.($pendingLetters === 1 ? 'request' : 'requests') : null,
+            $activeReports ? $activeReports.' E-Aduan '.($activeReports === 1 ? 'report' : 'reports') : null,
+        ]);
+        $waitingText = $waiting === [] ? 'Nothing is waiting for a decision.'
+            : 'Waiting for you: '.\Illuminate\Support\Arr::join($waiting, ', ', ' and ').'.';
     @endphp
+
+    <h1 class="h3 page-title mb-1">MPP Administrator dashboard</h1>
+    <p class="text-secondary mb-4">{{ $waitingText }}</p>
 
     @php
         // Option C, decided by the researcher (20 Nov 2026): the number leads; a gold edge marks waiting work.

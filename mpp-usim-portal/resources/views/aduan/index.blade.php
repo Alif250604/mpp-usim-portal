@@ -35,10 +35,10 @@
                         <tr>
                             <td data-label="Report" class="fw-semibold">{{ $r->title }}</td>
                             <td data-label="Category">{{ $r->category }}</td>
-                            <td data-label="Submitted">{{ $r->created_at->local()->format('d M Y') }}</td>
+                            <td data-label="Submitted">{{ $r->created_at->local()->format('j M Y') }}</td>
                             <td data-label="Status">@include('partials.aduan-status', ['status' => $r->status])</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('aduan.show', $r) }}" class="btn btn-outline-primary btn-sm">Open report details</a>
+                                <a href="{{ route('aduan.show', $r) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $r->title }}</span></a>
                             </td>
                         </tr>
                     @endforeach

@@ -26,7 +26,7 @@ class OwnerAccountManagementTest extends TestCase
         $pending = User::factory()->pending()->create(['first_name' => 'Hakim']);
 
         $this->actingAs($this->owner)->get(route('owner.verifications.index'))
-            ->assertOk()->assertSee('Hakim')->assertSee('Review account');
+            ->assertOk()->assertSee('Hakim')->assertSee('>Review<span', false);
 
         $this->get(route('owner.verifications.show', $pending))
             ->assertOk()->assertSee('Requested role')->assertSee('Confirm decision');

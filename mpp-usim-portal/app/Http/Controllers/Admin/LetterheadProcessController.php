@@ -49,12 +49,12 @@ class LetterheadProcessController extends Controller
     {
         AuditLogger::log($request->user(), 'letterhead_report_downloaded', $request->user());
         $templates = config('portal.letterhead_templates');
-        $local = fn ($t) => $t?->setTimezone(config('app.display_timezone'))->format('d M Y, g:i A') ?? '';
+        $local = fn ($t) => $t?->setTimezone(config('app.display_timezone'))->format('j M Y, g:i A') ?? '';
 
         $rows = LetterheadRequest::query()->with(['user', 'issuer'])->orderBy('created_at')->orderBy('request_id')->get()
             ->values()->map(fn (LetterheadRequest $r, $i) => [
                 $i + 1, $local($r->created_at), $r->user->fullName(), $r->user->matric_no ?? '', $r->user->facultyName() ?? '',
-                $templates[$r->template_type] ?? $r->template_type, $r->purpose, $r->date_needed?->format('d M Y') ?? '',
+                $templates[$r->template_type] ?? $r->template_type, $r->purpose, $r->date_needed?->format('j M Y') ?? '',
                 $r->status->label(), $r->issuer?->fullName() ?? '', $local($r->issued_at), $local($r->updated_at),
             ]);
 

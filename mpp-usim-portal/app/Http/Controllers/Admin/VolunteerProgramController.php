@@ -101,7 +101,7 @@ class VolunteerProgramController extends Controller
             ['No.', 'Name', 'Matric number', 'Faculty', 'Phone number', 'Email', 'Registered at', 'Status'],
             $registrations->values()->map(fn ($reg, $i) => [
                 $i + 1, $reg->user->fullName(), $reg->user->matric_no ?? '', $reg->user->facultyName() ?? '', $reg->user->phoneForDisplay() ?? '', $reg->user->email,
-                $reg->registered_at->local()->format('d M Y, g:i A'), $reg->status->label(),
+                $reg->registered_at->local()->format('j M Y, g:i A'), $reg->status->label(),
             ]),
         );
     }

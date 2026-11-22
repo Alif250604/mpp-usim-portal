@@ -2,12 +2,12 @@
 @php
     $value = $status instanceof \BackedEnum ? $status->value : $status;
     $class = match ($value) {
-        'pending' => 'text-bg-secondary',
-        'under_review' => 'text-bg-info',
-        'revision_requested' => 'text-bg-warning',
-        'approved' => 'text-bg-success',
-        'rejected' => 'text-bg-danger',
-        default => 'text-bg-light border',
+        'pending' => 'status-waiting',
+        'under_review' => 'status-progress',
+        'revision_requested' => 'status-action',
+        'approved' => 'status-done',
+        'rejected' => 'status-refused',
+        default => 'status-closed',
     };
 @endphp
 <span class="badge status-badge {{ $class }}">{{ \App\Enums\ProposalStatus::labelFor($value) }}</span>

@@ -48,12 +48,11 @@
                     @foreach ($proposals as $proposal)
                         <tr>
                             <td data-label="Event title" class="fw-semibold">{{ $proposal->title }}</td>
-                            <td data-label="Submitted">{{ $proposal->last_submitted_at->local()->format('d M Y') }}</td>
+                            <td data-label="Submitted">{{ $proposal->last_submitted_at->local()->format('j M Y') }}</td>
                             <td data-label="Status">@include('partials.proposal-status', ['status' => $proposal->status])</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('proposals.show', $proposal) }}" class="btn btn-outline-primary btn-sm">
-                                    {{ $proposal->status === \App\Enums\ProposalStatus::RevisionRequested ? 'View revision request' : 'Open submission details' }}
-                                </a>
+                                {{-- Filled when the student must act (a revision was requested), 22 Nov 2026. --}}
+                                <a href="{{ route('proposals.show', $proposal) }}" class="btn btn-sm {{ $proposal->status === \App\Enums\ProposalStatus::RevisionRequested ? 'btn-primary' : 'btn-outline-primary' }}">Open<span class="visually-hidden">: {{ $proposal->title }}</span></a>
                             </td>
                         </tr>
                     @endforeach

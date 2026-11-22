@@ -107,10 +107,10 @@ class EAduanJourneyTest extends TestCase
     {
         $r = $this->submit();
 
-        $this->update($r, 'open', 'in_progress', 'high')->assertSessionHas('success', fn ($m) => str_contains($m, 'In Progress'));
+        $this->update($r, 'open', 'in_progress', 'high')->assertSessionHas('success', fn ($m) => str_contains($m, 'In progress'));
         $this->assertSame(AduanPriority::High, $r->fresh()->priority);
         $this->assertSame(1, UserNotification::where('user_id', $this->student->user_id)->where('type', 'e_aduan_status_changed')->count());
-        $this->actingAs($this->student)->get(route('aduan.show', $r))->assertSee('In Progress')->assertSee('There is no need to submit it again');
+        $this->actingAs($this->student)->get(route('aduan.show', $r))->assertSee('In progress')->assertSee('There is no need to submit it again');
 
         $this->update($r, 'in_progress', 'resolved');
         $this->update($r, 'resolved', 'closed')->assertSessionHas('success'); // no reason needed after resolving

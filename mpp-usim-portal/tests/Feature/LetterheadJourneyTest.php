@@ -96,9 +96,9 @@ class LetterheadJourneyTest extends TestCase
 
         // Friday 20 Nov 2026, 10:00 in Kuala Lumpur: Mon 23, Tue 24, Wed 25 -> earliest is Wed 25 Nov.
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-20 02:00:00', 'UTC'));
-        $post('2026-11-24')->assertSessionHasErrors(['date_needed' => 'Allow at least 3 working days: the date needed must be on or after Wed, 25 Nov 2026.']);
+        $post('2026-11-24')->assertSessionHasErrors(['date_needed' => 'Allow at least 3 working days: the date needed must be on or after 25 Nov 2026.']);
         $post('2026-11-25')->assertSessionHasNoErrors();
-        $this->get(route('letterheads.create'))->assertSee('min="2026-11-25"', false)->assertSee('on or after Wed, 25 Nov 2026');
+        $this->get(route('letterheads.create'))->assertSee('min="2026-11-25"', false)->assertSee('on or after 25 Nov 2026');
 
         // Monday 23 Nov 2026 -> earliest Thursday 26 Nov.
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-23 02:00:00', 'UTC'));

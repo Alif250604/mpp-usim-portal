@@ -86,7 +86,7 @@ class EmailNotificationTest extends TestCase
 
             foreach ([$html, $text] as $body) {
                 $this->assertStringContainsString('Hello Aisyah', $body);
-                $this->assertStringContainsString('A decision was recorded on your event proposal: Revision Requested.', $body);
+                $this->assertStringContainsString('A decision was recorded on your event proposal: Revision requested.', $body);
                 $this->assertStringContainsString(route('notifications.index'), $body);
                 $this->assertStringNotContainsString('Secret Gala Night', $body);
                 $this->assertStringNotContainsString('Budget table is missing', $body);

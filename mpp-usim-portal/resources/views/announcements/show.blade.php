@@ -14,12 +14,12 @@
         <div class="card-body p-4">
             <h1 class="h3 page-title">{{ $announcement->title }}</h1>
             <div class="small text-secondary mb-3">
-                Published {{ $announcement->published_at->local()->format('l, d M Y, g:i A') }}
+                Published {{ $announcement->published_at->local()->format('j M Y, g:i A') }}
                 @if ($announcement->event_date)
-                    · <strong>Event date: {{ $announcement->event_date->format('l, d M Y') }}</strong>
+                    · <strong>Event date: {{ $announcement->event_date->format('j M Y') }}</strong>
                 @endif
                 @if ($announcement->expires_at)
-                    · Shown until {{ $announcement->expires_at->local()->format('d M Y, g:i A') }}
+                    · Shown until {{ $announcement->expires_at->local()->format('j M Y, g:i A') }}
                 @endif
             </div>
             @if ($announcement->poster_attachment_id)
@@ -30,6 +30,4 @@
             <div class="fs-6 text-pre-line">{{ $announcement->content }}</div>
         </div>
     </article>
-
-    <a href="{{ route('announcements.index') }}" class="btn btn-outline-primary mt-4">Back to announcements</a>
 @endsection

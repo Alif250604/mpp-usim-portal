@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
         <div>
-            <h1 class="h3 page-title mb-1">Notifications</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'bell', 'size' => 22])</span>Notifications</h1>
             <p class="text-secondary mb-0">
                 Updates about your records, newest first.
                 New notifications appear when you load or refresh a page.
@@ -36,18 +36,18 @@
                             <div>
                                 <div class="small text-secondary mb-1">
                                     {{ \App\Support\NotificationText::module($n) }}
-                                    · {{ $n->created_at->local()->format('d M Y, g:i A') }}
+                                    · {{ $n->created_at->local()->format('j M Y, g:i A') }}
                                     @if ($n->isUnread())
-                                        <span class="badge status-badge text-bg-primary ms-1">Unread</span>
+                                        <span class="badge status-badge status-progress ms-1">Unread</span>
                                     @else
-                                        <span class="badge status-badge text-bg-light border ms-1">Read</span>
+                                        <span class="badge status-badge status-closed ms-1">Read</span>
                                     @endif
                                 </div>
                                 <div class="{{ $n->isUnread() ? 'fw-semibold' : '' }}">{{ \App\Support\NotificationText::message($n) }}</div>
                                 @if ($title)
                                     <div class="small text-secondary">{{ $title }}</div>
                                 @else
-                                    <div class="small text-secondary fst-italic">Record no longer available</div>
+                                    <div class="small text-secondary">Record no longer available</div>
                                 @endif
                             </div>
                             <form method="POST" action="{{ route('notifications.open', $n->notification_id) }}">

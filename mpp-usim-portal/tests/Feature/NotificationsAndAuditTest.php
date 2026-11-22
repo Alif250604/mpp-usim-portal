@@ -54,7 +54,7 @@ class NotificationsAndAuditTest extends TestCase
 
         $this->actingAs($this->student)->get(route('notifications.index'))
             ->assertOk()
-            ->assertSee('A decision was recorded on your event proposal: Revision Requested.')
+            ->assertSee('A decision was recorded on your event proposal: Revision requested.')
             ->assertSee('Program Kerjaya')
             ->assertSee('Unread')
             ->assertSee('Mark all as read');

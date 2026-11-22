@@ -4,7 +4,7 @@ namespace App\Enums\Concerns;
 
 /**
  * Shared helpers for the portal's backed enums. Stored values are snake_case;
- * the interface shows readable labels such as "Revision Requested".
+ * the interface shows readable labels such as "Revision requested" (sentence case since 22 Nov 2026).
  */
 trait EnumHelpers
 {
@@ -16,7 +16,7 @@ trait EnumHelpers
 
     public function label(): string
     {
-        return ucwords(str_replace('_', ' ', $this->value));
+        return ucfirst(str_replace('_', ' ', $this->value));
     }
 
     public static function labelFor(?string $value): string

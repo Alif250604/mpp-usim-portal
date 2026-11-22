@@ -82,7 +82,7 @@ class ProposalReviewController extends Controller
             return back()->with('warning', 'This proposal changed after you opened it. Its latest status is shown below.');
         }
 
-        return back()->with('success', 'Review started. The proposal is now Under Review.');
+        return back()->with('success', 'Review started. The proposal is now under review.');
     }
 
     public function decide(Request $request, Proposal $proposal): RedirectResponse

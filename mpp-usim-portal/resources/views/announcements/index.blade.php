@@ -27,11 +27,11 @@
                         <div class="flex-grow-1 min-w-0">
                         <h2 class="h5 mb-1"><a href="{{ route('announcements.show', $a) }}" class="text-decoration-none">{{ $a->title }}</a></h2>
                         <div class="small text-secondary mb-2">
-                            Published {{ $a->published_at->local()->format('d M Y, g:i A') }}
+                            Published {{ $a->published_at->local()->format('j M Y, g:i A') }}
                         </div>
                         <p class="mb-2 text-pre-line">{{ \Illuminate\Support\Str::limit($a->content, 240) }}</p>
                         <a href="{{ route('announcements.show', $a) }}" class="btn btn-outline-primary btn-sm">
-                            Read more<span class="visually-hidden">: {{ $a->title }}</span>
+                            Open<span class="visually-hidden">: {{ $a->title }}</span>
                         </a>
                         </div>
                     </div>

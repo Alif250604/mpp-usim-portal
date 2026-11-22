@@ -3,13 +3,9 @@
 @section('title', 'Home')
 
 @section('content')
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
-        <div>
-            <h1 class="h3 page-title mb-1">Welcome, {{ auth()->user()->first_name }}</h1>
-            <p class="text-secondary mb-0">Your student home. Only your own submissions and requests are shown to you.</p>
-        </div>
-        @include('partials.status-badge', ['status' => auth()->user()->status])
-    </div>
+    {{-- Named for the page, not a greeting (22 Nov 2026). A signed-in student is always active, so no status badge. --}}
+    <h1 class="h3 page-title mb-1">Home</h1>
+    <p class="text-secondary mb-4">{{ auth()->user()->fullName() }} · only your own submissions and requests are shown here.</p>
 
     @php
         $proposalCounts = auth()->user()->proposals()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -41,12 +37,6 @@
         ];
     @endphp
 
-    @if ($needsAction > 0)
-        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
-            <span><strong>{{ $needsAction }} proposal{{ $needsAction > 1 ? 's need' : ' needs' }} your attention:</strong> a revision was requested.</span>
-            <a href="{{ route('proposals.index') }}" class="btn btn-sm btn-primary">View my proposals</a>
-        </div>
-    @endif
 
     <div class="row g-3 mb-4">
         @foreach ($tiles as $tile)
@@ -67,7 +57,7 @@
                 @foreach ($latest as $a)
                     <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
                         <a href="{{ route('announcements.show', $a) }}" class="fw-semibold">{{ $a->title }}</a>
-                        <span class="small text-secondary">{{ $a->published_at->local()->format('d M Y') }}</span>
+                        <span class="small text-secondary">{{ $a->published_at->local()->format('j M Y') }}</span>
                     </li>
                 @endforeach
             </ul>

@@ -18,7 +18,7 @@
     --mpp-action-hover: #3d0e1f;
     --mpp-action-text: #55142b;   /* outline buttons and links */
     --mpp-focus: #8a6d0f;
-    --mpp-shadow: 0 1px 2px rgba(85, 20, 43, .07), 0 2px 8px rgba(85, 20, 43, .05);
+    --mpp-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .04);  /* neutral grey, not burgundy-tinted (22 Nov 2026) */
     /* Faint eight-point star (Islamic geometric motif) for the burgundy brand areas only. */
     --mpp-pattern: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3e%3cg fill='none' stroke='%23c9a227' stroke-opacity='.13' stroke-width='1'%3e%3crect x='12' y='12' width='24' height='24'/%3e%3cpath d='M24 7 41 24 24 41 7 24Z'/%3e%3c/g%3e%3c/svg%3e");
 
@@ -127,7 +127,7 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
     border-bottom: 4px solid var(--mpp-gold);
 }
 [data-bs-theme="dark"] .navbar-mpp, [data-bs-theme="dark"] .auth-brand { background-color: var(--mpp-brand-dark); }
-.navbar-mpp .navbar-brand { color: #fff; font-weight: 700; letter-spacing: .02em; }
+.navbar-mpp .navbar-brand { color: #fff; font-weight: 600; letter-spacing: .02em; }
 .navbar-mpp .navbar-brand { gap: .6rem; }
 /* Official MPP USIM logo on a white badge: its lettering is navy and black, so it needs a light background. */
 .brand-logo { display: inline-flex; align-items: center; background: #fff; border-radius: .4rem; padding: .2rem .45rem; line-height: 0; }
@@ -158,8 +158,8 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
     border-radius: var(--bs-border-radius-lg) var(--bs-border-radius-lg) 0 0;
 }
 
-.page-title { color: var(--mpp-heading); font-weight: 700; }
-/* Module icon beside student page titles, the same icon as the lobby card (20 Nov 2026). */
+.page-title { color: var(--mpp-heading); font-weight: 600; }
+/* Module icon beside every list page title, all roles (20 Nov 2026; MPP and Owner pages 22 Nov 2026). */
 .page-icon {
     width: 40px; height: 40px; border-radius: .6rem; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
@@ -187,19 +187,18 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .text-secondary { color: var(--mpp-muted) !important; }
 .card-header { font-weight: 600; color: var(--mpp-heading); }
 
-.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--mpp-heading); }
+.stat-card .stat-value { font-size: 2rem; font-weight: 600; color: var(--mpp-heading); }
 
 .module-tile { height: 100%; }
 .module-tile.is-unavailable { background: var(--mpp-surface-muted); box-shadow: none; }
 
 /* Lobby cards on the admin dashboard and student home (20 Nov 2026): the whole card is the link (Bootstrap stretched-link). */
-.dash-tile { transition: box-shadow .15s ease, transform .15s ease; }
-.dash-tile:hover { box-shadow: 0 0 0 2px var(--mpp-gold), var(--mpp-shadow); transform: translateY(-2px); }
+.dash-tile { transition: box-shadow .15s ease; }  /* hover: gold ring only, no lift (22 Nov 2026) */
+.dash-tile:hover { box-shadow: 0 0 0 2px var(--mpp-gold), var(--mpp-shadow); }
 .dash-tile:focus-within { box-shadow: 0 0 0 3px var(--mpp-focus), var(--mpp-shadow); }
 .dash-tile .btn:focus-visible { outline: none; }  /* the card's ring shows focus instead */
 @media (prefers-reduced-motion: reduce) {
     .dash-tile { transition: none; }
-    .dash-tile:hover { transform: none; }
 }
 .dash-tile .tile-label { color: var(--mpp-muted); font-weight: 600; }
 .dash-tile .tile-label .icon { color: var(--mpp-heading); }
@@ -213,7 +212,7 @@ a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .f
 .status-badge { font-size: .8rem; font-weight: 600; padding: .35em .65em; }
 
 .btn, .form-control, .form-select { min-height: 44px; }
-.btn-sm { min-height: 36px; }
+.btn-sm, .form-select-sm { min-height: 36px; }
 
 .table > :not(caption) > * > * { vertical-align: middle; }
 /* Table headings (.table-light in the views) match the card headers, in light and dark mode. */
@@ -296,3 +295,42 @@ footer.site-footer { color: var(--mpp-muted); font-size: .85rem; }
 a.cal-tag:hover { color: #fff; filter: brightness(1.15); }
 .cal-tag.is-announcement { background: var(--mpp-action); }   /* navy; white text 13:1 (light), 5.3:1 (dark) */
 .cal-tag.is-volunteer { background: #1f7a4d; }                /* green; white text 5.3:1 */
+.cal-table tr.is-quiet td.cal-day { height: 3.5rem; }
+/* Colour key on the filter tabs. */
+.cal-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .4rem; vertical-align: .05em; }
+.cal-dot.is-announcement { background: var(--mpp-action); }
+.cal-dot.is-volunteer { background: #1f7a4d; }
+.nav-pills .nav-link.active .cal-dot { box-shadow: 0 0 0 2px #fff; }
+
+/* One set of status colours for every module (decided by the researcher, 22 Nov 2026). The word always names the status;
+   the colour only groups it: waiting, needs action, in progress, done, refused, closed. Text 7:1 or more on its tint. */
+:root {
+    --st-waiting-fg: #4a3f43;  --st-waiting-bg: #ebe6df;
+    --st-action-fg: #5c3d00;   --st-action-bg: #f6e2a6;
+    --st-progress-fg: #55142b; --st-progress-bg: #f3e1e7;
+    --st-done-fg: #14532d;     --st-done-bg: #d9eedf;
+    --st-refused-fg: #8a1c1c;  --st-refused-bg: #f7dada;
+    --st-closed-fg: #5f5458;
+}
+[data-bs-theme="dark"] {
+    --st-waiting-fg: #e6dde0;  --st-waiting-bg: #3a2a30;
+    --st-action-fg: #f3d58a;   --st-action-bg: #4a3812;
+    --st-progress-fg: #f5cdd8; --st-progress-bg: #4a1d2c;
+    --st-done-fg: #a8dcb8;     --st-done-bg: #173d26;
+    --st-refused-fg: #f4b4b4;  --st-refused-bg: #4d1a1a;
+    --st-closed-fg: #cbbcc1;
+}
+.badge.status-waiting { color: var(--st-waiting-fg); background: var(--st-waiting-bg); }
+.badge.status-action { color: var(--st-action-fg); background: var(--st-action-bg); }
+.badge.status-progress { color: var(--st-progress-fg); background: var(--st-progress-bg); }
+.badge.status-done { color: var(--st-done-fg); background: var(--st-done-bg); }
+.badge.status-refused { color: var(--st-refused-fg); background: var(--st-refused-bg); }
+.badge.status-closed { color: var(--st-closed-fg); background: transparent; border: 1px solid var(--mpp-border); }
+/* E-Aduan priority is not a status, so it is outlined rather than filled. */
+.badge.priority-badge { background: transparent; border: 1px solid currentColor; }
+.badge.priority-high { color: var(--st-refused-fg); }
+.badge.priority-low { color: var(--st-closed-fg); border-color: var(--mpp-border); }
+.badge.priority-medium { color: #7a5200; }
+[data-bs-theme="dark"] .badge.priority-medium { color: var(--st-action-fg); }
+/* Unread count on the menu bar: gold, the portal's "this needs you" colour. */
+.navbar-mpp .nav-count { color: #241a1d; background: var(--mpp-gold); }

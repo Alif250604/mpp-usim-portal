@@ -30,14 +30,14 @@
                             </div>
                             <dl class="small mb-3">
                                 <dt class="d-inline">Venue:</dt> <dd class="d-inline">{{ $p->venue }}</dd><br>
-                                <dt class="d-inline">Event date:</dt> <dd class="d-inline">{{ $p->event_date->format('D, d M Y') }}</dd><br>
-                                <dt class="d-inline">Register by:</dt> <dd class="d-inline">{{ $p->deadline->format('d M Y') }}</dd><br>
+                                <dt class="d-inline">Event date:</dt> <dd class="d-inline">{{ $p->event_date->format('j M Y') }}</dd><br>
+                                <dt class="d-inline">Register by:</dt> <dd class="d-inline">{{ $p->deadline->format('j M Y') }}</dd><br>
                                 <dt class="d-inline">Places left:</dt> <dd class="d-inline">{{ $p->placesLeft($taken) }} of {{ $p->slots }}</dd>
                             </dl>
                             <div class="mt-auto d-flex justify-content-between align-items-center gap-2">
-                                <a href="{{ route('volunteer.show', $p) }}" class="btn btn-outline-primary btn-sm">View program<span class="visually-hidden">: {{ $p->title }}</span></a>
+                                <a href="{{ route('volunteer.show', $p) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $p->title }}</span></a>
                                 @if (in_array($myStatus, ['registered', 'attended'], true))
-                                    <span class="badge status-badge text-bg-primary">You are registered</span>
+                                    <span class="badge status-badge status-done d-inline-flex align-items-center gap-1">@include('partials.icon', ['name' => 'check', 'size' => 14])You are registered</span>
                                 @endif
                             </div>
                         </div>

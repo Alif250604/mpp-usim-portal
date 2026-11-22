@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
         <div>
-            <h1 class="h3 page-title mb-1">Manage announcements</h1>
+            <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'announcement', 'size' => 22])</span>Manage announcements</h1>
             <p class="text-secondary mb-0">Drafts are private to administrators. Published notices appear in the campus feed until they expire or are archived.</p>
         </div>
         <a href="{{ route('admin.announcements.create') }}" class="btn btn-primary">Create announcement</a>
@@ -48,13 +48,13 @@
                             <td data-label="Title" class="fw-semibold">
                                 {{ $a->title }}
                                 @if ($a->status === \App\Enums\AnnouncementStatus::Published && $expired)
-                                    <span class="badge text-bg-secondary ms-1">Expired — hidden from feed</span>
+                                    <span class="badge status-badge status-closed ms-1">Expired — hidden from feed</span>
                                 @endif
                             </td>
                             <td data-label="{{ $tab === 'draft' ? 'Last edited' : 'Published' }}">
-                                {{ ($tab === 'draft' ? $a->updated_at : $a->published_at)?->local()->format('d M Y, g:i A') }}
+                                {{ ($tab === 'draft' ? $a->updated_at : $a->published_at)?->local()->format('j M Y, g:i A') }}
                             </td>
-                            <td data-label="Expires">{{ $a->expires_at ? $a->expires_at->local()->format('d M Y, g:i A') : 'No expiry' }}</td>
+                            <td data-label="Expires">{{ $a->expires_at ? $a->expires_at->local()->format('j M Y, g:i A') : 'No expiry' }}</td>
                             <td data-label="Author">{{ $a->author->fullName() }}</td>
                             <td class="cell-actions text-end">
                                 <div class="d-flex gap-1 justify-content-end flex-wrap">

@@ -34,11 +34,11 @@
                         <dt class="col-sm-4">Profile picture</dt>
                         <dd class="col-sm-8">@include('partials.avatar', ['person' => $user, 'size' => 56])</dd>
                         <dt class="col-sm-4">Verified by</dt>
-                        <dd class="col-sm-8">{{ $user->verifier?->fullName() ?? '—' }}{{ $user->verified_at ? ' on '.$user->verified_at->local()->format('d M Y, g:i A') : '' }}</dd>
+                        <dd class="col-sm-8">{{ $user->verifier?->fullName() ?? '—' }}{{ $user->verified_at ? ' on '.$user->verified_at->local()->format('j M Y, g:i A') : '' }}</dd>
                         <dt class="col-sm-4">Email</dt>
                         <dd class="col-sm-8 text-break">{{ $user->email }}</dd>
                         <dt class="col-sm-4">Registered</dt>
-                        <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('d M Y, g:i A') }}</dd>
+                        <dd class="col-sm-8 mb-0">{{ $user->created_at->local()->format('j M Y, g:i A') }}</dd>
                     </dl>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                             <li class="list-group-item">
                                 <div class="d-flex flex-wrap justify-content-between gap-2">
                                     <strong>{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</strong>
-                                    <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('d M Y, g:i A') }}</a>
+                                    <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('j M Y, g:i A') }}</a>
                                 </div>
                                 <div class="small text-secondary">
                                     By {{ $log->user?->fullName() ?? 'System' }}
@@ -138,7 +138,7 @@
 
             @if ($user->isClosedByHolder())
                 <div class="alert alert-secondary mt-4 mb-0" role="status">
-                    <strong>Deleted by the student</strong> on {{ $user->closed_at->local()->format('d M Y, g:i A') }}.
+                    <strong>Deleted by the student</strong> on {{ $user->closed_at->local()->format('j M Y, g:i A') }}.
                     Their name, matric number and email were removed; their records and history are kept.
                     It cannot be reactivated. The person can register again as a new account.
                 </div>

@@ -10,7 +10,7 @@
             <dt class="col-sm-4">Location</dt>
             <dd class="col-sm-8">{{ $report->location ?? 'Not given' }}</dd>
             <dt class="col-sm-4">Submitted</dt>
-            <dd class="col-sm-8">{{ $report->created_at->local()->format('d M Y, g:i A') }}</dd>
+            <dd class="col-sm-8">{{ $report->created_at->local()->format('j M Y, g:i A') }}</dd>
             <dt class="col-sm-4">Description</dt>
             <dd class="col-sm-8 text-pre-line">{{ $report->description }}</dd>
             <dt class="col-sm-4">Evidence</dt>

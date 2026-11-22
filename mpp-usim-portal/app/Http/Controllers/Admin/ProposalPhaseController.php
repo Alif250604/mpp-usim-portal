@@ -161,7 +161,7 @@ class ProposalPhaseController extends Controller
         $totals = $this->totals($proposals);
 
         $rows = $proposals->values()->map(fn (Proposal $p, $i) => [
-            $i + 1, $p->title, $p->user->fullName(), $p->category, $p->event_date->format('d M Y'), $p->venue, $p->status->label(), number_format((float) $p->budget, 2, '.', ''),
+            $i + 1, $p->title, $p->user->fullName(), $p->category, $p->event_date->format('j M Y'), $p->venue, $p->status->label(), number_format((float) $p->budget, 2, '.', ''),
         ])->push([])
             ->push(['', 'Total budget (all proposals in this phase)', '', '', '', '', '', number_format($totals['all'], 2, '.', '')])
             ->push(['', 'Approved budget', '', '', '', '', '', number_format($totals['approved'], 2, '.', '')]);

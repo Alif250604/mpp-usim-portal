@@ -38,7 +38,7 @@ class LetterheadRequestForm extends FormRequest
             'template_type.required' => 'Choose the type of letter you need.',
             'template_type.in' => 'Choose a letter type from the list.',
             'date_needed.after_or_equal' => 'Allow at least '.config('portal.letterhead_min_notice_working_days').' working days: the date needed must be on or after '
-                .\Illuminate\Support\Carbon::parse(self::earliestDateNeeded())->format('D, d M Y').'.',
+                .\Illuminate\Support\Carbon::parse(self::earliestDateNeeded())->format('j M Y').'.',
             'purpose.required' => 'Describe the purpose of the letter and who it is addressed to.',
             'purpose.min' => 'Give a little more detail: the purpose and the recipient (at least 10 characters).',
             'attachments.max' => 'You can attach at most '.$upload['max_files'].' supporting files.',

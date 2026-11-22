@@ -8,6 +8,10 @@
     @case('aduan')<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8.5h8"/><path d="M8 12.5h5"/>@break
     @case('audit')<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 11h6"/><path d="M9 15h4"/>@break
     @case('calendar')<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4"/><path d="M16 3v4"/>@break
+    @case('check')<path d="m5 12 5 5 9-10"/>@break
+    @case('users')<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.5a3 3 0 0 1 0 7"/><path d="M18 14.5a6 6 0 0 1 3 5.5"/>@break
+    @case('user-check')<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="m15 11 2 2 4-4"/>@break
+    @case('bell')<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>@break
     @case('arrow')<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>@break
 @endswitch
 </svg>

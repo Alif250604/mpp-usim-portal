@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · MPP USIM Portal</title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <script src="{{ asset('js/theme.js') }}"></script>
 </head>
@@ -80,7 +80,7 @@
                         <span class="d-xl-none">Notifications</span>
                         <span class="visually-hidden d-none d-xl-inline">Notifications</span>
                         @if ($unreadCount > 0)
-                            <span class="badge rounded-pill text-bg-warning nav-count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}<span class="visually-hidden"> unread</span></span>
+                            <span class="badge rounded-pill nav-count">{{ $unreadCount > 99 ? '99+' : $unreadCount }}<span class="visually-hidden"> unread</span></span>
                         @endif
                     </a>
                     {{-- Account menu: the name opens Settings (19 Nov 2026). --}}

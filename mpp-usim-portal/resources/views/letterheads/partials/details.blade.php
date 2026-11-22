@@ -6,9 +6,9 @@
             <dt class="col-sm-4">Template type</dt>
             <dd class="col-sm-8">{{ config('portal.letterhead_templates')[$letterhead->template_type] ?? \Illuminate\Support\Str::headline($letterhead->template_type) }}</dd>
             <dt class="col-sm-4">Date needed</dt>
-            <dd class="col-sm-8">{{ $letterhead->date_needed?->format('d M Y') ?? '—' }}</dd>
+            <dd class="col-sm-8">{{ $letterhead->date_needed?->format('j M Y') ?? '—' }}</dd>
             <dt class="col-sm-4">Requested</dt>
-            <dd class="col-sm-8">{{ $letterhead->created_at->local()->format('d M Y, g:i A') }}</dd>
+            <dd class="col-sm-8">{{ $letterhead->created_at->local()->format('j M Y, g:i A') }}</dd>
             <dt class="col-sm-4">Purpose and recipient</dt>
             <dd class="col-sm-8 text-pre-line">{{ $letterhead->purpose }}</dd>
             <dt class="col-sm-4">Supporting documents</dt>

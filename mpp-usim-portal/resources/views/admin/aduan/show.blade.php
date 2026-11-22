@@ -88,6 +88,4 @@
             </div>
         </div>
     </div>
-
-    <a href="{{ route('admin.aduan.index') }}" class="btn btn-outline-primary mt-4">Back to E-Aduan reports</a>
 @endsection

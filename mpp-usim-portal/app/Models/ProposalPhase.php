@@ -78,14 +78,14 @@ class ProposalPhase extends Model
         $next = self::next();
 
         return 'Proposal submissions are closed right now. '
-            .($next ? "{$next->name} opens on {$next->starts_on->format('d M Y')}." : 'The MPP has not opened a phase yet.');
+            .($next ? "{$next->name} opens on {$next->starts_on->format('j M Y')}." : 'The MPP has not opened a phase yet.');
     }
 
     /** "01 Dec 2026 to 31 Dec 2026", or a note when no dates are set. */
     public function timeline(): string
     {
         return $this->starts_on && $this->ends_on
-            ? $this->starts_on->format('d M Y').' to '.$this->ends_on->format('d M Y')
+            ? $this->starts_on->format('j M Y').' to '.$this->ends_on->format('j M Y')
             : 'No dates set';
     }
 
@@ -95,12 +95,12 @@ class ProposalPhase extends Model
         $today = self::today();
 
         return match (true) {
-            $this->mode === 'open' => ['label' => 'Open (opened by the MPP)', 'class' => 'text-bg-success'],
-            $this->mode === 'closed' => ['label' => 'Closed (closed by the MPP)', 'class' => 'text-bg-secondary'],
-            $this->starts_on === null => ['label' => 'Closed (no dates set)', 'class' => 'text-bg-secondary'],
-            $this->isOpen($today) => ['label' => 'Open until '.$this->ends_on->format('d M Y'), 'class' => 'text-bg-success'],
-            $this->starts_on->toDateString() > $today => ['label' => 'Opens on '.$this->starts_on->format('d M Y'), 'class' => 'text-bg-info'],
-            default => ['label' => 'Closed on '.$this->ends_on->format('d M Y'), 'class' => 'text-bg-secondary'],
+            $this->mode === 'open' => ['label' => 'Open (opened by the MPP)', 'class' => 'status-done'],
+            $this->mode === 'closed' => ['label' => 'Closed (closed by the MPP)', 'class' => 'status-closed'],
+            $this->starts_on === null => ['label' => 'Closed (no dates set)', 'class' => 'status-closed'],
+            $this->isOpen($today) => ['label' => 'Open until '.$this->ends_on->format('j M Y'), 'class' => 'status-done'],
+            $this->starts_on->toDateString() > $today => ['label' => 'Opens on '.$this->starts_on->format('j M Y'), 'class' => 'status-waiting'],
+            default => ['label' => 'Closed on '.$this->ends_on->format('j M Y'), 'class' => 'status-closed'],
         };
     }
 

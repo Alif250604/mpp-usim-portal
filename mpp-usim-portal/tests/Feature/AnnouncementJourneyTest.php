@@ -52,7 +52,7 @@ class AnnouncementJourneyTest extends TestCase
         $a = Announcement::firstOrFail();
 
         $this->actingAs($this->student)->get(route('announcements.show', $a))
-            ->assertOk()->assertSee('Registration opens Monday.')->assertSee('Venue: Dewan Sample.')->assertSee('Back to announcements');
+            ->assertOk()->assertSee('Registration opens Monday.')->assertSee('Venue: Dewan Sample.')->assertSee('Campus announcements</a>', false);
     }
 
     public function test_draft_is_saved_but_hidden_until_published(): void

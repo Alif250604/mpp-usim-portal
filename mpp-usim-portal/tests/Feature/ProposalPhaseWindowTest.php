@@ -46,8 +46,8 @@ class ProposalPhaseWindowTest extends TestCase
 
         $this->at('2026-11-30 23:59');
         $this->assertNull(ProposalPhase::current());
-        $this->assertStringContainsString('December opens on 01 Dec 2026', ProposalPhase::closedMessage());
-        $this->assertSame('Opens on 01 Dec 2026', $dec->state()['label']);
+        $this->assertStringContainsString('December opens on 1 Dec 2026', ProposalPhase::closedMessage());
+        $this->assertSame('Opens on 1 Dec 2026', $dec->state()['label']);
 
         $this->at('2026-12-01 00:00');
         $this->assertTrue($dec->is(ProposalPhase::current()));
@@ -164,7 +164,7 @@ class ProposalPhaseWindowTest extends TestCase
         $this->get(route('proposals.index'))->assertSee('The MPP has not opened a phase yet');
         $this->at('2026-11-20 09:00');
         $dec->forceFill(['mode' => 'auto'])->save();
-        $this->get(route('proposals.index'))->assertSee('December opens on 01 Dec 2026');
+        $this->get(route('proposals.index'))->assertSee('December opens on 1 Dec 2026');
 
         // Open: the page says which phase, and the proposal lands in it.
         $this->at('2026-12-15 10:00');

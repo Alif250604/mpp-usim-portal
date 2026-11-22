@@ -8,37 +8,25 @@
 
     @php
         $active = fn ($role) => (int) $counts->where('role', $role)->where('status', 'active')->sum('total');
+        $students = $active('student');
+        $admins = $active('admin');
+
+        // The same cards as the student home and the MPP dashboard (22 Nov 2026): the number leads; a gold edge marks waiting work.
+        $tiles = [
+            ['icon' => 'user-check', 'label' => 'Pending registrations', 'value' => $pendingCount, 'note' => 'waiting for your decision',
+                'action' => 'Verify new users', 'route' => 'owner.verifications.index', 'waiting' => $pendingCount > 0],
+            ['icon' => 'users', 'label' => 'Active accounts', 'value' => $students + $admins,
+                'note' => $students.' '.($students === 1 ? 'student' : 'students').' · '.$admins.' MPP '.($admins === 1 ? 'administrator' : 'administrators'),
+                'action' => 'Manage users', 'route' => 'owner.users.index', 'waiting' => false],
+            ['icon' => 'audit', 'label' => 'Audit log', 'value' => null, 'note' => 'Every account decision, with who made it and when',
+                'action' => 'View audit log', 'route' => 'audit.index', 'waiting' => false],
+        ];
     @endphp
 
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card stat-card h-100 {{ $pendingCount ? 'border-warning' : '' }}">
-                <div class="card-body">
-                    <div class="text-secondary">Pending registrations</div>
-                    <div class="stat-value">{{ $pendingCount }}</div>
-                    <a href="{{ route('owner.verifications.index') }}" class="btn btn-primary mt-2">Verify new users</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="text-secondary">Active accounts</div>
-                    <div class="mt-1">Students: <strong>{{ $active('student') }}</strong></div>
-                    <div>MPP administrators: <strong>{{ $active('admin') }}</strong></div>
-                    <a href="{{ route('owner.users.index') }}" class="btn btn-outline-primary mt-2">Manage users</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="text-secondary">Accountability</div>
-                    <p class="mb-1">Every account decision is recorded with who made it and when.</p>
-                    <a href="{{ route('audit.index') }}" class="btn btn-outline-primary mt-2">Audit log</a>
-                </div>
-            </div>
-        </div>
+        @foreach ($tiles as $tile)
+            @include('partials.dash-tile', ['tile' => $tile])
+        @endforeach
     </div>
 
     <div class="card">
@@ -53,7 +41,7 @@
                             <strong>{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</strong>
                             by {{ $log->user?->fullName() ?? 'System' }}
                         </span>
-                        <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('d M Y, g:i A') }}</a>
+                        <a href="{{ route('audit.show', $log) }}" class="small">{{ $log->timestamp->local()->format('j M Y, g:i A') }}</a>
                     </li>
                 @endforeach
             </ul>

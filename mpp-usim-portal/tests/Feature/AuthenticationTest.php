@@ -28,7 +28,7 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($student);
         $this->get(route('home'))->assertRedirect(route('student.home'));
-        $this->get(route('student.home'))->assertOk()->assertSee('Welcome, '.$student->first_name);
+        $this->get(route('student.home'))->assertOk()->assertSee('Open my proposals');
         $this->assertDatabaseHas('audit_logs', ['user_id' => $student->user_id, 'action_performed' => 'login', 'target_entity' => 'user']);
     }
 

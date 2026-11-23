@@ -113,7 +113,9 @@ class EmailBroadcastController extends Controller
             return redirect()->route('admin.email.index')->with('warning', 'That e-mail already started or was cancelled, so it was not changed.');
         }
 
-        return redirect()->route('admin.email.index')->with('success', 'E-mail time changed.');
+        return redirect()->route('admin.email.index')->with('success', $data['when'] === 'now'
+            ? 'E-mail started. It goes out within a minute or two; large sends continue over the next days within the daily limit.'
+            : 'E-mail time changed to '.$at->copy()->setTimezone(config('app.display_timezone'))->format('j M Y, g:i A').'.');
     }
 
     public function cancel(Request $request, EmailBroadcast $broadcast): RedirectResponse

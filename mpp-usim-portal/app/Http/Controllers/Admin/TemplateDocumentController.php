@@ -9,10 +9,13 @@ use App\Models\TemplateDocument;
 use App\Services\TemplateDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** MPP administrators manage the forms and templates that students download (decision 29, 23 Nov 2026). */
+/**
+ * MPP administrators manage the forms and templates that students download (decision 29, 23 Nov 2026):
+ * replace a document with a new version, or hide it. Adding new documents through the portal was
+ * removed by decision 31 (24 Nov 2026).
+ */
 class TemplateDocumentController extends Controller
 {
     public function __construct(private readonly TemplateDocumentService $documents)
@@ -29,32 +32,7 @@ class TemplateDocumentController extends Controller
                 'current' => $all->where('category', $key)->where('status', '!=', TemplateDocument::STATUS_REPLACED)->values(),
                 'earlier' => $all->where('category', $key)->where('status', TemplateDocument::STATUS_REPLACED)->values(),
             ]),
-            'upload' => config('portal.uploads.template_document'),
         ]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $max = config('portal.uploads.template_document.max_kb');
-        $data = $request->validate([
-            'category' => ['required', Rule::in(array_keys(TemplateDocument::CATEGORIES))],
-            'title' => ['required', 'string', 'max:150'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
-            'document' => ['required', 'file', 'max:'.$max],
-        ], [
-            'category.required' => 'Choose where the document is offered.',
-            'title.required' => 'Enter the name students will see.',
-            'document.required' => 'Choose the Word (.docx) file to upload.',
-            'document.max' => 'The file can be at most '.round($max / 1024).' MB.',
-        ]);
-
-        try {
-            $this->documents->upload($request->user(), $data['category'], $data['title'], $request->file('document'), (int) ($data['sort_order'] ?? 0));
-        } catch (InvalidUploadException $e) {
-            return back()->withInput()->withErrors(['document' => $e->getMessage()]);
-        }
-
-        return redirect()->route('admin.documents.index')->with('success', 'Document uploaded. Students can download it now.');
     }
 
     public function replace(Request $request, TemplateDocument $document): RedirectResponse

@@ -6,15 +6,16 @@
 @section('content')
     <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'word', 'size' => 22])</span>Forms and templates</h1>
     <p class="text-secondary mb-4">
-        Students download these Word documents on their proposal and letterhead pages. Upload a new version when MPP or JkPA changes a form;
-        the earlier version is kept on record and is no longer offered. Hide a document to withdraw it without replacing it.
+        Students download these Word documents on their proposal and letterhead pages. When MPP or JkPA changes a form, use
+        <strong>Manage → Replace</strong> to upload the new version; the earlier version is kept on record and is no longer offered.
+        Hide a document to withdraw it without replacing it.
     </p>
 
     @foreach ($groups as $key => $group)
         <section class="card mb-4" aria-labelledby="group-{{ $key }}">
             <div class="card-header bg-transparent"><h2 id="group-{{ $key }}" class="h5 mb-0">{{ $group['label'] }}</h2></div>
             @if ($group['current']->isEmpty())
-                <div class="card-body text-secondary">No documents yet. Upload one below.</div>
+                <div class="card-body text-secondary">No documents in this group.</div>
             @else
                 <table class="table table-stack mb-0">
                     <caption class="visually-hidden">{{ $group['label'] }}</caption>
@@ -85,46 +86,5 @@
         </section>
     @endforeach
 
-    <section class="card card-body max-w-48" aria-labelledby="upload-title">
-        <h2 id="upload-title" class="h5">Upload a document</h2>
-        @if ($errors->hasAny(['category', 'title', 'sort_order', 'document']))
-            <div class="alert alert-danger" role="alert">Please correct the fields marked below. Nothing was uploaded.
-                <span class="d-block small mt-1">Browsers do not keep a selected file after an error — please choose it again.</span></div>
-        @endif
-        <form method="POST" action="{{ route('admin.documents.store') }}" enctype="multipart/form-data" novalidate>
-            @csrf
-            <div class="mb-3">
-                <label for="category" class="form-label">Offered on</label>
-                <select id="category" name="category" required class="form-select @error('category') is-invalid @enderror">
-                    <option value="">Choose where students see it</option>
-                    @foreach (\App\Models\TemplateDocument::CATEGORIES as $value => $label)
-                        <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                @error('category') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="row g-3 mb-3">
-                <div class="col-md-9">
-                    <label for="title" class="form-label">Name students see</label>
-                    <input type="text" id="title" name="title" maxlength="150" required value="{{ old('title') }}" placeholder="MPP01 Permohonan mengadakan program"
-                           class="form-control @error('title') is-invalid @enderror">
-                    @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="col-md-3">
-                    <label for="sort_order" class="form-label">Order</label>
-                    <input type="number" id="sort_order" name="sort_order" min="0" max="999" value="{{ old('sort_order', 0) }}"
-                           class="form-control @error('sort_order') is-invalid @enderror">
-                    @error('sort_order') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-            </div>
-            <div class="mb-4">
-                <label for="document" class="form-label">Word file</label>
-                <input type="file" id="document" name="document" accept=".docx" required aria-describedby="document-help"
-                       class="form-control @error('document') is-invalid @enderror">
-                <div id="document-help" class="form-text">Word (.docx) only, up to {{ round($upload['max_kb'] / 1024) }} MB.</div>
-                @error('document') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div><button type="submit" class="btn btn-primary" data-loading-text="Uploading…">Upload</button></div>
-        </form>
-    </section>
+    {{-- The "Upload a document" form was removed by decision 31; existing documents can still be replaced or hidden. --}}
 @endsection

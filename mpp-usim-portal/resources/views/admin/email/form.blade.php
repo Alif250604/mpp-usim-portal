@@ -71,7 +71,8 @@
             </div>
 
             <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary" data-loading-text="Saving…">{{ $editing ? 'Save new time' : 'Send or schedule' }}</button>
+                {{-- Always "Send" (decision 31): it follows the "When" choice — send now, or schedule for the date and time. --}}
+                <button type="submit" class="btn btn-primary" data-loading-text="Sending…">Send</button>
                 <a href="{{ route('admin.email.index') }}" class="btn btn-outline-secondary">Back</a>
             </div>
         </form>

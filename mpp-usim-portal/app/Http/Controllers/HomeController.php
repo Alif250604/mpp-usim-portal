@@ -44,7 +44,6 @@ class HomeController extends Controller
             'upcomingDuties' => $student->volunteerRegistrations()->where('status', 'registered')
                 ->whereHas('program', fn ($q) => $q->whereDate('event_date', '>=', $today))->count(),
             'reportsOpen' => $student->eAduanReports()->whereIn('status', ['open', 'in_progress'])->count(),
-            'latest' => Announcement::query()->activeFeed()->limit(3)->get(),
         ]);
     }
 

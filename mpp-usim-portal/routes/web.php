@@ -179,7 +179,7 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
 
         // Official forms and templates that students download (decision 29, 23 Nov 2026).
         Route::get('/admin/documents', [AdminTemplateDocumentController::class, 'index'])->name('admin.documents.index');
-        Route::post('/admin/documents', [AdminTemplateDocumentController::class, 'store'])->middleware('throttle:20,1')->name('admin.documents.store');
+        // Adding new documents through the portal was removed by decision 31 (no store route); Replace and Hide remain.
         Route::post('/admin/documents/{document}/replace', [AdminTemplateDocumentController::class, 'replace'])->middleware('throttle:20,1')->name('admin.documents.replace');
         Route::post('/admin/documents/{document}/visibility', [AdminTemplateDocumentController::class, 'visibility'])->middleware('throttle:20,1')->name('admin.documents.visibility');
 
@@ -214,8 +214,6 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
 
     // Official forms and templates in Word format (decision 29, 23 Nov 2026): students and MPP administrators.
     Route::middleware('role:student,admin')->group(function () {
-        Route::get('/documents/proposal-forms.zip', [TemplateDocumentDownloadController::class, 'proposalZip'])
-            ->middleware('throttle:20,1')->name('documents.proposal-zip');
         Route::get('/documents/{document}', [TemplateDocumentDownloadController::class, 'download'])
             ->whereNumber('document')->middleware('throttle:60,1')->name('documents.download');
     });

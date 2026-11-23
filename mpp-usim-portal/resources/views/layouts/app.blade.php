@@ -18,10 +18,11 @@
             'student' => [
                 ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
                 ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
-                ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'Proposal', 'route' => 'proposals.index', 'active' => 'proposals.*'],
                 ['label' => 'Letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
+                // Volunteer and Announcement side by side (decision 31).
                 ['label' => 'Volunteer', 'route' => 'volunteer.index', 'active' => 'volunteer.*'],
+                ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
                 ['label' => 'My E-Aduan', 'route' => 'aduan.index', 'active' => 'aduan.*'],
             ],
             'admin' => [
@@ -29,9 +30,10 @@
                 ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
                 ['label' => 'Proposal', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
                 ['label' => 'Letterhead', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
+                // Volunteer and Announcement side by side (decision 31).
                 ['label' => 'Volunteer', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
-                ['label' => 'E-Aduan', 'route' => 'admin.aduan.index', 'active' => 'admin.aduan.*'],
                 ['label' => 'Announcement', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
+                ['label' => 'E-Aduan', 'route' => 'admin.aduan.index', 'active' => 'admin.aduan.*'],
                 ['label' => 'E-mail', 'route' => 'admin.email.index', 'active' => 'admin.email.*'],
                 ['label' => 'Document', 'route' => 'admin.documents.index', 'active' => 'admin.documents.*'],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],

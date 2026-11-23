@@ -83,7 +83,5 @@
         </div>
         <div class="mt-3">{{ $proposals->links() }}</div>
     @endif
-
-    {{-- The same forms students download (decision 29); managed under Document. --}}
-    <div class="mt-4">@include('partials.proposal-documents')</div>
+    {{-- "Proposal forms and formats" panel removed from the administrator page (decision 31); still on the student pages. --}}
 @endsection

@@ -42,16 +42,13 @@ class TemplateDocumentsTest extends TestCase
         return new UploadedFile($path, $name, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', null, true);
     }
 
+    /** Seeds a document the way it now enters the portal (decision 31: no upload form), through the service. */
     private function uploadAsAdmin(string $category = 'proposal_form', string $title = 'MPP01 Permohonan mengadakan program', ?UploadedFile $file = null): TemplateDocument
     {
-        $this->actingAs($this->admin)->post(route('admin.documents.store'), [
-            'category' => $category, 'title' => $title, 'sort_order' => 1, 'document' => $file ?? $this->fakeDocx(),
-        ])->assertRedirect(route('admin.documents.index'))->assertSessionHasNoErrors();
-
-        return TemplateDocument::latest('document_id')->firstOrFail();
+        return app(\App\Services\TemplateDocumentService::class)->upload($this->admin, $category, $title, $file ?? $this->fakeDocx(), 1);
     }
 
-    public function test_admin_uploads_a_word_document_and_it_is_audited(): void
+    public function test_a_seeded_word_document_is_stored_privately_and_audited(): void
     {
         $this->actingAs($this->admin)->get(route('admin.documents.index'))->assertOk()
             ->assertSee('Forms and templates')->assertSee('Proposal forms (Borang)')->assertSee('Letterhead template: sponsorship request');
@@ -69,35 +66,48 @@ class TemplateDocumentsTest extends TestCase
         $this->assertArrayNotHasKey('storage_path', $log->details);
     }
 
-    public function test_only_real_word_files_are_accepted(): void
+    /** Decision 31: the "Upload a document" form and its server action are gone. */
+    public function test_new_documents_cannot_be_uploaded_through_the_portal(): void
     {
-        $this->actingAs($this->admin)->post(route('admin.documents.store'), [
-            'category' => 'proposal_form', 'title' => 'A PDF', 'document' => $this->fakePdf('MPP01.pdf'),
-        ])->assertSessionHasErrors('document');
+        $this->actingAs($this->admin)->get(route('admin.documents.index'))->assertOk()
+            ->assertDontSee('Upload a document')->assertDontSee('Offered on')->assertDontSee('Name students see')
+            ->assertDontSee('name="category"', false)->assertDontSee('name="document"', false);
 
-        $this->post(route('admin.documents.store'), [
-            'category' => 'proposal_form', 'title' => 'Disguised', 'document' => $this->disguisedExecutable(),
-        ])->assertSessionHasErrors('document');
-
-        $this->post(route('admin.documents.store'), [
-            'category' => 'not_a_group', 'title' => 'X', 'document' => $this->fakeDocx(),
-        ])->assertSessionHasErrors('category');
-
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('admin.documents.store'));
+        $this->post('/admin/documents', ['category' => 'proposal_form', 'title' => 'X', 'document' => $this->fakeDocx()])
+            ->assertStatus(405);
         $this->assertDatabaseCount('template_documents', 0);
         $this->assertSame([], Storage::disk('local')->allFiles('template_document'));
     }
 
+    public function test_only_real_word_files_are_accepted_as_a_new_version(): void
+    {
+        $doc = $this->uploadAsAdmin();
+
+        $this->actingAs($this->admin)->post(route('admin.documents.replace', $doc), ['replacement' => $this->fakePdf('MPP01.pdf')])
+            ->assertSessionHasErrors('replacement_'.$doc->document_id);
+        $this->post(route('admin.documents.replace', $doc), ['replacement' => $this->disguisedExecutable()])
+            ->assertSessionHasErrors('replacement_'.$doc->document_id);
+
+        $this->assertSame(1, TemplateDocument::count());
+        $this->assertCount(1, Storage::disk('local')->allFiles('template_document'));
+    }
+
     public function test_students_and_owner_cannot_manage_documents(): void
     {
+        $doc = $this->uploadAsAdmin();
         $this->actingAs($this->student)->get(route('admin.documents.index'))->assertForbidden();
-        $this->post(route('admin.documents.store'), ['category' => 'proposal_form', 'title' => 'X', 'document' => $this->fakeDocx()])->assertForbidden();
+        $this->post(route('admin.documents.replace', $doc), ['replacement' => $this->fakeDocx()])->assertForbidden();
+        $this->post(route('admin.documents.visibility', $doc), ['hidden' => 1])->assertForbidden();
 
         $owner = User::factory()->owner()->create();
         $this->actingAs($owner)->get(route('admin.documents.index'))->assertForbidden();
-        $this->assertDatabaseCount('template_documents', 0);
+        $this->assertSame(1, TemplateDocument::count());
+        $this->assertSame('active', $doc->fresh()->status);
     }
 
-    public function test_students_see_and_download_proposal_documents(): void
+    /** Decision 31: students download one file at a time (no zip); the panel is not on the administrator page. */
+    public function test_students_see_and_download_proposal_documents_one_by_one(): void
     {
         $this->actingAs($this->student)->get(route('proposals.index'))->assertOk()->assertDontSee('Proposal forms and formats');
 
@@ -106,13 +116,14 @@ class TemplateDocumentsTest extends TestCase
 
         $this->actingAs($this->student)->get(route('proposals.index'))->assertOk()
             ->assertSee('Proposal forms and formats')->assertSee('MPP01 Permohonan mengadakan program')->assertSee('Format kertas kerja JkPA')
-            ->assertSee(route('documents.download', $form))->assertSee(route('documents.proposal-zip'));
+            ->assertSee(route('documents.download', $form))->assertSee(route('documents.download', $guide))
+            ->assertDontSee('Download all')->assertDontSee('.zip');
 
         $response = $this->get(route('documents.download', $guide))->assertOk();
         $this->assertStringContainsString('Format Kertas Kerja.docx', $response->headers->get('content-disposition'));
 
-        // The same list is offered to MPP administrators on their proposal page.
-        $this->actingAs($this->admin)->get(route('admin.proposals.index'))->assertOk()->assertSee('Format kertas kerja JkPA');
+        $this->actingAs($this->admin)->get(route('admin.proposals.index'))->assertOk()
+            ->assertDontSee('Proposal forms and formats')->assertDontSee('Format kertas kerja JkPA')->assertDontSee('Download all');
     }
 
     public function test_the_owner_cannot_download_documents(): void
@@ -121,25 +132,12 @@ class TemplateDocumentsTest extends TestCase
         $this->actingAs(User::factory()->owner()->create())->get(route('documents.download', $doc))->assertForbidden();
     }
 
-    public function test_download_all_zip_holds_every_offered_proposal_document(): void
+    /** Decision 31: the "Download all (.zip)" address no longer exists. */
+    public function test_the_proposal_zip_download_is_gone(): void
     {
         $this->uploadAsAdmin();
-        $this->uploadAsAdmin('proposal_guide', 'Takwim', $this->fakeDocx('Takwim.docx'));
-        $hidden = $this->uploadAsAdmin('proposal_guide', 'Old guide', $this->fakeDocx('Old.docx'));
-        $this->actingAs($this->admin)->post(route('admin.documents.visibility', $hidden), ['hidden' => 1])->assertRedirect();
-        $this->uploadAsAdmin('letterhead_general', 'Letterhead', $this->fakeDocx('Letterhead.docx'));
-
-        $response = $this->actingAs($this->student)->get(route('documents.proposal-zip'))->assertOk();
-        $zip = new ZipArchive;
-        $this->assertTrue($zip->open($response->getFile()->getPathname()));
-        $names = [];
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $names[] = $zip->getNameIndex($i);
-        }
-        $zip->close();
-        sort($names);
-
-        $this->assertSame(['Borang/MPP01.docx', 'Format/Takwim.docx'], $names, 'hidden documents and letter templates are not in the zip');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('documents.proposal-zip'));
+        $this->actingAs($this->student)->get('/documents/proposal-forms.zip')->assertNotFound();
     }
 
     public function test_replacing_keeps_the_earlier_version_and_students_get_the_new_one(): void

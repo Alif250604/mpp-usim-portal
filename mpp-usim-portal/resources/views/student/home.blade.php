@@ -31,23 +31,5 @@
             @include('partials.dash-tile', ['tile' => $tile])
         @endforeach
     </div>
-
-    <section class="card" aria-labelledby="latest-heading">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h2 id="latest-heading" class="h6 mb-0">Latest announcements</h2>
-            <a href="{{ route('announcements.index') }}" class="small">View all</a>
-        </div>
-        @if ($latest->isEmpty())
-            <div class="card-body text-secondary">No announcements right now.</div>
-        @else
-            <ul class="list-group list-group-flush">
-                @foreach ($latest as $a)
-                    <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-                        <a href="{{ route('announcements.show', $a) }}" class="fw-semibold">{{ $a->title }}</a>
-                        <span class="small text-secondary">{{ $a->published_at->local()->format('j M Y') }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
+    {{-- "Latest announcements" panel removed from the dashboard (decision 31, 24 Nov 2026); the Announcement menu and pages remain. --}}
 @endsection

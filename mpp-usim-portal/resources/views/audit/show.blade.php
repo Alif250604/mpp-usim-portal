@@ -5,7 +5,7 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('audit.index') }}">Audit log</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('audit.index') }}">Audit log</a></li>
             <li class="breadcrumb-item active" aria-current="page">Entry #{{ $log->log_id }}</li>
         </ol>
     </nav>

@@ -441,3 +441,19 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 .detail-next { color: var(--mpp-text); }
 .scroll-target { scroll-margin-top: 1rem; }
 .scroll-target:target { box-shadow: 0 0 0 3px var(--mpp-gold), var(--mpp-shadow); }
+.verify-callout { border-left: 4px solid var(--mpp-gold); background: var(--mpp-unread-bg); }
+
+/* Menu bar width (UI pass, 24 Nov 2026): slightly tighter items, and on the MPP Administrator bar the name
+   beside the avatar and the "MPP USIM Portal" wordmark show only from 1,800 px (the name is also in the account menu). */
+@media (min-width: 1200px) {
+    .navbar-mpp .navbar-nav .nav-link { padding-left: .45rem; padding-right: .45rem; gap: .35rem !important; }
+}
+@media (min-width: 1400px) and (max-width: 1799.98px) {
+    .navbar-compact-chip .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .navbar-compact-chip .user-chip .user-chip-text { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+}
+/* Very narrow phones (under 360 px): the menu button keeps its icon; "Menu" stays for screen readers, so the
+   bar stays one row next to the logo and theme toggle. */
+@media (max-width: 359.98px) {
+    .navbar-mpp .toggler-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

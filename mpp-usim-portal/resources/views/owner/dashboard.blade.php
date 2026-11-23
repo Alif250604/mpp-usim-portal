@@ -6,6 +6,25 @@
     <h1 class="h3 page-title mb-1">System Owner dashboard</h1>
     <p class="text-secondary mb-4">Account governance: verify registrations, manage account access and review the audit log.</p>
 
+    {{-- Verification comes first when anyone is waiting (UI pass, 24 Nov 2026). --}}
+    @if ($pendingCount > 0)
+        <section class="card verify-callout mb-4" aria-labelledby="verify-callout-title">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <span class="page-icon flex-none" aria-hidden="true">@include('partials.icon', ['name' => 'user-check', 'size' => 22])</span>
+                <div class="flex-grow-1">
+                    <h2 class="h5 mb-1" id="verify-callout-title">{{ $pendingCount }} {{ $pendingCount === 1 ? 'registration is' : 'registrations are' }} waiting for your decision</h2>
+                    <p class="mb-0 text-secondary">The oldest was submitted {{ $oldestPending->created_at->local()->format('j M Y, g:i A') }} ({{ $oldestPending->created_at->diffForHumans() }}).</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ route('owner.verifications.show', $oldestPending) }}" class="btn btn-primary">Review the oldest</a>
+                    @if ($pendingCount > 1)
+                        <a href="{{ route('owner.verifications.index') }}" class="btn btn-outline-primary">See all {{ $pendingCount }}</a>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
     @php
         $active = fn ($role) => (int) $counts->where('role', $role)->where('status', 'active')->sum('total');
         $students = $active('student');

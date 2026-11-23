@@ -29,7 +29,7 @@ class OwnerAccountManagementTest extends TestCase
             ->assertOk()->assertSee('Hakim')->assertSee('>Review<span', false);
 
         $this->get(route('owner.verifications.show', $pending))
-            ->assertOk()->assertSee('Requested role')->assertSee('Confirm decision');
+            ->assertOk()->assertSee('Requested role')->assertSee('Approve account')->assertSee('Reject registration');
     }
 
     public function test_empty_queue_shows_empty_state(): void

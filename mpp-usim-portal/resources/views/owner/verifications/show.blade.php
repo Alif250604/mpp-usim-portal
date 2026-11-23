@@ -10,10 +10,14 @@
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">Registration review</h1>
-        @include('partials.status-badge', ['status' => $user->status])
-    </div>
+    @include('partials.detail-head', [
+        'title' => $user->fullName(),
+        'badges' => ['partials.status-badge' => ['status' => $user->status]],
+        'next' => $user->hasVerifiedEmail() ? 'Approve or reject this registration' : 'Wait for the e-mail to be confirmed, or reject the registration',
+        'nextTarget' => 'decision-panel',
+        'back' => route('owner.verifications.index'),
+        'backLabel' => 'Back to registrations',
+    ])
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -52,7 +56,7 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="card">
+            <div class="card scroll-target" id="decision-panel">
                 <div class="card-header">Decision</div>
                 <div class="card-body">
                     <p class="text-secondary">
@@ -60,21 +64,22 @@
                         Rejecting blocks sign-in. The decision is recorded in the audit log.
                     </p>
 
-                    <form method="POST" action="{{ route('owner.verifications.decide', $user) }}">
+                    {{-- Two named actions, each confirmed in the portal's dialog (UI pass, 24 Nov 2026). --}}
+                    @error('decision') <div class="alert alert-danger py-2" role="alert">{{ $message }}</div> @enderror
+                    <form method="POST" action="{{ route('owner.verifications.decide', $user) }}" class="d-grid gap-2">
                         @csrf
-                        <fieldset class="mb-3">
-                            <legend class="visually-hidden">Approve or reject</legend>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input @error('decision') is-invalid @enderror" type="radio" name="decision" id="decision_approve" value="approve" @checked(old('decision') === 'approve')>
-                                <label class="form-check-label" for="decision_approve">Approve account</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input @error('decision') is-invalid @enderror" type="radio" name="decision" id="decision_reject" value="reject" @checked(old('decision') === 'reject')>
-                                <label class="form-check-label" for="decision_reject">Reject registration</label>
-                            </div>
-                            @error('decision') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
-                        </fieldset>
-                        <button type="submit" class="btn btn-primary w-100" data-loading-text="Saving decision…">Confirm decision</button>
+                        <button type="submit" name="decision" value="approve" class="btn btn-primary"
+                                @unless ($user->hasVerifiedEmail()) disabled aria-describedby="approve-help" @endunless
+                                data-loading-text="Approving…"
+                                data-confirm="Approve {{ $user->fullName() }} as {{ $user::roleLabel($user->role) }}? They can sign in straight away."
+                                data-confirm-title="Approve account" data-confirm-ok="Approve account" data-confirm-cancel="Go back">Approve account</button>
+                        @unless ($user->hasVerifiedEmail())
+                            <p id="approve-help" class="small text-secondary mb-1">Approve becomes available once the e-mail address is confirmed.</p>
+                        @endunless
+                        <button type="submit" name="decision" value="reject" class="btn btn-outline-danger"
+                                data-loading-text="Rejecting…"
+                                data-confirm="Reject the registration of {{ $user->fullName() }}? They will not be able to sign in."
+                                data-confirm-title="Reject registration" data-confirm-ok="Reject registration" data-confirm-cancel="Go back" data-confirm-danger>Reject registration</button>
                     </form>
                 </div>
             </div>

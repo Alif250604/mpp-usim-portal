@@ -5,6 +5,9 @@
 @section('content')
     <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'users', 'size' => 22])</span>Manage users</h1>
     <p class="text-secondary mb-4">Find an account to check its role and access status.</p>
+    @if (($filters['q'] ?? null) || ($filters['role'] ?? null) || ($filters['status'] ?? null))
+        <p class="small mb-2" role="status">{{ $users->total() }} {{ $users->total() === 1 ? 'account matches' : 'accounts match' }} these filters.</p>
+    @endif
 
     <form method="GET" action="{{ route('owner.users.index') }}" class="card card-body mb-3" role="search">
         <div class="row g-2 align-items-end">
@@ -73,7 +76,7 @@
                                 @if ($user->status === 'pending')
                                     <a href="{{ route('owner.verifications.show', $user) }}" class="btn btn-primary btn-sm">Review<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
                                 @else
-                                    <a href="{{ route('owner.users.show', $user) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
+                                    <a href="{{ route('owner.users.show', $user) }}" class="btn btn-outline-primary btn-sm">Manage account<span class="visually-hidden">: {{ $user->fullName() }}</span></a>
                                 @endif
                             </td>
                         </tr>

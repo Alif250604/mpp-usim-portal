@@ -33,6 +33,10 @@
         </div>
     </form>
 
+    @if (($filters['area'] ?? null) || ($filters['action'] ?? null))
+        <p class="small mb-2" role="status">{{ $logs->total() }} {{ $logs->total() === 1 ? 'entry matches' : 'entries match' }} these filters.</p>
+    @endif
+
     @if ($logs->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No entries</h2>
@@ -54,12 +58,20 @@
                     <tbody>
                     @foreach ($logs as $log)
                         <tr>
-                            <td data-label="Date and time">{{ $log->timestamp->local()->format('j M Y, g:i A') }}</td>
-                            <td data-label="Action">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
-                            <td data-label="User responsible">{{ $log->user?->fullName() ?? 'System' }}</td>
+                            {{-- Easier to scan (UI pass, 24 Nov 2026): the date leads with the time beneath; the action stands out;
+                                 the role sits under the name. --}}
+                            <td data-label="Date and time" class="text-nowrap">
+                                <span class="d-block">{{ $log->timestamp->local()->format('j M Y') }}</span>
+                                <span class="small text-secondary">{{ $log->timestamp->local()->format('g:i A') }}</span>
+                            </td>
+                            <td data-label="Action" class="fw-semibold">{{ \App\Models\AuditLog::actionLabel($log->action_performed) }}</td>
+                            <td data-label="User responsible">
+                                {{ $log->user?->fullName() ?? 'System' }}
+                                @if ($log->user)<span class="d-block small text-secondary">{{ $log->user::roleLabel($log->user->role) }}</span>@endif
+                            </td>
                             <td data-label="Target">{{ $log->target_entity ? ($areas[$log->target_entity] ?? $log->target_entity).' #'.$log->target_id : '—' }}</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: log entry {{ $log->log_id }}</span></a>
+                                <a href="{{ route('audit.show', $log) }}" class="btn btn-outline-primary btn-sm">View entry<span class="visually-hidden"> {{ $log->log_id }}</span></a>
                             </td>
                         </tr>
                     @endforeach

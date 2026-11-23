@@ -41,6 +41,8 @@ class UserController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        \App\Support\QueueReturn::remember($request, 'owner.users.index');
+
         return view('owner.users.index', compact('users', 'filters'));
     }
 

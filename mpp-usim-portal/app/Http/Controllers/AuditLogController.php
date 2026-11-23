@@ -45,6 +45,8 @@ class AuditLogController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        \App\Support\QueueReturn::remember($request, 'audit.index');
+
         return view('audit.index', ['logs' => $logs, 'actions' => $actions, 'filters' => $filters, 'areas' => self::AREAS]);
     }
 

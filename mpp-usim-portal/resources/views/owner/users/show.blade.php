@@ -5,15 +5,19 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('owner.users.index') }}">Manage users</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('owner.users.index') }}">Manage users</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $user->fullName() }}</li>
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">{{ $user->fullName() }}</h1>
-        @include('partials.status-badge', ['status' => $user->status])
-    </div>
+    @include('partials.detail-head', [
+        'title' => $user->fullName(),
+        'badges' => ['partials.status-badge' => ['status' => $user->status]],
+        'next' => $user->isLockedOut() ? 'Unlock the account if the person asked for it' : null,
+        'nextTarget' => null,
+        'back' => \App\Support\QueueReturn::url('owner.users.index'),
+        'backLabel' => 'Back to users',
+    ])
 
     <div class="row g-4">
         <div class="col-lg-7">

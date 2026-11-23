@@ -70,6 +70,8 @@ class HomeController extends Controller
     {
         return view('owner.dashboard', [
             'pendingCount' => User::where('status', User::STATUS_PENDING)->count(),
+            // The registration waiting longest, opened by "Start verifying" (UI pass, 24 Nov 2026).
+            'oldestPending' => User::where('status', User::STATUS_PENDING)->orderBy('created_at')->orderBy('user_id')->first(),
             'counts' => User::query()
                 ->selectRaw('role, status, count(*) as total')
                 ->groupBy('role', 'status')

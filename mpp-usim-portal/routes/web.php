@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\LetterheadProcessController;
 use App\Http\Controllers\Admin\EAduanReviewController;
 use App\Http\Controllers\Admin\ProposalPhaseController;
 use App\Http\Controllers\Admin\ProposalReviewController;
+use App\Http\Controllers\Admin\TemplateDocumentController as AdminTemplateDocumentController;
+use App\Http\Controllers\TemplateDocumentDownloadController;
 use App\Http\Controllers\Student\EAduanController as StudentEAduanController;
 use App\Http\Controllers\Admin\VolunteerProgramController;
 use App\Http\Controllers\Student\VolunteerController as StudentVolunteerController;
@@ -157,8 +159,14 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::get('/admin/aduan/{report}', [EAduanReviewController::class, 'show'])->name('admin.aduan.show');
         Route::post('/admin/aduan/{report}/update', [EAduanReviewController::class, 'update'])->name('admin.aduan.update');
 
+        // Official forms and templates that students download (decision 29, 23 Nov 2026).
+        Route::get('/admin/documents', [AdminTemplateDocumentController::class, 'index'])->name('admin.documents.index');
+        Route::post('/admin/documents', [AdminTemplateDocumentController::class, 'store'])->middleware('throttle:20,1')->name('admin.documents.store');
+        Route::post('/admin/documents/{document}/replace', [AdminTemplateDocumentController::class, 'replace'])->middleware('throttle:20,1')->name('admin.documents.replace');
+        Route::post('/admin/documents/{document}/visibility', [AdminTemplateDocumentController::class, 'visibility'])->middleware('throttle:20,1')->name('admin.documents.visibility');
+
         // Journey 4: ANN-01, ANN-02, ANN-05
-        Route::get('/admin/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
+        Route::get('/admin/announcements',[AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
         Route::get('/admin/announcements/new', [AdminAnnouncementController::class, 'create'])->name('admin.announcements.create');
         Route::post('/admin/announcements', [AdminAnnouncementController::class, 'store'])->name('admin.announcements.store');
         Route::get('/admin/announcements/{announcement}/edit', [AdminAnnouncementController::class, 'edit'])->name('admin.announcements.edit');
@@ -184,6 +192,14 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::put('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
         Route::post('/users/{user}/release-identifiers', [UserController::class, 'releaseIdentifiers'])->name('users.release');
         Route::post('/users/{user}/unlock', [UserController::class, 'unlock'])->name('users.unlock');
+    });
+
+    // Official forms and templates in Word format (decision 29, 23 Nov 2026): students and MPP administrators.
+    Route::middleware('role:student,admin')->group(function () {
+        Route::get('/documents/proposal-forms.zip', [TemplateDocumentDownloadController::class, 'proposalZip'])
+            ->middleware('throttle:20,1')->name('documents.proposal-zip');
+        Route::get('/documents/{document}', [TemplateDocumentDownloadController::class, 'download'])
+            ->whereNumber('document')->middleware('throttle:60,1')->name('documents.download');
     });
 
     // OWN-06 Audit log (admin + owner, thesis Table 4.1)

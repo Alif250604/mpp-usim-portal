@@ -191,7 +191,8 @@ class AttachmentService
         foreach ($files as $file) {
             // Never delete a path that a committed row references.
             if (! Attachment::where('storage_path', $file->storagePath)->exists()
-                && ! DB::table('letterhead_requests')->where('file_path', $file->storagePath)->exists()) {
+                && ! DB::table('letterhead_requests')->where('file_path', $file->storagePath)->exists()
+                && ! DB::table('template_documents')->where('storage_path', $file->storagePath)->exists()) {
                 $this->disk()->delete($file->storagePath);
             }
         }

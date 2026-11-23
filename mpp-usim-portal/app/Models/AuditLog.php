@@ -90,6 +90,10 @@ class AuditLog extends Model
             'e_aduan_submitted' => 'E-Aduan report submitted',
             'e_aduan_updated' => 'E-Aduan report updated',
             'file_downloaded' => 'File downloaded',
+            'template_document_uploaded' => 'Form or template uploaded',
+            'template_document_replaced' => 'Form or template replaced with a new version',
+            'template_document_hidden' => 'Form or template hidden from students',
+            'template_document_shown' => 'Form or template offered to students again',
             default => ucfirst(str_replace('_', ' ', $action)),
         };
     }

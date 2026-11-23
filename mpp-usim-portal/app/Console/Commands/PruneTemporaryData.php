@@ -27,7 +27,7 @@ class PruneTemporaryData extends Command
     protected $description = 'Delete temporary data older than the retention period (read notifications, expired sessions, orphaned files)';
 
     /** Only these private-storage folders hold portal uploads (config portal.uploads keys). */
-    private const UPLOAD_FOLDERS = ['proposal', 'e_aduan', 'letterhead_request', 'letterhead_issued'];
+    private const UPLOAD_FOLDERS = ['proposal', 'e_aduan', 'letterhead_request', 'letterhead_issued', 'template_document'];
 
     public function handle(): int
     {
@@ -53,8 +53,10 @@ class PruneTemporaryData extends Command
                     continue;
                 }
 
+                // Template documents keep every version, including replaced and hidden ones.
                 $referenced = Attachment::where('storage_path', $path)->exists()
-                    || DB::table('letterhead_requests')->where('file_path', $path)->exists();
+                    || DB::table('letterhead_requests')->where('file_path', $path)->exists()
+                    || DB::table('template_documents')->where('storage_path', $path)->exists();
 
                 if (! $referenced) {
                     $orphanCount++;

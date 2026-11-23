@@ -175,5 +175,14 @@ return [
             'max_kb' => 10240,
             'max_files' => 1,
         ],
+        // Official forms, formats and letter templates that students download (template_documents),
+        // decision 29, 23 Nov 2026: Word (.docx) only, so students can fill them in.
+        'template_document' => [
+            'mimes' => [
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+            ],
+            'max_kb' => 10240,
+            'max_files' => 1,
+        ],
     ],
 ];

@@ -48,6 +48,8 @@
         </div>
     @endif
 
+    @include('partials.proposal-documents')
+
     <form method="POST" enctype="multipart/form-data" class="card card-body"
           action="{{ $revising ? route('proposals.resubmit', $proposal) : route('proposals.store') }}" novalidate>
         @csrf

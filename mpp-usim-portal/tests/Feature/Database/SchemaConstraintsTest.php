@@ -58,7 +58,10 @@ class SchemaConstraintsTest extends TestCase
         $this->assertSame('+00:00', DB::scalar('SELECT @@SESSION.time_zone'));
     }
 
-    /** The 14 blueprint constraints, plus 2 added for revision counters (review finding 3, a recorded deviation). */
+    /**
+     * The 14 blueprint constraints, plus 2 added for revision counters (review finding 3, a recorded deviation),
+     * plus 2 for the template documents table (decision 29, 23 Nov 2026).
+     */
     public function test_all_fourteen_blueprint_check_constraints_exist_plus_the_two_revision_checks(): void
     {
         $names = DB::table('information_schema.CHECK_CONSTRAINTS')
@@ -71,6 +74,7 @@ class SchemaConstraintsTest extends TestCase
             'ck_announcements_expiry', 'ck_announcements_publication', 'ck_announcements_revision', 'ck_attachment_file_size', 'ck_attachment_version',
             'ck_letterhead_issuance', 'ck_programs_deadline', 'ck_programs_slots', 'ck_proposals_budget',
             'ck_proposals_submission_times', 'ck_proposals_version', 'ck_reviews_comment', 'ck_reviews_version',
+            'ck_template_documents_size', 'ck_template_documents_title',
             'ck_users_student_matric', 'ck_users_verification_pair',
         ], $names);
     }

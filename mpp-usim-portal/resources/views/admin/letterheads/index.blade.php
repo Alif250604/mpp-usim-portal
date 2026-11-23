@@ -65,4 +65,7 @@
         </div>
         <div class="mt-3">{{ $requests->links() }}</div>
     @endif
+
+    {{-- The same templates students download (decision 29); managed under Document. --}}
+    <div class="mt-4">@include('partials.letterhead-templates')</div>
 @endsection

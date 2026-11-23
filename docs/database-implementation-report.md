@@ -201,6 +201,13 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - The runtime account now needs UPDATE on `proposal_phases` (see `deploy/runtime-grants.sql`); phases are still never deleted. `down()` refuses while any phase has dates or a non-default mode.
   - The rollback refuses once any account has been deleted this way. No runtime grant change is needed (table-level rights on `users`).
   - Tests: `StudentAccountDeletionTest` (6 tests). The dev database was backed up first (`mpp-runtime/backups/dev-before-account-deletion-2026-11-19.sql`), then migrated.
+- **23 Nov 2026, official forms and templates decided by the researcher (decision 29):** forward migration `2026_11_23_000100` creates `template_documents`: the Word documents students download (proposal forms MPP01-03, proposal formats and guides, and the general and sponsorship letterhead templates).
+  - Columns: `category` (enum `proposal_form`, `proposal_guide`, `letterhead_general`, `letterhead_sponsorship`), `title`, `file_name`, `storage_path` (unique, private disk), `mime_type`, `file_size`, `sort_order`, `status` (enum `active`, `hidden`, `replaced`), `previous_id` (self-reference to the replaced version), `uploaded_by` (FK users), timestamps. Index `ix_template_documents_listing (category, status, sort_order)`.
+  - CHECK constraints `ck_template_documents_size` (`file_size > 0`) and `ck_template_documents_title` (non-blank title); `SchemaConstraintsTest` now lists 18 constraints.
+  - Nothing is deleted: replacing a document marks the old row `replaced` and the new row points back to it; hiding only withdraws it from students. The runtime account gets SELECT, INSERT, UPDATE and no DELETE (`deploy/runtime-grants.sql`).
+  - Files are `.docx` only, checked from their contents (`config/portal.php`, `uploads.template_document`). `portal:prune-temporary` now also scans `template_document/` and keeps every file a row references, including replaced and hidden versions.
+  - `down()` refuses while the table holds any row.
+  - Tests: `TemplateDocumentsTest` (10 tests). The dev database was backed up first (`mpp-runtime/backups/dev-mpp_usim_portal-before-template-documents-20261123-132555.sql`), then migrated. Staging is not migrated yet.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.

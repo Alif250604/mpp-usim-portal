@@ -28,6 +28,8 @@
         </div>
     @endif
 
+    @include('partials.letterhead-templates')
+
     <form method="POST" action="{{ route('letterheads.store') }}" enctype="multipart/form-data" class="card card-body max-w-48" novalidate>
         @csrf
 

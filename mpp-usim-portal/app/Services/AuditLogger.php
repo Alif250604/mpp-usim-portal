@@ -34,6 +34,7 @@ class AuditLogger
         VolunteerRegistration::class => 'volunteer_registration',
         Attachment::class => 'attachment',
         \App\Models\ProposalPhase::class => 'proposal_phase',
+        \App\Models\TemplateDocument::class => 'template_document',
     ];
 
     /** Keys permitted in `details`; anything else is dropped. */
@@ -47,6 +48,8 @@ class AuditLogger
         'fields',
         // Proposal phases (20 Nov 2026): phase names only.
         'phase', 'from_phase', 'to_phase',
+        // Template documents (decision 29, 23 Nov 2026): document group and the replaced version's id.
+        'category', 'previous_id',
     ];
 
     /**

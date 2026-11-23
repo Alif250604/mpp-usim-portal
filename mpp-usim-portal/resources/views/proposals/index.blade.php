@@ -24,6 +24,8 @@
         <div id="phase-notice" class="alert alert-warning" role="status">{{ $closedMessage }}</div>
     @endif
 
+    @include('partials.proposal-documents')
+
     @if ($proposals->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No proposals yet</h2>

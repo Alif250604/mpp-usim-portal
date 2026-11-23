@@ -18,7 +18,7 @@
 
     @if ($phase)
         <div id="phase-notice" class="alert alert-info" role="status">
-            <strong>Submissions are open.</strong> {{ $phase->name }}: {{ lcfirst($phase->state()['label']) }}. A proposal you submit now goes into this phase.
+            <strong>Submissions are open for {{ $phase->name }}.</strong> {{ $phase->state()['label'] }}. A proposal you submit now goes into this phase.
         </div>
     @else
         <div id="phase-notice" class="alert alert-warning" role="status">{{ $closedMessage }}</div>

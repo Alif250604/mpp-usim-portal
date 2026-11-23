@@ -142,7 +142,7 @@
                                 <input type="hidden" name="expected_status" value="open">
                                 <input type="hidden" name="status" value="closed">
                                 <button type="submit" class="btn btn-outline-danger w-100" data-loading-text="Closing…"
-                                        data-confirm="Close registration? Registered students keep their places.">Close registration</button>
+                                        data-confirm="Close registration? Students who already registered keep their confirmed places." data-confirm-title="Close registration" data-confirm-ok="Close registration" data-confirm-cancel="Keep it open" data-confirm-danger>Close registration</button>
                             </form>
                         @endif
                         @if ($status === \App\Enums\ProgramStatus::Closed || $program->eventDateReached())
@@ -151,7 +151,7 @@
                                 <input type="hidden" name="expected_status" value="{{ $status->value }}">
                                 <input type="hidden" name="status" value="completed">
                                 <button type="submit" class="btn btn-outline-secondary w-100" data-loading-text="Saving…"
-                                        data-confirm="Mark this program as completed?">Mark program completed</button>
+                                        data-confirm="Mark this program as completed? Students can no longer register or cancel." data-confirm-title="Complete program" data-confirm-ok="Mark completed" data-confirm-cancel="Not yet">Mark program completed</button>
                             </form>
                         @endif
                     </div>

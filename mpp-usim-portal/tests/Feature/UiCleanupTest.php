@@ -35,7 +35,7 @@ class UiCleanupTest extends TestCase
         $a = Announcement::factory()->published()->create(['published_by' => $this->admin->user_id, 'title' => 'Majlis Ilmu Bulanan']);
 
         $this->actingAs($this->student)->get(route('student.home'))->assertOk()
-            ->assertDontSee('Latest announcements')->assertDontSee('Majlis Ilmu Bulanan')->assertDontSee('View all');
+            ->assertDontSee('Latest announcements')->assertDontSee('Majlis Ilmu Bulanan')->assertDontSee('View all announcements');
         $this->get(route('announcements.index'))->assertOk()->assertSee('Majlis Ilmu Bulanan');
         $this->get(route('announcements.show', $a))->assertOk();
 

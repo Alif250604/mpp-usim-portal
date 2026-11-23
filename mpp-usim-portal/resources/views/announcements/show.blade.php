@@ -13,15 +13,16 @@
     <article class="card max-w-52">
         <div class="card-body p-4">
             <h1 class="h3 page-title">{{ $announcement->title }}</h1>
-            <div class="small text-secondary mb-3">
-                Published {{ $announcement->published_at->local()->format('j M Y, g:i A') }}
-                @if ($announcement->event_date)
-                    · <strong>Event date: {{ $announcement->event_date->format('j M Y') }}</strong>
-                @endif
+            {{-- The event date stands apart from when the notice was published and how long it is shown (UI pass, 24 Nov 2026). --}}
+            @if ($announcement->event_date)
+                <p class="mb-2 d-flex align-items-center gap-2 fw-semibold">@include('partials.icon', ['name' => 'calendar', 'size' => 18])Event date: {{ $announcement->event_date->format('l, j M Y') }}</p>
+            @endif
+            <dl class="small text-secondary mb-3 notice-dates">
+                <dt class="d-inline">Published</dt> <dd class="d-inline me-3">{{ $announcement->published_at->local()->format('j M Y, g:i A') }}</dd>
                 @if ($announcement->expires_at)
-                    · Shown until {{ $announcement->expires_at->local()->format('j M Y, g:i A') }}
+                    <dt class="d-inline">Shown until</dt> <dd class="d-inline">{{ $announcement->expires_at->local()->format('j M Y, g:i A') }}</dd>
                 @endif
-            </div>
+            </dl>
             @if ($announcement->poster_attachment_id)
                 <div class="mb-3">
                     @include('partials.poster', ['attachmentId' => $announcement->poster_attachment_id, 'alt' => 'Poster: '.$announcement->title])

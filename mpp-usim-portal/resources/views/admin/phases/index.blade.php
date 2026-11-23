@@ -67,8 +67,8 @@
                                     @foreach (['open' => 'Open now', 'closed' => 'Close now', 'auto' => 'Follow its dates'] as $mode => $label)
                                         <button type="submit" name="mode" value="{{ $mode }}" class="dropdown-item d-flex justify-content-between gap-3"
                                                 @if ($phase->mode === $mode) disabled aria-current="true" @endif
-                                                @if ($mode === 'open') data-confirm="Open {{ $phase->name }} now? Students will be able to submit proposals into it, whatever its dates say." @endif
-                                                @if ($mode === 'closed') data-confirm="Close {{ $phase->name }} now? Students will not be able to submit proposals into it, whatever its dates say." @endif>
+                                                @if ($mode === 'open') data-confirm="Open {{ $phase->name }} now? Students will be able to submit proposals into it, whatever its dates say." data-confirm-title="Open phase" data-confirm-ok="Open {{ $phase->name }}" data-confirm-cancel="Leave as it is" @endif
+                                                @if ($mode === 'closed') data-confirm="Close {{ $phase->name }} now? Students will not be able to submit proposals into it, whatever its dates say." data-confirm-title="Close phase" data-confirm-ok="Close {{ $phase->name }}" data-confirm-cancel="Leave as it is" data-confirm-danger @endif>
                                             {{ $label }}@if ($phase->mode === $mode)<span class="small">current</span>@endif
                                         </button>
                                     @endforeach

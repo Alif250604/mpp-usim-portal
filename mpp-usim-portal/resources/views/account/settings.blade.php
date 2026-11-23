@@ -213,7 +213,7 @@
                     <form method="POST" action="{{ route('account.password.forgot') }}">
                         @csrf
                         <button type="submit" class="btn btn-link p-0"
-                                data-confirm="Send a password reset link to your e-mail and sign out now?">Send me a reset link</button>
+                                data-confirm="Send a password reset link to your e-mail and sign out now?" data-confirm-title="Reset your password" data-confirm-ok="Send link and sign out" data-confirm-cancel="Stay signed in">Send me a reset link</button>
                     </form>
                     </div>
                     </div>
@@ -277,7 +277,7 @@
                                 @enderror
                             </div>
                             <button type="submit" class="btn btn-danger w-100"
-                                    data-confirm="Delete your account now? You will be signed out and this cannot be undone."
+                                    data-confirm="Delete your account now? You will be signed out and this cannot be undone." data-confirm-title="Delete your account" data-confirm-ok="Delete my account" data-confirm-cancel="Keep my account" data-confirm-danger
                                     data-loading-text="Deleting…">Delete my account</button>
                         </form>
                         </div>

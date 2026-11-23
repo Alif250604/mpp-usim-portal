@@ -73,7 +73,7 @@
                                     <a href="{{ route('admin.email.edit', $b) }}" class="btn btn-outline-primary btn-sm">Change time<span class="visually-hidden">: {{ $b->itemTitle() }}</span></a>
                                     <form method="POST" action="{{ route('admin.email.cancel', $b) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-outline-secondary btn-sm" data-confirm="Cancel this scheduled e-mail? Nothing will be sent.">Cancel<span class="visually-hidden">: {{ $b->itemTitle() }}</span></button>
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm" data-confirm="Cancel this scheduled e-mail? Nothing will be sent." data-confirm-title="Cancel scheduled e-mail" data-confirm-ok="Cancel email" data-confirm-cancel="Keep scheduled" data-confirm-danger data-loading-text="Cancelling…">Cancel<span class="visually-hidden">: {{ $b->itemTitle() }}</span></button>
                                     </form>
                                 </div>
                             @endif

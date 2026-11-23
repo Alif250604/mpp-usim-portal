@@ -77,7 +77,7 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary" data-loading-text="Submitting…">Submit request</button>
+            <button type="submit" class="btn btn-primary" data-loading-text="Sending request…">Submit request</button>
             <a href="{{ route('letterheads.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>

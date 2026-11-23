@@ -22,22 +22,48 @@ class VolunteerController extends Controller
     {
     }
 
-    /** VOL-02 / VOL-06: open and closed programs (completed ones only if I took part). */
+    /** The three views of the programs list (UI pass, 24 Nov 2026). */
+    public const VIEWS = ['open' => 'Open for registration', 'mine' => 'My registrations', 'all' => 'All programs'];
+
+    /** VOL-02 / VOL-06: open and closed programs (completed ones only if I took part), in three views. */
     public function index(Request $request): View
     {
         $user = $request->user();
         $mine = $user->volunteerRegistrations()->pluck('status', 'program_id');
+        $taking = $mine->filter(fn ($s) => in_array($s instanceof \BackedEnum ? $s->value : $s, ['registered', 'attended'], true))->keys();
 
-        $programs = VolunteerProgram::query()
-            ->withCount('capacityRegistrations')
-            ->where(fn ($q) => $q->whereIn('status', [ProgramStatus::Open->value, ProgramStatus::Closed->value])
-                ->orWhereIn('program_id', $mine->keys()))
-            ->orderByRaw("FIELD(status, 'open', 'closed', 'completed')")
-            ->orderBy('event_date')
-            ->orderBy('program_id')
-            ->paginate(12);
+        $view = $request->query('view');
+        if (! is_string($view) || ! array_key_exists($view, self::VIEWS)) {
+            $view = 'open';
+        }
 
-        return view('volunteer.index', ['programs' => $programs, 'mine' => $mine]);
+        $query = VolunteerProgram::query()->withCount('capacityRegistrations');
+        match ($view) {
+            'open' => $query->where('status', ProgramStatus::Open->value),
+            'mine' => $query->whereIn('program_id', $taking),
+            default => $query->where(fn ($q) => $q->whereIn('status', [ProgramStatus::Open->value, ProgramStatus::Closed->value])
+                ->orWhereIn('program_id', $mine->keys())),
+        };
+
+        $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
+        if ($view === 'mine') {
+            // Upcoming duties first, soonest at the top; past ones after, most recent first.
+            $query->orderByRaw('event_date < ?', [$today])
+                ->orderByRaw('CASE WHEN event_date >= ? THEN event_date END ASC', [$today])
+                ->orderBy('event_date', 'desc');
+        } else {
+            $query->orderByRaw("FIELD(status, 'open', 'closed', 'completed')")->orderBy('event_date');
+        }
+
+        $programs = $query->orderBy('program_id')->paginate(12)->withQueryString();
+
+        return view('volunteer.index', [
+            'programs' => $programs,
+            'mine' => $mine,
+            'view' => $view,
+            'views' => self::VIEWS,
+            'myCount' => $taking->count(),
+        ]);
     }
 
     /** VOL-03 Volunteer opportunity. */

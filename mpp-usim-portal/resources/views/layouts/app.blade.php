@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · MPP USIM Portal</title>
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
     <meta name="color-scheme" content="light">
@@ -16,35 +17,35 @@
     if ($authUser) {
         $nav = match ($authUser->role) {
             'student' => [
-                ['label' => 'Home', 'route' => 'student.home', 'active' => 'student.home'],
-                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
-                ['label' => 'Proposal', 'route' => 'proposals.index', 'active' => 'proposals.*'],
-                ['label' => 'Letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
+                ['label' => 'Home', 'icon' => 'home', 'route' => 'student.home', 'active' => 'student.home'],
+                ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
+                ['label' => 'Proposal', 'icon' => 'proposal', 'route' => 'proposals.index', 'active' => 'proposals.*'],
+                ['label' => 'Letterhead', 'icon' => 'letterhead', 'route' => 'letterheads.index', 'active' => 'letterheads.*'],
                 // Volunteer and Announcement side by side (decision 31).
-                ['label' => 'Volunteer', 'route' => 'volunteer.index', 'active' => 'volunteer.*'],
-                ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
-                ['label' => 'My E-Aduan', 'route' => 'aduan.index', 'active' => 'aduan.*'],
+                ['label' => 'Volunteer', 'icon' => 'volunteer', 'route' => 'volunteer.index', 'active' => 'volunteer.*'],
+                ['label' => 'Announcement', 'icon' => 'announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
+                ['label' => 'My E-Aduan', 'icon' => 'aduan', 'route' => 'aduan.index', 'active' => 'aduan.*'],
             ],
             'admin' => [
-                ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
-                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
-                ['label' => 'Proposal', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
-                ['label' => 'Letterhead', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
+                ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
+                ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
+                ['label' => 'Proposal', 'icon' => 'proposal', 'route' => 'admin.proposals.index', 'active' => 'admin.proposals.*'],
+                ['label' => 'Letterhead', 'icon' => 'letterhead', 'route' => 'admin.letterheads.index', 'active' => 'admin.letterheads.*'],
                 // Volunteer and Announcement side by side (decision 31).
-                ['label' => 'Volunteer', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
-                ['label' => 'Announcement', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
-                ['label' => 'E-Aduan', 'route' => 'admin.aduan.index', 'active' => 'admin.aduan.*'],
-                ['label' => 'E-mail', 'route' => 'admin.email.index', 'active' => 'admin.email.*'],
-                ['label' => 'Document', 'route' => 'admin.documents.index', 'active' => 'admin.documents.*'],
-                ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
+                ['label' => 'Volunteer', 'icon' => 'volunteer', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
+                ['label' => 'Announcement', 'icon' => 'announcement', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
+                ['label' => 'E-Aduan', 'icon' => 'aduan', 'route' => 'admin.aduan.index', 'active' => 'admin.aduan.*'],
+                ['label' => 'E-mail', 'icon' => 'send', 'route' => 'admin.email.index', 'active' => 'admin.email.*'],
+                ['label' => 'Document', 'icon' => 'word', 'route' => 'admin.documents.index', 'active' => 'admin.documents.*'],
+                ['label' => 'Audit log', 'icon' => 'audit', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
             'owner' => [
-                ['label' => 'Dashboard', 'route' => 'owner.dashboard', 'active' => 'owner.dashboard'],
-                ['label' => 'Calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
-                ['label' => 'Verify new users', 'route' => 'owner.verifications.index', 'active' => 'owner.verifications.*'],
-                ['label' => 'Manage users', 'route' => 'owner.users.*', 'active' => 'owner.users.*', 'href' => route('owner.users.index')],
-                ['label' => 'Announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
-                ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
+                ['label' => 'Dashboard', 'icon' => 'dashboard', 'route' => 'owner.dashboard', 'active' => 'owner.dashboard'],
+                ['label' => 'Calendar', 'icon' => 'calendar', 'route' => 'calendar.index', 'active' => 'calendar.*'],
+                ['label' => 'Verify new users', 'icon' => 'user-check', 'route' => 'owner.verifications.index', 'active' => 'owner.verifications.*'],
+                ['label' => 'Manage users', 'icon' => 'users', 'route' => 'owner.users.*', 'active' => 'owner.users.*', 'href' => route('owner.users.index')],
+                ['label' => 'Announcement', 'icon' => 'announcement', 'route' => 'announcements.index', 'active' => 'announcements.*'],
+                ['label' => 'Audit log', 'icon' => 'audit', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],
             default => [],
         };
@@ -60,18 +61,27 @@
             <span class="brand-text">MPP USIM Portal</span>
         </a>
         @if ($authUser)
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                    aria-controls="mainNav" aria-expanded="false">
-                <span class="navbar-toggler-icon"></span>
-                <span class="ms-1">Menu</span>
-            </button>
+            {{-- Sun/moon theme toggle beside Menu on narrow screens, at the end of the bar on wide ones (UI pass, 24 Nov 2026).
+                 It saves to the account, like Settings > Appearance, without reloading the page. --}}
+            <div class="d-flex align-items-center gap-2 ms-auto order-xl-last ms-xl-3">
+                <button type="button" class="theme-toggle" data-theme-toggle data-url="{{ route('account.appearance.update') }}"
+                        aria-pressed="{{ ($authUser->theme_preference ?? 'light') === 'dark' ? 'true' : 'false' }}" aria-label="Dark mode">
+                    <span class="icon-sun">@include('partials.icon', ['name' => 'sun', 'size' => 20])</span>
+                    <span class="icon-moon">@include('partials.icon', ['name' => 'moon', 'size' => 20])</span>
+                </button>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false">
+                    <span class="navbar-toggler-icon"></span>
+                    <span class="ms-1">Menu</span>
+                </button>
+            </div>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto">
                     @foreach ($nav as $item)
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs($item['active']) ? 'active' : '' }}"
+                            <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs($item['active']) ? 'active' : '' }}"
                                @if (request()->routeIs($item['active'])) aria-current="page" @endif
-                               href="{{ $item['href'] ?? route($item['route']) }}">{{ $item['label'] }}</a>
+                               href="{{ $item['href'] ?? route($item['route']) }}">@include('partials.icon', ['name' => $item['icon'], 'size' => 18])<span>{{ $item['label'] }}</span></a>
                         </li>
                     @endforeach
                 </ul>
@@ -121,13 +131,17 @@
 </nav>
 
 <main id="main" class="container py-4">
-    @include('partials.flash')
+    @include('partials.flash', ['successAsToast' => (bool) auth()->user()])
     @yield('content')
 </main>
 
 <footer class="site-footer container py-3 border-top">
     Majlis Perwakilan Pelajar · Universiti Sains Islam Malaysia
 </footer>
+
+{{-- Toasts for routine success, and a polite live region for short announcements such as "Dark mode on". --}}
+<div class="mpp-toasts" id="mpp-toasts" aria-live="polite" aria-atomic="false">@auth @include('partials.toasts') @endauth</div>
+<div class="visually-hidden" id="mpp-announcer" aria-live="polite" aria-atomic="true"></div>
 
 <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('js/app.js') }}"></script>

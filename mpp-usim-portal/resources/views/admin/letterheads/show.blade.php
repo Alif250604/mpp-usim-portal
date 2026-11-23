@@ -50,7 +50,7 @@
                                 @error('letter_pdf') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <button type="submit" class="btn btn-primary w-100" data-loading-text="Issuing…"
-                                    data-confirm="Issue this letterhead to the student? The uploaded PDF becomes the official document.">Issue letterhead</button>
+                                    data-confirm="Issue this letterhead to the student? The uploaded PDF becomes the official document." data-confirm-title="Issue letterhead" data-confirm-ok="Issue letterhead" data-confirm-cancel="Go back">Issue letterhead</button>
                         </form>
                     </div>
                 </div>
@@ -73,7 +73,7 @@
                                 @error('reason_code') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <button type="submit" class="btn btn-outline-danger w-100" data-loading-text="Rejecting…"
-                                    data-confirm="Reject this letterhead request?">Reject request</button>
+                                    data-confirm="Reject this letterhead request? The student is told the reason you gave." data-confirm-title="Reject request" data-confirm-ok="Reject request" data-confirm-cancel="Go back" data-confirm-danger>Reject request</button>
                         </form>
                     </div>
                 </div>

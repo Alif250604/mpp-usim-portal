@@ -156,12 +156,17 @@ class AccountSettingsController extends Controller
     }
 
     /** Light, dark or same as the device (every role, 20 Nov 2026). A display preference, so it is not audited. */
-    public function updateAppearance(Request $request): RedirectResponse
+    public function updateAppearance(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $data = $request->validate(['theme' => ['required', Rule::in(array_keys(User::THEMES))]]);
 
         $user = $request->user();
         $user->forceFill(['theme_preference' => $data['theme']])->save();
+
+        // The header's sun/moon toggle saves the same setting in the background (UI pass, 24 Nov 2026).
+        if ($request->expectsJson()) {
+            return response()->json(['theme' => $data['theme']]);
+        }
 
         return redirect()->route('account.settings')->with('success', 'Appearance saved: '.User::THEMES[$data['theme']].'.');
     }

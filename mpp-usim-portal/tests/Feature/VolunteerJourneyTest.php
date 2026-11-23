@@ -74,8 +74,8 @@ class VolunteerJourneyTest extends TestCase
         $this->assertSame(1, UserNotification::where('user_id', $this->student->user_id)->where('type', 'volunteer_registered')->count());
 
         // VOL-04: shows Registered, not another Register button.
-        $this->get(route('volunteer.show', $program))->assertSee('You are registered.')->assertDontSee('Register as a volunteer');
-        $this->get(route('volunteer.index'))->assertSee('You are registered');
+        $this->get(route('volunteer.show', $program))->assertSee('Your place is confirmed.')->assertDontSee('Register as a volunteer');
+        $this->get(route('volunteer.index'))->assertSee("You're registered");
 
         // Second attempt by the same student.
         $this->post(route('volunteer.register', $program))->assertSessionHas('warning', 'You are already registered for this program.');
@@ -152,11 +152,11 @@ class VolunteerJourneyTest extends TestCase
         $this->actingAs($this->student)->post(route('volunteer.register', $program));
         $program->forceFill(['status' => ProgramStatus::Completed])->save();
 
-        $this->get(route('volunteer.index'))->assertSee('Hari Terbuka USIM');
-        $this->get(route('volunteer.show', $program))->assertOk()->assertSee('You are registered.');
+        $this->get(route('volunteer.index', ['view' => 'all']))->assertSee('Hari Terbuka USIM');
+        $this->get(route('volunteer.show', $program))->assertOk()->assertSee('Your place is confirmed.');
 
         $other = User::factory()->create();
-        $this->actingAs($other)->get(route('volunteer.index'))->assertDontSee('Hari Terbuka USIM')->assertSee('No volunteer programs right now');
+        $this->actingAs($other)->get(route('volunteer.index', ['view' => 'all']))->assertDontSee('Hari Terbuka USIM')->assertSee('No volunteer programs right now');
         $this->get(route('volunteer.show', $program))->assertNotFound();
     }
 

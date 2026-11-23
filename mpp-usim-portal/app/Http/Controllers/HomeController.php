@@ -43,6 +43,11 @@ class HomeController extends Controller
             'feedCount' => Announcement::query()->activeFeed()->count(),
             'upcomingDuties' => $student->volunteerRegistrations()->where('status', 'registered')
                 ->whereHas('program', fn ($q) => $q->whereDate('event_date', '>=', $today))->count(),
+            // The next duty the student registered for, highlighted on the tile (UI pass, 24 Nov 2026).
+            'nextDuty' => VolunteerProgram::query()
+                ->whereHas('registrations', fn ($q) => $q->where('user_id', $student->getKey())->where('status', 'registered'))
+                ->whereDate('event_date', '>=', $today)
+                ->orderBy('event_date')->orderBy('program_id')->first(),
             'reportsOpen' => $student->eAduanReports()->whereIn('status', ['open', 'in_progress'])->count(),
         ]);
     }

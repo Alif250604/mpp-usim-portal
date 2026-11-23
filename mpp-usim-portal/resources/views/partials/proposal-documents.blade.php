@@ -3,12 +3,13 @@
     $proposalDocs = \App\Models\TemplateDocument::query()->offered(...\App\Models\TemplateDocument::PROPOSAL_CATEGORIES)->get()->groupBy('category');
 @endphp
 @if ($proposalDocs->isNotEmpty())
-    <section class="card mb-4" aria-labelledby="proposal-docs-title">
-        <div class="card-body">
-            <div class="mb-2">
-                <h2 id="proposal-docs-title" class="h5 mb-1 d-flex align-items-center gap-2">@include('partials.icon', ['name' => 'word', 'size' => 20])Proposal forms and formats</h2>
-                <p class="text-secondary small mb-0">Official JkPA documents in Word format. Fill them in and attach them to your Kertas Kerja.</p>
-            </div>
+    {{-- Collapsed by default so the phase and the form come first (UI pass, 24 Nov 2026). --}}
+    <details class="card mb-4 mpp-collapse">
+        <summary class="card-body py-2">
+            <span class="h6 mb-0 d-flex align-items-center gap-2">@include('partials.icon', ['name' => 'word', 'size' => 20])Forms and guides ({{ $proposalDocs->flatten()->count() }})</span>
+        </summary>
+        <div class="card-body pt-0">
+            <p class="text-secondary small mb-0">Proposal forms and formats: official JkPA documents in Word format. Fill them in and attach them to your Kertas Kerja.</p>
             @foreach (\App\Models\TemplateDocument::PROPOSAL_CATEGORIES as $category)
                 @continue(! $proposalDocs->has($category))
                 <h3 class="h6 text-secondary mt-3 mb-1">{{ \App\Models\TemplateDocument::CATEGORIES[$category] }}</h3>
@@ -24,5 +25,5 @@
                 </ul>
             @endforeach
         </div>
-    </section>
+    </details>
 @endif

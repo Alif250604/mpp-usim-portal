@@ -60,7 +60,7 @@
                                             @csrf
                                             <input type="hidden" name="hidden" value="{{ $doc->isActive() ? 1 : 0 }}">
                                             <button type="submit" class="btn btn-outline-secondary btn-sm w-100"
-                                                    @if ($doc->isActive()) data-confirm="Hide {{ $doc->title }}? Students will no longer see it." @endif>
+                                                    @if ($doc->isActive()) data-confirm="Hide {{ $doc->title }}? Students will no longer see it." data-confirm-title="Hide document" data-confirm-ok="Hide from students" data-confirm-cancel="Keep it visible" @endif>
                                                 {{ $doc->isActive() ? 'Hide from students' : 'Offer to students again' }}
                                             </button>
                                         </form>

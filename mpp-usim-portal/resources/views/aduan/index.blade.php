@@ -27,6 +27,7 @@
                         <th scope="col">Category</th>
                         <th scope="col">Submitted</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Last update</th>
                         <th scope="col"><span class="visually-hidden">Action</span></th>
                     </tr>
                     </thead>
@@ -37,8 +38,9 @@
                             <td data-label="Category">{{ $r->category }}</td>
                             <td data-label="Submitted">{{ $r->created_at->local()->format('j M Y') }}</td>
                             <td data-label="Status">@include('partials.aduan-status', ['status' => $r->status])</td>
+                            <td data-label="Last update">{{ $r->updated_at->local()->format('j M Y') }}</td>
                             <td class="cell-actions text-end">
-                                <a href="{{ route('aduan.show', $r) }}" class="btn btn-outline-primary btn-sm">Open<span class="visually-hidden">: {{ $r->title }}</span></a>
+                                <a href="{{ route('aduan.show', $r) }}" class="btn btn-outline-primary btn-sm">View report<span class="visually-hidden">: {{ $r->title }}</span></a>
                             </td>
                         </tr>
                     @endforeach

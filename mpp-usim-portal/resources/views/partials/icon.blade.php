@@ -13,6 +13,11 @@
     @case('user-check')<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="m15 11 2 2 4-4"/>@break
     @case('bell')<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>@break
     @case('arrow')<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>@break
+    @case('home')<path d="m3 11 9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>@break
+    @case('dashboard')<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>@break
+    @case('send')<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>@break
+    @case('sun')<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/>@break
+    @case('moon')<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>@break
     @case('download')<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>@break
     @case('word')<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m8.5 12 1.2 5 1.3-3.5 1.3 3.5 1.2-5"/>@break
 @endswitch

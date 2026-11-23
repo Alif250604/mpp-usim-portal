@@ -69,7 +69,7 @@
                                         <form method="POST" action="{{ route('admin.announcements.archive', $a) }}">
                                             @csrf
                                             <button type="submit" class="btn btn-outline-danger btn-sm"
-                                                    data-confirm="Archive “{{ $a->title }}”? It will leave the student feed and cannot be re-published."
+                                                    data-confirm="Archive “{{ $a->title }}”? It will leave the student feed and cannot be re-published." data-confirm-title="Archive notice" data-confirm-ok="Archive notice" data-confirm-cancel="Keep it published" data-confirm-danger
                                                     data-loading-text="Archiving…">Archive notice</button>
                                         </form>
                                     @endif

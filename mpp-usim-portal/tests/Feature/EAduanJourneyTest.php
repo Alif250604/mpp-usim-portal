@@ -78,7 +78,7 @@ class EAduanJourneyTest extends TestCase
         $this->assertSame(1, Attachment::where('entity_type', 'e_aduan')->count());
         $this->assertSame(1, UserNotification::where('user_id', $this->admin->user_id)->where('type', 'e_aduan_submitted')->count());
 
-        $this->get(route('aduan.show', $r))->assertOk()->assertSee('Submission recorded.')->assertSee('photo-evidence.pdf');
+        $this->get(route('aduan.show', $r))->assertOk()->assertSee('Status: Open')->assertSee('photo-evidence.pdf');
         $this->get(route('aduan.index'))->assertSee('Broken street light');
 
         $this->actingAs($this->admin)->get(route('admin.aduan.index'))->assertOk()->assertSee('Broken street light')->assertSee($this->student->fullName());

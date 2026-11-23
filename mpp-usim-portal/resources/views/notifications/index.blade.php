@@ -52,8 +52,16 @@
                             </div>
                             <form method="POST" action="{{ route('notifications.open', $n->notification_id) }}">
                                 @csrf
+                                {{-- Says where it leads (UI pass, 24 Nov 2026). --}}
                                 <button type="submit" class="btn btn-sm {{ $n->isUnread() ? 'btn-primary' : 'btn-outline-primary' }}">
-                                    Open<span class="visually-hidden"> notification</span>
+                                    {{ match ($n->data['entity_type'] ?? null) {
+                                        'proposal' => 'View proposal',
+                                        'letterhead_request' => 'View request',
+                                        'e_aduan' => 'View report',
+                                        'volunteer_program' => 'View program',
+                                        'user' => 'View account',
+                                        default => 'View details',
+                                    } }}<span class="visually-hidden">{{ $title ? ': '.$title : '' }}</span>
                                 </button>
                             </form>
                         </div>

@@ -10,28 +10,26 @@
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <h1 class="h3 page-title mb-0">{{ $report->title }}</h1>
-        @include('partials.aduan-status', ['status' => $report->status])
-    </div>
+    <h1 class="h3 page-title mb-3">{{ $report->title }}</h1>
 
+    {{-- The latest outcome leads, with the status said once and when it last changed (UI pass, 24 Nov 2026). --}}
+    @php $updated = $report->updated_at->local()->format('j M Y, g:i A'); @endphp
     @switch($report->status)
         @case(\App\Enums\AduanStatus::Open)
-            <div class="alert alert-secondary"><strong>Submission recorded.</strong> Your report is waiting for an MPP administrator. It is visible only to you and MPP administrators.</div>
+            <div class="alert alert-secondary outcome-alert" role="status"><strong class="d-block">Status: Open · updated {{ $updated }}</strong> Your report is waiting for an MPP administrator. It is visible only to you and MPP administrators.</div>
             @break
         @case(\App\Enums\AduanStatus::InProgress)
-            <div class="alert alert-info"><strong>In progress.</strong> An MPP administrator is handling your report. There is no need to submit it again.</div>
+            <div class="alert alert-info outcome-alert" role="status"><strong class="d-block">Status: In progress · updated {{ $updated }}</strong> An MPP administrator is handling your report. There is no need to submit it again.</div>
             @break
         @case(\App\Enums\AduanStatus::Resolved)
-            <div class="alert alert-success"><strong>Resolved.</strong> The MPP has recorded this report as resolved.</div>
+            <div class="alert alert-success outcome-alert" role="status"><strong class="d-block">Status: Resolved · updated {{ $updated }}</strong> The MPP has recorded this report as resolved.</div>
             @break
         @case(\App\Enums\AduanStatus::Closed)
-            <div class="alert alert-dark"><strong>Closed.</strong> This report has reached its outcome and is now closed.</div>
+            <div class="alert alert-dark outcome-alert" role="status"><strong class="d-block">Status: Closed · updated {{ $updated }}</strong> This report has reached its outcome and is now closed.</div>
             @break
     @endswitch
 
     <div class="max-w-52">
         @include('aduan.partials.details', ['heading' => 'My original report'])
-        <p class="small text-secondary">Last updated {{ $report->updated_at->local()->format('j M Y, g:i A') }}.</p>
     </div>
 @endsection

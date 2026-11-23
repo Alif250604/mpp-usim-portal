@@ -100,12 +100,40 @@ main { flex: 1 0 auto; }
     --bs-btn-active-border-color: var(--mpp-action-hover);
 }
 
-/* A small press, never for people who ask for less motion. */
-.btn { transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .1s ease; }
-.btn:active { transform: translateY(1px); }
+/* Secondary and destructive actions use the same shape and behaviour as primary ones (UI pass, 24 Nov 2026). */
+.btn-outline-secondary {
+    --bs-btn-color: var(--mpp-text);
+    --bs-btn-border-color: var(--mpp-border);
+    --bs-btn-hover-color: var(--mpp-text);
+    --bs-btn-hover-bg: var(--mpp-surface-muted);
+    --bs-btn-hover-border-color: var(--mpp-muted);
+    --bs-btn-active-color: var(--mpp-text);
+    --bs-btn-active-bg: var(--mpp-border);
+    --bs-btn-active-border-color: var(--mpp-muted);
+}
+.btn-danger {
+    --bs-btn-bg: #a4262c; --bs-btn-border-color: #a4262c;
+    --bs-btn-hover-bg: #861d22; --bs-btn-hover-border-color: #861d22;
+    --bs-btn-active-bg: #6f171c; --bs-btn-active-border-color: #6f171c;
+}
+.btn-outline-danger {
+    --bs-btn-color: #a4262c; --bs-btn-border-color: #a4262c;
+    --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #a4262c; --bs-btn-hover-border-color: #a4262c;
+    --bs-btn-active-color: #fff; --bs-btn-active-bg: #861d22; --bs-btn-active-border-color: #861d22;
+}
+[data-bs-theme="dark"] .btn-outline-danger { --bs-btn-color: #f4a3a7; --bs-btn-border-color: #f4a3a7; }
+[data-bs-theme="dark"] .btn-danger { --bs-btn-bg: #c2373e; --bs-btn-border-color: #c2373e; --bs-btn-hover-bg: #d4474e; --bs-btn-hover-border-color: #d4474e; }
+
+/* Hover: a subtle colour change and a 1px lift on devices with a real pointer; press: immediate.
+   transform never moves surrounding content. 150-200 ms; nothing moves for reduced motion. */
+.btn { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease; }
+@media (hover: hover) and (pointer: fine) {
+    .btn:not(:disabled):not(.disabled):not(.btn-link):hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+}
+.btn:not(:disabled):not(.btn-link):active { transform: translateY(0); box-shadow: none; transition-duration: 0s; }
+.btn[aria-busy="true"] { cursor: progress; }
 @media (prefers-reduced-motion: reduce) {
-    .btn { transition: none; }
-    .btn:active { transform: none; }
+    .btn, .btn:hover, .btn:active { transition: none !important; transform: none !important; }
 }
 
 .nav-pills {
@@ -116,7 +144,8 @@ main { flex: 1 0 auto; }
 [data-bs-theme="dark"] .nav-pills { --bs-nav-link-hover-color: #f5cdd8; }
 
 /* Visible keyboard focus everywhere (dark gold: 3:1 or more on white and on the grey page). */
-a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+a:focus-visible, .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus,
+summary:focus-visible, .dropdown-item:focus-visible, .theme-toggle:focus-visible {
     outline: 3px solid var(--mpp-focus);
     outline-offset: 2px;
     box-shadow: none;
@@ -334,3 +363,76 @@ a.cal-tag:hover { color: #fff; filter: brightness(1.15); }
 [data-bs-theme="dark"] .badge.priority-medium { color: var(--st-action-fg); }
 /* Unread count on the menu bar: gold, the portal's "this needs you" colour. */
 .navbar-mpp .nav-count { color: #241a1d; background: var(--mpp-gold); }
+
+/* ===== Shared interaction pass (UI and responsiveness instructions, 24 Nov 2026) ===== */
+
+/* Menu icons beside their labels (desktop and collapsed menu). */
+.navbar-mpp .nav-link .icon { flex: none; opacity: .9; }
+.navbar-mpp .nav-link.active .icon { opacity: 1; }
+
+/* Sun/moon theme toggle in the shared header (beside Menu on narrow screens). */
+.theme-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .45); background: transparent; color: #fff;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.theme-toggle:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .8); }
+.theme-toggle:active { background: rgba(255, 255, 255, .2); }
+.navbar-mpp .theme-toggle:focus-visible { outline-color: var(--mpp-gold); }
+.theme-toggle .icon-moon { display: none; }
+[data-bs-theme="dark"] .theme-toggle .icon-sun { display: none; }
+[data-bs-theme="dark"] .theme-toggle .icon-moon { display: inline; }
+
+/* Toasts for routine success (bottom right; above the footer, below dialogs). */
+.mpp-toasts { position: fixed; right: 1rem; bottom: 1rem; z-index: 1080; display: grid; gap: .5rem; max-width: min(24rem, calc(100vw - 2rem)); }
+.mpp-toast {
+    display: flex; align-items: flex-start; gap: .75rem;
+    background: var(--bs-body-bg); color: var(--mpp-text);
+    border: 1px solid var(--mpp-border); border-left: 4px solid #2e7d4f;
+    border-radius: var(--bs-border-radius); box-shadow: 0 6px 20px rgba(0, 0, 0, .15);
+    padding: .75rem .75rem .75rem 1rem;
+    animation: mpp-toast-in .18s ease-out;
+}
+.mpp-toast.is-hiding { opacity: 0; transform: translateY(6px); transition: opacity .18s ease, transform .18s ease; }
+.mpp-toast .btn-close { flex: none; margin-left: auto; }
+@keyframes mpp-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Branded confirmation dialog (replaces window.confirm). */
+.mpp-dialog .modal-content { border-top: 4px solid var(--mpp-brand); }
+.mpp-dialog .modal-title { color: var(--mpp-heading); }
+.mpp-dialog .modal-footer { gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 575.98px) { .mpp-dialog .modal-footer > .btn { flex: 1 1 100%; } }
+.modal.fade .modal-dialog { transition-duration: .18s; }
+
+/* Collapsible sections (e.g. Forms and guides). */
+details.mpp-collapse > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+details.mpp-collapse > summary::-webkit-details-marker { display: none; }
+details.mpp-collapse > summary::after { content: ""; margin-left: auto; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
+
+/* Touch screens: controls about 44 x 44 px. */
+@media (pointer: coarse) {
+    .btn-sm, .form-select-sm, .form-control-sm { min-height: 44px; }
+    .btn-sm { display: inline-flex; align-items: center; justify-content: center; }
+    .navbar-mpp .nav-link, .dropdown-item, .list-group-item-action, .page-link { min-height: 44px; display: flex; align-items: center; }
+    .form-check-input { width: 1.35em; height: 1.35em; }
+}
+
+/* Everything settles instantly for people who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .mpp-toast, .mpp-toast.is-hiding, .theme-toggle, details.mpp-collapse > summary::after, .modal.fade .modal-dialog { animation: none !important; transition: none !important; }
+}
+
+/* View tabs (volunteer views and other lists) and the registered duty card (UI pass, 24 Nov 2026). */
+.view-tabs { gap: .25rem; padding-bottom: 2px; }
+.view-tabs .nav-link { color: var(--mpp-action-text); border: 1px solid var(--mpp-border); background: transparent; min-height: 40px; display: inline-flex; align-items: center; }
+.view-tabs .nav-link:hover { border-color: var(--mpp-action-text); }
+.view-tabs .nav-link.active { background: var(--mpp-action); border-color: var(--mpp-action); color: #fff; }
+.view-tabs .nav-link.active .badge { background: rgba(255, 255, 255, .9) !important; color: var(--mpp-brand) !important; }
+.duty-card { border-left: 4px solid var(--mpp-gold); }
+.duty-card dt { color: var(--mpp-muted); font-weight: 600; }
+.outcome-alert { border-left-width: 4px; }
+.notice-card:hover { box-shadow: 0 0 0 2px var(--mpp-border), var(--mpp-shadow); }
+.notice-card:focus-within { box-shadow: 0 0 0 3px var(--mpp-focus), var(--mpp-shadow); }
+.notice-card .stretched-link:focus-visible { outline: none; }

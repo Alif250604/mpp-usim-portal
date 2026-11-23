@@ -81,7 +81,7 @@
                         <form method="POST" action="{{ route('owner.users.unlock', $user) }}">
                             @csrf
                             <button type="submit" class="btn btn-primary w-100"
-                                    data-confirm="Unlock the account of {{ $user->fullName() }}? They will sign in with their current password."
+                                    data-confirm="Unlock the account of {{ $user->fullName() }}? They will sign in with their current password." data-confirm-title="Unlock account" data-confirm-ok="Unlock account" data-confirm-cancel="Keep locked"
                                     data-loading-text="Unlocking…">Unlock account</button>
                         </form>
                     </div>
@@ -117,7 +117,7 @@
                                 @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <button type="submit" class="btn btn-primary w-100"
-                                    data-confirm="Change the account status for {{ $user->fullName() }}?"
+                                    data-confirm="Change the account status for {{ $user->fullName() }}?" data-confirm-title="Change account status" data-confirm-ok="Save account status" data-confirm-cancel="Go back"
                                     data-loading-text="Saving…">Save account status</button>
                         </form>
                     @endif
@@ -146,7 +146,7 @@
                             <input type="hidden" name="role" value="{{ $newRole }}">
                             @error('role') <div class="alert alert-danger py-2" role="alert">{{ $message }}</div> @enderror
                             <button type="submit" class="btn btn-outline-primary w-100"
-                                    data-confirm="Change {{ $user->fullName() }} to {{ \App\Models\User::roleLabel($newRole) }}?"
+                                    data-confirm="Change {{ $user->fullName() }} to {{ \App\Models\User::roleLabel($newRole) }}?" data-confirm-title="Change role" data-confirm-ok="Change role" data-confirm-cancel="Keep current role"
                                     data-loading-text="Saving…">Change to {{ \App\Models\User::roleLabel($newRole) }}</button>
                         </form>
                     </div>
@@ -191,7 +191,7 @@
                                 @error('confirm_identity_checked') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                             <button type="submit" class="btn btn-outline-danger w-100"
-                                    data-confirm="Release the matric number and email held by this account? This cannot be undone."
+                                    data-confirm="Release the matric number and email held by this account? This cannot be undone." data-confirm-title="Release matric number and email" data-confirm-ok="Release them" data-confirm-cancel="Keep them" data-confirm-danger
                                     data-loading-text="Releasing…">Release matric number and email</button>
                         </form>
                     </div>

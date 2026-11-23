@@ -125,7 +125,7 @@
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100" data-loading-text="Saving decision…"
-                                    data-confirm="Save this decision? It is recorded permanently and the student is notified.">Submit decision</button>
+                                    data-confirm="Save this decision? It is recorded permanently and the student is notified." data-confirm-title="Submit decision" data-confirm-ok="Submit decision" data-confirm-cancel="Review again">Submit decision</button>
                         </form>
                     @endif
                 </div>

@@ -21,18 +21,20 @@
     @else
         <div class="d-flex flex-column gap-3">
             @foreach ($announcements as $a)
-                <article class="card">
+                {{-- One route to the details: the title link covers the card (UI pass, 24 Nov 2026).
+                     The event date leads; when it was published is secondary. --}}
+                <article class="card module-tile notice-card">
                     <div class="card-body d-flex gap-3 align-items-start">
                         @include('partials.poster', ['attachmentId' => $a->poster_attachment_id, 'alt' => '', 'class' => 'poster-side'])
                         <div class="flex-grow-1 min-w-0">
-                        <h2 class="h5 mb-1"><a href="{{ route('announcements.show', $a) }}" class="text-decoration-none">{{ $a->title }}</a></h2>
+                        <h2 class="h5 mb-1"><a href="{{ route('announcements.show', $a) }}" class="stretched-link text-decoration-none">{{ $a->title }}</a></h2>
+                        @if ($a->event_date)
+                            <div class="mb-1 d-flex align-items-center gap-1 fw-semibold">@include('partials.icon', ['name' => 'calendar', 'size' => 16])Event date: {{ $a->event_date->format('l, j M Y') }}</div>
+                        @endif
                         <div class="small text-secondary mb-2">
-                            Published {{ $a->published_at->local()->format('j M Y, g:i A') }}
+                            Published {{ $a->published_at->local()->format('j M Y') }}
                         </div>
-                        <p class="mb-2 text-pre-line">{{ \Illuminate\Support\Str::limit($a->content, 240) }}</p>
-                        <a href="{{ route('announcements.show', $a) }}" class="btn btn-outline-primary btn-sm">
-                            Open<span class="visually-hidden">: {{ $a->title }}</span>
-                        </a>
+                        <p class="mb-0 text-pre-line">{{ \Illuminate\Support\Str::limit($a->content, 240) }}</p>
                         </div>
                     </div>
                 </article>

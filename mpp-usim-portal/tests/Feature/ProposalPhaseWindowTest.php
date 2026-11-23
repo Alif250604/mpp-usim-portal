@@ -168,7 +168,7 @@ class ProposalPhaseWindowTest extends TestCase
 
         // Open: the page says which phase, and the proposal lands in it.
         $this->at('2026-12-15 10:00');
-        $this->get(route('proposals.index'))->assertSee('Submissions are open.')->assertSee('December: open until 31 Dec 2026')
+        $this->get(route('proposals.index'))->assertSee('Submissions are open for December.')->assertSee('Open until 31 Dec 2026')
             ->assertSee(route('proposals.create'), false);
         $this->get(route('proposals.create'))->assertOk()->assertSee('You are submitting into')->assertSee('December');
         $this->post(route('proposals.store'), $this->form())->assertRedirect()->assertSessionHas('success');

@@ -17,7 +17,7 @@
                                 <span class="text-secondary small">{{ $doc->title }} · .docx · {{ $doc->sizeLabel() }}</span>
                             </span>
                             <a href="{{ route('documents.download', $doc) }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
-                                @include('partials.icon', ['name' => 'download', 'size' => 16])Template<span class="visually-hidden">: {{ $letterTypes[$type] ?? $type }}</span>
+                                @include('partials.icon', ['name' => 'download', 'size' => 16]){{ $type === 'sponsorship' ? 'Download sponsorship template' : 'Download general letter template' }}
                             </a>
                         </li>
                     @endforeach

@@ -9,15 +9,45 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('volunteer.index') }}">Volunteer programs</a></li>
+            <li class="breadcrumb-item"><a href="{{ route('volunteer.index', ['view' => $isRegistered ? 'mine' : 'open']) }}">{{ $isRegistered ? 'My registrations' : 'Volunteer programs' }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($program->title, 60) }}</li>
         </ol>
     </nav>
 
     <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
         <h1 class="h3 page-title mb-0">{{ $program->title }}</h1>
-        @include('partials.program-availability', ['availability' => $availability])
+        @if ($isRegistered)
+            <span class="badge status-badge status-done d-inline-flex align-items-center gap-1">@include('partials.icon', ['name' => 'check', 'size' => 14]){{ $registration->status->value === 'attended' ? 'You attended' : "You're registered" }}</span>
+        @else
+            @include('partials.program-availability', ['availability' => $availability])
+        @endif
     </div>
+
+    @if ($isRegistered)
+        {{-- What a registered volunteer needs first: when, where and what to do (UI pass, 24 Nov 2026). --}}
+        <section class="card duty-card mb-4" aria-labelledby="duty-heading">
+            <div class="card-body">
+                <h2 class="h5 mb-3" id="duty-heading">Your duty</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Date</dt>
+                    <dd class="col-sm-9">{{ $program->event_date->format('l, j M Y') }}</dd>
+                    <dt class="col-sm-3">Venue</dt>
+                    <dd class="col-sm-9">{{ $program->venue }}</dd>
+                    <dt class="col-sm-3">Attendance</dt>
+                    <dd class="col-sm-9 mb-0">
+                        @if ($program->registered_message)
+                            <span class="text-pre-line">{{ $program->registered_message }}</span>
+                        @else
+                            <span class="text-secondary">The MPP has not added instructions yet. You will be notified when they do.</span>
+                        @endif
+                        @if ($program->group_link)
+                            <div class="mt-2"><a href="{{ $program->group_link }}" class="btn btn-success" target="_blank" rel="noopener noreferrer">Join the WhatsApp group<span class="visually-hidden"> (opens WhatsApp)</span></a></div>
+                        @endif
+                    </dd>
+                </dl>
+            </div>
+        </section>
+    @endif
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -53,27 +83,17 @@
                 <div class="card-body">
                     @if ($isRegistered)
                         {{-- VOL-04: the place is recorded; no second Register action. --}}
+                        {{-- The MPP message and group link are in "Your duty" above, shown only to registered volunteers (17 Nov 2026). --}}
                         <div class="alert alert-success mb-3" role="status">
-                            <strong>You are registered.</strong>
+                            <strong>Your place is confirmed.</strong>
                             Registered on {{ $registration->registered_at->local()->format('j M Y, g:i A') }}.
+                            <span class="d-block small mt-1">If the MPP closes registration, places already confirmed stay valid.</span>
                         </div>
-                        @if ($program->hasVolunteerInfo())
-                            {{-- Shown only to registered volunteers (decided by the researcher, 17 Nov 2026). --}}
-                            <div class="border rounded p-3 mb-3">
-                                <h2 class="h6">Message from the MPP</h2>
-                                @if ($program->registered_message)
-                                    <p class="text-pre-line mb-2">{{ $program->registered_message }}</p>
-                                @endif
-                                @if ($program->group_link)
-                                    <a href="{{ $program->group_link }}" class="btn btn-success w-100" target="_blank" rel="noopener noreferrer">Join the WhatsApp group<span class="visually-hidden"> (opens WhatsApp)</span></a>
-                                @endif
-                            </div>
-                        @endif
                         @if ($registration->status === \App\Enums\RegistrationStatus::Registered && $program->status !== \App\Enums\ProgramStatus::Completed && ! $program->eventDateReached())
                             <form method="POST" action="{{ route('volunteer.cancel', $program) }}">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-danger w-100" data-loading-text="Cancelling…"
-                                        data-confirm="Cancel your registration? Your place will be released to other students.">Cancel my registration</button>
+                                        data-confirm="Cancel your registration? Your place will be released to other students." data-confirm-title="Cancel registration" data-confirm-ok="Cancel my registration" data-confirm-cancel="Keep my place" data-confirm-danger>Cancel my registration</button>
                             </form>
                             <p class="small text-secondary mt-2 mb-0">You can cancel until the day before the event.{{ $availability === 'open' ? ' You can register again while registration is open and places remain.' : '' }}</p>
                         @endif
@@ -108,7 +128,7 @@
                                 @case('completed') <strong>This program has been completed.</strong> @break
                             @endswitch
                         </div>
-                        <a href="{{ route('volunteer.index') }}" class="btn btn-outline-primary w-100">View another program</a>
+                        <a href="{{ route('volunteer.index', ['view' => 'open']) }}" class="btn btn-outline-primary w-100">See programs open for registration</a>
                     @endif
                 </div>
             </div>

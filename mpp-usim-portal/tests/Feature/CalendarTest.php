@@ -78,11 +78,11 @@ class CalendarTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())->get(route('calendar.index'))->assertOk()
             ->assertSee('Finished program')->assertSee(route('admin.volunteer.show', $finished), false)
-            ->assertSee('>Calendar</a>', false);
+            ->assertSee('<span>Calendar</span></a>', false);
 
         $this->actingAs(User::factory()->owner()->create())->get(route('calendar.index'))->assertOk()
             ->assertSee('Finished program')->assertDontSee(route('admin.volunteer.show', $finished), false)
-            ->assertSee('Ceramah Perdana')->assertSee('>Calendar</a>', false);
+            ->assertSee('Ceramah Perdana')->assertSee('<span>Calendar</span></a>', false);
     }
 
     public function test_the_mpp_sets_an_event_date_on_an_announcement(): void
@@ -95,7 +95,7 @@ class CalendarTest extends TestCase
         ])->assertSessionHasNoErrors();
         $announcement = Announcement::sole();
         $this->assertSame('2026-12-18', $announcement->event_date->toDateString());
-        $this->get(route('announcements.show', $announcement))->assertSee('Event date: 18 Dec 2026');
+        $this->get(route('announcements.show', $announcement))->assertSee('Event date: Friday, 18 Dec 2026');
 
         $this->post(route('admin.announcements.store'), ['title' => 'T', 'content' => 'C', 'event_date' => '18/12/2026', 'action' => 'publish'])
             ->assertSessionHasErrors('event_date');

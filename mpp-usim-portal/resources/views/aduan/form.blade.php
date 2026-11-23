@@ -78,7 +78,7 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary" data-loading-text="Submitting…">Submit E-Aduan</button>
+            <button type="submit" class="btn btn-primary" data-loading-text="Submitting report…">Submit E-Aduan</button>
             <a href="{{ route('aduan.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>

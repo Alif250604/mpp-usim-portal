@@ -99,7 +99,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     @if ($isDraft)
                         <button type="submit" name="action" value="publish" class="btn btn-primary" data-loading-text="Publishing…"
-                                data-confirm="Publish this announcement to all students now?">Publish announcement</button>
+                                data-confirm="Publish this announcement to all students now?" data-confirm-title="Publish announcement" data-confirm-ok="Publish now" data-confirm-cancel="Keep editing">Publish announcement</button>
                         <button type="submit" name="action" value="draft" class="btn btn-outline-primary" data-loading-text="Saving…">Save draft</button>
                     @else
                         <button type="submit" name="action" value="save" class="btn btn-primary" data-loading-text="Saving…">Save changes</button>

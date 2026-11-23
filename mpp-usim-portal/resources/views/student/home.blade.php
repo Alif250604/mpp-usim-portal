@@ -18,10 +18,16 @@
                 'note' => 'waiting to be processed · '.$lettersIssued.' issued', 'action' => 'Open letterhead', 'route' => 'letterheads.index', 'waiting' => false],
             ['icon' => 'announcement', 'label' => 'Campus announcements', 'value' => $feedCount,
                 'note' => 'current official MPP notices', 'action' => 'View announcements', 'route' => 'announcements.index', 'waiting' => false],
-            ['icon' => 'volunteer', 'label' => 'Volunteer programs', 'value' => $upcomingDuties,
-                'note' => 'upcoming '.($upcomingDuties === 1 ? 'duty' : 'duties').' you registered for', 'action' => 'Browse programs', 'route' => 'volunteer.index', 'waiting' => false],
-            ['icon' => 'aduan', 'label' => 'My E-Aduan', 'value' => $reportsOpen,
-                'note' => 'open or in progress', 'action' => 'Open E-Aduan', 'route' => 'aduan.index', 'waiting' => false],
+            // One upcoming duty: the tile goes straight to it; otherwise to My registrations (UI pass, 24 Nov 2026).
+            ['icon' => 'volunteer', 'label' => 'Volunteer duties', 'value' => $upcomingDuties,
+                'note' => $nextDuty
+                    ? 'Next: '.$nextDuty->title.' · '.$nextDuty->event_date->format('j M Y')
+                    : 'no upcoming duties you registered for',
+                'action' => $upcomingDuties === 1 ? 'Open my duty' : ($upcomingDuties > 1 ? 'View my registrations' : 'Browse open programs'),
+                'href' => $upcomingDuties === 1 ? route('volunteer.show', $nextDuty) : route('volunteer.index', ['view' => $upcomingDuties > 1 ? 'mine' : 'open']),
+                'route' => 'volunteer.index', 'waiting' => false],
+            ['icon' => 'aduan', 'label' => 'Open E-Aduan reports', 'value' => $reportsOpen,
+                'note' => 'open or in progress', 'action' => 'View all my reports', 'route' => 'aduan.index', 'waiting' => false],
         ];
     @endphp
 

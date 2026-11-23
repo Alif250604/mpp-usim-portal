@@ -48,8 +48,6 @@
         </div>
     @endif
 
-    @include('partials.proposal-documents')
-
     <form method="POST" enctype="multipart/form-data" class="card card-body"
           action="{{ $revising ? route('proposals.resubmit', $proposal) : route('proposals.store') }}" novalidate>
         @csrf
@@ -132,10 +130,13 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-primary" data-loading-text="Submitting…">
+            <button type="submit" class="btn btn-primary" data-loading-text="{{ $revising ? 'Resubmitting proposal…' : 'Submitting proposal…' }}">
                 {{ $revising ? 'Resubmit proposal' : 'Submit proposal' }}
             </button>
             <a href="{{ $revising ? route('proposals.show', $proposal) : route('proposals.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>
+
+    {{-- Reference files after the form: phase and required fields come first (UI pass, 24 Nov 2026). --}}
+    <div class="mt-4">@include('partials.proposal-documents')</div>
 @endsection

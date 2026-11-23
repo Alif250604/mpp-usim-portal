@@ -70,6 +70,8 @@ class EAduanService
 
             AuditLogger::log($student, 'e_aduan_submitted', $report, ['to_status' => AduanStatus::Open->value]);
             $this->notifications->notifyActiveAdmins('e_aduan_submitted', $this->ref($report));
+            // Receipt to the student (decision 30, 24 Nov 2026).
+            $this->notifications->notify($student, 'e_aduan_received', $this->ref($report));
 
             return $report;
         }, $student);

@@ -51,6 +51,8 @@ class LetterheadService
 
             AuditLogger::log($student, 'letterhead_requested', $request, ['to_status' => LetterheadStatus::Pending->value]);
             $this->notifications->notifyActiveAdmins('letterhead_requested', $this->ref($request));
+            // Receipt to the student (decision 30, 24 Nov 2026).
+            $this->notifications->notify($student, 'letterhead_received', $this->ref($request));
 
             return $request;
         }, $student);

@@ -157,6 +157,26 @@
                 </div>
             </div>
 
+            {{-- MPP announcement and volunteer e-mails, students only (decision 30, 24 Nov 2026). --}}
+            @if ($user->role === \App\Models\User::ROLE_STUDENT)
+                <div class="card mb-4">
+                    <div class="card-header">E-mail updates</div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('account.email-preference.update') }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="broadcast_emails" value="0">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="broadcast_emails" name="broadcast_emails" value="1" @checked($user->broadcast_emails)>
+                                <label class="form-check-label" for="broadcast_emails">E-mail me the announcements and volunteer programs the MPP sends</label>
+                            </div>
+                            <p class="small text-secondary">E-mails about your own proposals, letterhead requests and E-Aduan reports always come.</p>
+                            <button type="submit" class="btn btn-primary" data-loading-text="Saving…">Save e-mail choice</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             <div class="card">
                 <div class="card-header">Password</div>
                 <div class="card-body">

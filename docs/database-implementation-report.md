@@ -207,7 +207,14 @@ Engine checks inside the tests: the driver is `mariadb`, the session runs in `ST
   - Nothing is deleted: replacing a document marks the old row `replaced` and the new row points back to it; hiding only withdraws it from students. The runtime account gets SELECT, INSERT, UPDATE and no DELETE (`deploy/runtime-grants.sql`).
   - Files are `.docx` only, checked from their contents (`config/portal.php`, `uploads.template_document`). `portal:prune-temporary` now also scans `template_document/` and keeps every file a row references, including replaced and hidden versions.
   - `down()` refuses while the table holds any row.
-  - Tests: `TemplateDocumentsTest` (10 tests). The dev database was backed up first (`mpp-runtime/backups/dev-mpp_usim_portal-before-template-documents-20261123-132555.sql`), then migrated. Staging is not migrated yet.
+  - Tests: `TemplateDocumentsTest` (10 tests). The dev database was backed up first (see below for the 24 Nov change) (`mpp-runtime/backups/dev-mpp_usim_portal-before-template-documents-20261123-132555.sql`), then migrated. Staging is not migrated yet.
+- **24 Nov 2026, MPP e-mails to students decided by the researcher (decision 30):**
+  - Migration `2026_11_24_000100` adds `users.broadcast_emails` (BOOLEAN, default 1): whether a student receives the announcement and volunteer e-mails the MPP sends. `down()` refuses while any account has turned them off.
+  - Migration `2026_11_24_000200` creates `email_broadcasts` (one row per send: `entity_type` announcement or volunteer_program, `entity_id`, `status` scheduled/sending/sent/cancelled, `scheduled_at`, `recipients_total`, `sent_count`, `failed_count`, start/finish/cancel times, `cancel_reason`, `created_by`, `cancelled_by`) and `email_broadcast_recipients` (one row per student taken when the send starts: `status` pending/queued/sent/failed/skipped, `queued_at` for the daily cap, `sent_at`; unique per send and student).
+  - CHECK constraints `ck_broadcasts_counts` and `ck_broadcasts_cancel_pair` (cancelled exactly when `cancelled_at` is set); `SchemaConstraintsTest` now lists 20. The (entity_type, entity_id) item is application-enforced, like attachments.
+  - The runtime account gets SELECT, INSERT, UPDATE on both tables and no DELETE: they are the record of what was sent to whom.
+  - `down()` refuses while either table holds rows.
+  - Tests: `EmailBroadcastTest` (11 tests). The dev database was backed up first (`mpp-runtime/backups/dev-mpp_usim_portal-before-email-broadcasts-*.sql`), then migrated. Staging is not migrated yet.
 
 **Kept from earlier decisions:**
 - Admin sign-up stays as a pending request.

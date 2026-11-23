@@ -52,6 +52,7 @@ class EmailNotificationTest extends TestCase
             'event_date' => now()->addMonth()->toDateString(), 'venue' => 'Hall'];
     }
 
+    /** Every active administrator, plus the submitting student's receipt (decision 30); nobody else. */
     public function test_a_new_proposal_emails_every_active_administrator_and_nobody_else(): void
     {
         Mail::fake();
@@ -62,12 +63,16 @@ class EmailNotificationTest extends TestCase
 
         app(ProposalService::class)->submit($student, $this->proposalData(), $this->pdf());
 
-        Mail::assertSentCount(2);
+        Mail::assertSentCount(3);
         foreach ([$a, $b] as $admin) {
             Mail::assertSent(NotificationMail::class, fn (NotificationMail $m) => $m->hasTo($admin->email)
                 && $m->hasSubject('MPP USIM Portal: Event proposals update'));
         }
-        Mail::assertNotSent(NotificationMail::class, fn (NotificationMail $m) => $m->hasTo($suspended->email) || $m->hasTo($student->email));
+        // The student gets only the receipt, which holds no record content.
+        Mail::assertSent(NotificationMail::class, fn (NotificationMail $m) => $m->hasTo($student->email)
+            && str_contains($m->render(), 'Your event proposal was received and is waiting for review.')
+            && ! str_contains($m->render(), 'Secret Gala Night'));
+        Mail::assertNotSent(NotificationMail::class, fn (NotificationMail $m) => $m->hasTo($suspended->email));
     }
 
     public function test_the_decision_email_tells_the_student_without_revealing_record_content(): void
@@ -106,12 +111,28 @@ class EmailNotificationTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         Mail::assertSent(NotificationMail::class, function (NotificationMail $mail) use ($admin) {
+            if (! $mail->hasTo($admin->email)) {
+                return false; // the student's own receipt (decision 30) is checked below
+            }
             $html = $mail->render();
             $this->assertStringContainsString('A new E-Aduan report was submitted.', $html);
             $this->assertStringNotContainsString('Harassment', $html);
             $this->assertStringNotContainsString('Names and details', $html);
 
-            return $mail->hasTo($admin->email);
+            return true;
+        });
+
+        // The student's receipt holds no complaint text either.
+        Mail::assertSent(NotificationMail::class, function (NotificationMail $mail) use ($admin) {
+            if ($mail->hasTo($admin->email)) {
+                return false;
+            }
+            $html = $mail->render();
+            $this->assertStringContainsString('Your E-Aduan report was received.', $html);
+            $this->assertStringNotContainsString('Harassment', $html);
+            $this->assertStringNotContainsString('Names and details', $html);
+
+            return true;
         });
     }
 
@@ -206,7 +227,8 @@ class EmailNotificationTest extends TestCase
         ])->assertSessionHasNoErrors()->assertRedirect();
 
         $this->assertSame(1, EAduan::count(), 'the report was saved');
-        $this->assertDatabaseCount('notifications', 1);
-        Log::shouldHaveReceived('error')->with('Notification e-mail could not be sent or queued.', Mockery::type('array'))->once();
+        // The administrator's notification and the student's receipt (decision 30): both saved, both e-mails failed and logged.
+        $this->assertDatabaseCount('notifications', 2);
+        Log::shouldHaveReceived('error')->with('Notification e-mail could not be sent or queued.', Mockery::type('array'))->twice();
     }
 }

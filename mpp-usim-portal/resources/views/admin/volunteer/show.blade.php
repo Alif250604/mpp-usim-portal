@@ -132,6 +132,10 @@
                 <div class="card">
                     <div class="card-header">Recruitment</div>
                     <div class="card-body d-grid gap-2">
+                        @if (\App\Models\EmailBroadcast::itemIsSendable($program))
+                            {{-- Decision 30: e-mail this program to students, now or later. --}}
+                            <a href="{{ route('admin.email.create', ['type' => 'volunteer_program', 'id' => $program->program_id]) }}" class="btn btn-outline-primary w-100">E-mail to students</a>
+                        @endif
                         @if ($status === \App\Enums\ProgramStatus::Open)
                             <form method="POST" action="{{ route('admin.volunteer.status', $program) }}">
                                 @csrf

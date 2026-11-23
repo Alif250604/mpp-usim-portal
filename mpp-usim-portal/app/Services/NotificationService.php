@@ -40,6 +40,10 @@ class NotificationService
         'account_verified',       // to the verified user
         'account_reactivated',    // to the user whose suspended account is active again
         'account_role_changed',   // to the user whose role changed
+        // Receipts to the student who submitted (decision 30, 24 Nov 2026).
+        'proposal_received',      // proposal submitted or resubmitted
+        'letterhead_received',    // letterhead request submitted
+        'e_aduan_received',       // E-Aduan report submitted
     ];
 
     private const ALLOWED_DATA_KEYS = ['event', 'entity_type', 'entity_id', 'submission_version', 'status'];

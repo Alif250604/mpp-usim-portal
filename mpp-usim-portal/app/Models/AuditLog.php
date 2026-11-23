@@ -94,6 +94,12 @@ class AuditLog extends Model
             'template_document_replaced' => 'Form or template replaced with a new version',
             'template_document_hidden' => 'Form or template hidden from students',
             'template_document_shown' => 'Form or template offered to students again',
+            'email_broadcast_scheduled' => 'E-mail to students scheduled',
+            'email_broadcast_rescheduled' => 'E-mail to students rescheduled',
+            'email_broadcast_cancelled' => 'E-mail to students cancelled',
+            'email_broadcast_started' => 'E-mail to students started sending',
+            'email_broadcast_finished' => 'E-mail to students finished sending',
+            'broadcast_emails_changed' => 'MPP e-mails turned on or off',
             default => ucfirst(str_replace('_', ' ', $action)),
         };
     }

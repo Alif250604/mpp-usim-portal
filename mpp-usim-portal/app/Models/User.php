@@ -109,6 +109,7 @@ class User extends Authenticatable implements CanResetPassword
             'verified_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'closed_at' => 'datetime',
+            'broadcast_emails' => 'boolean',
         ];
     }
 

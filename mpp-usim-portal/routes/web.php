@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\ProposalPhaseController;
 use App\Http\Controllers\Admin\ProposalReviewController;
 use App\Http\Controllers\Admin\TemplateDocumentController as AdminTemplateDocumentController;
 use App\Http\Controllers\TemplateDocumentDownloadController;
+use App\Http\Controllers\Admin\EmailBroadcastController;
+use App\Http\Controllers\EmailPreferenceController;
 use App\Http\Controllers\Student\EAduanController as StudentEAduanController;
 use App\Http\Controllers\Admin\VolunteerProgramController;
 use App\Http\Controllers\Student\VolunteerController as StudentVolunteerController;
@@ -51,6 +53,12 @@ Route::middleware('guest')->group(function () {
     Route::get('/verify-email/resend', [EmailVerificationController::class, 'resendForm'])->name('verification.resend-form');
 });
 
+// "Stop these e-mails" link in MPP e-mails (decision 30): signed, works without signing in; the page has a button.
+Route::get('/email/stop/{user}', [EmailPreferenceController::class, 'confirm'])
+    ->middleware(['signed', 'throttle:20,1'])->whereNumber('user')->name('email.unsubscribe');
+Route::post('/email/stop/{user}', [EmailPreferenceController::class, 'unsubscribe'])
+    ->middleware(['signed', 'throttle:20,1'])->whereNumber('user')->name('email.unsubscribe.confirm');
+
 // E-mail confirmation link: works signed in or signed out (signature checked in the controller).
 Route::get('/verify-email/{user}/{hash}', [EmailVerificationController::class, 'verify'])
     ->middleware('throttle:10,1')->where('hash', '[0-9a-f]{40}')->name('verification.verify');
@@ -71,6 +79,8 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         ->middleware('throttle:20,1')->name('account.profile.update');
     Route::put('/account/appearance', [AccountSettingsController::class, 'updateAppearance'])
         ->middleware('throttle:20,1')->name('account.appearance.update');
+    Route::put('/account/email-preference', [EmailPreferenceController::class, 'update'])
+        ->middleware(['throttle:20,1', 'role:student'])->name('account.email-preference.update');
     Route::put('/account/password', [AccountSettingsController::class, 'updatePassword'])
         ->middleware('throttle:5,1')->name('account.password.update');
     Route::post('/account/password/forgot', [AccountSettingsController::class, 'forgotPassword'])
@@ -158,6 +168,14 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::get('/admin/aduan', [EAduanReviewController::class, 'index'])->name('admin.aduan.index');
         Route::get('/admin/aduan/{report}', [EAduanReviewController::class, 'show'])->name('admin.aduan.show');
         Route::post('/admin/aduan/{report}/update', [EAduanReviewController::class, 'update'])->name('admin.aduan.update');
+
+        // E-mail an announcement or volunteer program to students, now or later (decision 30, 24 Nov 2026).
+        Route::get('/admin/email', [EmailBroadcastController::class, 'index'])->name('admin.email.index');
+        Route::get('/admin/email/new', [EmailBroadcastController::class, 'create'])->name('admin.email.create');
+        Route::post('/admin/email', [EmailBroadcastController::class, 'store'])->middleware('throttle:20,1')->name('admin.email.store');
+        Route::get('/admin/email/{broadcast}/edit', [EmailBroadcastController::class, 'edit'])->name('admin.email.edit');
+        Route::put('/admin/email/{broadcast}', [EmailBroadcastController::class, 'update'])->middleware('throttle:20,1')->name('admin.email.update');
+        Route::post('/admin/email/{broadcast}/cancel', [EmailBroadcastController::class, 'cancel'])->middleware('throttle:20,1')->name('admin.email.cancel');
 
         // Official forms and templates that students download (decision 29, 23 Nov 2026).
         Route::get('/admin/documents', [AdminTemplateDocumentController::class, 'index'])->name('admin.documents.index');

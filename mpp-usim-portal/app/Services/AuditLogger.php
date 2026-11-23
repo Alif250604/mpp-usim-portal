@@ -35,6 +35,7 @@ class AuditLogger
         Attachment::class => 'attachment',
         \App\Models\ProposalPhase::class => 'proposal_phase',
         \App\Models\TemplateDocument::class => 'template_document',
+        \App\Models\EmailBroadcast::class => 'email_broadcast',
     ];
 
     /** Keys permitted in `details`; anything else is dropped. */
@@ -50,6 +51,8 @@ class AuditLogger
         'phase', 'from_phase', 'to_phase',
         // Template documents (decision 29, 23 Nov 2026): document group and the replaced version's id.
         'category', 'previous_id',
+        // MPP e-mails to students (decision 30, 24 Nov 2026): when, and how many (never addresses).
+        'scheduled_at', 'recipients', 'sent', 'failed',
     ];
 
     /**

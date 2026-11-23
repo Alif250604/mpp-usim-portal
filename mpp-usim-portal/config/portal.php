@@ -100,6 +100,15 @@ return [
     */
     'sign_in_alerts' => (bool) env('PORTAL_SIGN_IN_ALERTS', true),
 
+    /*
+    | E-mails the MPP sends about announcements and volunteer programs (decision 30, 24 Nov 2026).
+    | Gmail allows about 500 e-mails a day for the whole account; the cap leaves room for the
+    | portal's other e-mails. What is over the cap waits until the next day (Malaysia time).
+    */
+    'broadcast' => [
+        'daily_cap' => (int) env('PORTAL_BROADCAST_DAILY_CAP', 400),
+    ],
+
     'quota' => [
         'per_account_kb' => env('PORTAL_UPLOAD_QUOTA_KB', 204800),
         'min_free_disk_kb' => env('PORTAL_MIN_FREE_DISK_KB', 5242880),

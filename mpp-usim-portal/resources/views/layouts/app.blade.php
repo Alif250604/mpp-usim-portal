@@ -32,6 +32,7 @@
                 ['label' => 'Volunteer', 'route' => 'admin.volunteer.index', 'active' => 'admin.volunteer.*'],
                 ['label' => 'E-Aduan', 'route' => 'admin.aduan.index', 'active' => 'admin.aduan.*'],
                 ['label' => 'Announcement', 'route' => 'admin.announcements.index', 'active' => ['admin.announcements.*', 'announcements.*']],
+                ['label' => 'E-mail', 'route' => 'admin.email.index', 'active' => 'admin.email.*'],
                 ['label' => 'Document', 'route' => 'admin.documents.index', 'active' => 'admin.documents.*'],
                 ['label' => 'Audit log', 'route' => 'audit.index', 'active' => 'audit.*'],
             ],

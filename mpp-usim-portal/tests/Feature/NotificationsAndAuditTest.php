@@ -57,13 +57,16 @@ class NotificationsAndAuditTest extends TestCase
             ->assertSee('A decision was recorded on your event proposal: Revision requested.')
             ->assertSee('Program Kerjaya')
             ->assertSee('Unread')
+            ->assertSee('Your event proposal was received and is waiting for review.') // receipt (decision 30)
             ->assertSee('Mark all as read');
-        $this->get(route('student.home'))->assertSee('1<span class="visually-hidden"> unread</span>', false);
+        // Two unread: the receipt and the decision.
+        $this->get(route('student.home'))->assertSee('2<span class="visually-hidden"> unread</span>', false);
 
         // The admin's list holds the admin's own notification, not the student's.
         $this->actingAs($this->admin)->get(route('notifications.index'))
             ->assertSee('A new event proposal was submitted for review.')
-            ->assertDontSee('A decision was recorded on your event proposal');
+            ->assertDontSee('A decision was recorded on your event proposal')
+            ->assertDontSee('Your event proposal was received');
     }
 
     public function test_empty_state(): void

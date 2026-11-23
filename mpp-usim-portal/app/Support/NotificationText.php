@@ -37,6 +37,11 @@ final class NotificationText
             'account_reactivated' => 'Your account is active again. You can sign in to the MPP USIM Portal.',
             'account_role_changed' => 'Your account type was changed to '.(in_array($status, User::ROLES, true) ? User::roleLabel($status) : 'a new role').'. Please sign in again.',
             'account_verified' => 'Your account was verified. Welcome to the MPP USIM Portal.',
+            'proposal_received' => ($data['submission_version'] ?? 1) > 1
+                ? 'Your revised event proposal (version '.$data['submission_version'].') was received and is waiting for review.'
+                : 'Your event proposal was received and is waiting for review.',
+            'letterhead_received' => 'Your letterhead request was received and is waiting to be processed.',
+            'e_aduan_received' => 'Your E-Aduan report was received. The MPP will review it.',
             default => 'You have a new update.',
         };
     }

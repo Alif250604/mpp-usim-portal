@@ -74,6 +74,8 @@ class ProposalService
                 'phase' => $phase->name,
             ]);
             $this->notifications->notifyActiveAdmins('proposal_submitted', $this->ref($proposal));
+            // Receipt to the student (decision 30, 24 Nov 2026).
+            $this->notifications->notify($student, 'proposal_received', $this->ref($proposal) + ['submission_version' => 1]);
 
             return $proposal;
         }, $student);
@@ -286,6 +288,8 @@ class ProposalService
                 'submission_version' => $proposal->submission_version,
             ]);
             $this->notifications->notifyActiveAdmins('proposal_resubmitted', $this->ref($proposal));
+            // Receipt to the student (decision 30, 24 Nov 2026).
+            $this->notifications->notify($student, 'proposal_received', $this->ref($proposal) + ['submission_version' => $proposal->submission_version]);
 
             return $proposal;
         }, $student);

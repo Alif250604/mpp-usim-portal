@@ -61,6 +61,10 @@
                                     @if ($a->status !== \App\Enums\AnnouncementStatus::Archived)
                                         <a href="{{ route('admin.announcements.edit', $a) }}" class="btn btn-outline-primary btn-sm">Edit</a>
                                     @endif
+                                    @if (\App\Models\EmailBroadcast::itemIsSendable($a))
+                                        {{-- Decision 30: e-mail this announcement to students, now or later. --}}
+                                        <a href="{{ route('admin.email.create', ['type' => 'announcement', 'id' => $a->announcement_id]) }}" class="btn btn-outline-primary btn-sm">E-mail to students<span class="visually-hidden">: {{ $a->title }}</span></a>
+                                    @endif
                                     @if ($a->status === \App\Enums\AnnouncementStatus::Published)
                                         <form method="POST" action="{{ route('admin.announcements.archive', $a) }}">
                                             @csrf

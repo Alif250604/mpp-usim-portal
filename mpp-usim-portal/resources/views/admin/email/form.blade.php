@@ -62,17 +62,18 @@
                 </div>
             </fieldset>
 
-            <div class="mb-4">
+            {{-- Shown only when "Schedule" is chosen (js/app.js); without JavaScript it stays visible (UI pass, 24 Nov 2026). --}}
+            <div class="mb-4" data-reveal-when="when" data-reveal-value="later">
                 <label for="send_at" class="form-label">Date and time (Malaysia time)</label>
                 <input type="datetime-local" id="send_at" name="send_at" value="{{ $defaultLater }}" aria-describedby="send-at-help"
                        class="form-control max-w-20 @error('send_at') is-invalid @enderror">
-                <div id="send-at-help" class="form-text">Used only with "Schedule". You can change or cancel a scheduled e-mail until it starts.</div>
+                <div id="send-at-help" class="form-text">You can change or cancel a scheduled e-mail until it starts.</div>
                 @error('send_at') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
             <div class="d-flex flex-wrap gap-2">
                 {{-- Always "Send" (decision 31): it follows the "When" choice — send now, or schedule for the date and time. --}}
-                <button type="submit" class="btn btn-primary" data-loading-text="Sending…">Send</button>
+                <button type="submit" class="btn btn-primary" data-loading-text="Starting to send…" data-loading-later="Scheduling email…">Send</button>
                 <a href="{{ route('admin.email.index') }}" class="btn btn-outline-secondary">Back</a>
             </div>
         </form>

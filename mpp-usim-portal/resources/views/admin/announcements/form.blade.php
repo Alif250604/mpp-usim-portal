@@ -11,7 +11,7 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.announcements.index') }}">Manage announcements</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.announcements.index') }}">Manage announcements</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $editing ? 'Edit' : 'New announcement' }}</li>
         </ol>
     </nav>
@@ -104,7 +104,7 @@
                     @else
                         <button type="submit" name="action" value="save" class="btn btn-primary" data-loading-text="Saving…">Save changes</button>
                     @endif
-                    <a href="{{ route('admin.announcements.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    <a href="{{ \App\Support\QueueReturn::url('admin.announcements.index') }}" class="btn btn-outline-secondary">Cancel</a>
                 </div>
             </form>
         </div>

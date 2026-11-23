@@ -5,15 +5,20 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.letterheads.index') }}">Letterhead requests</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.letterheads.index') }}">Letterhead requests</a></li>
             <li class="breadcrumb-item active" aria-current="page">Request #{{ $letterhead->request_id }}</li>
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">Process letterhead</h1>
-        @include('partials.letterhead-status', ['status' => $letterhead->status])
-    </div>
+    @php $pending = $letterhead->status === \App\Enums\LetterheadStatus::Pending; @endphp
+    @include('partials.detail-head', [
+        'title' => 'Process letterhead',
+        'badges' => ['partials.letterhead-status' => ['status' => $letterhead->status]],
+        'next' => $pending ? 'Issue the letterhead or reject the request' : null,
+        'nextTarget' => $pending ? 'issue-panel' : null,
+        'back' => \App\Support\QueueReturn::url('admin.letterheads.index'),
+        'backLabel' => 'Back to letterhead requests',
+    ])
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -36,7 +41,7 @@
         <div class="col-lg-5">
             @if ($letterhead->status === \App\Enums\LetterheadStatus::Pending)
                 @php $max = round(config('portal.uploads.letterhead_issued.max_kb') / 1024); @endphp
-                <div class="card mb-4">
+                <div class="card mb-4 scroll-target" id="issue-panel">
                     <div class="card-header">Issue letterhead</div>
                     <div class="card-body">
                         <p class="small text-secondary">Prepare the official letter outside the portal, then upload it here as a PDF. The student can download it as soon as it is issued.</p>

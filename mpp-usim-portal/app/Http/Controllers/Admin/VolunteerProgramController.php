@@ -36,6 +36,8 @@ class VolunteerProgramController extends Controller
 
         $tab = $request->validate(['tab' => ['nullable', Rule::in(ProgramStatus::values())]])['tab'] ?? 'open';
 
+        \App\Support\QueueReturn::remember($request, 'admin.volunteer.index');
+
         return view('admin.volunteer.index', [
             'tab' => $tab,
             'counts' => VolunteerProgram::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),

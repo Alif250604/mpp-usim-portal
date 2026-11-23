@@ -42,6 +42,8 @@ class AnnouncementController extends Controller
 
         $counts = Announcement::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
+        \App\Support\QueueReturn::remember($request, 'admin.announcements.index');
+
         return view('admin.announcements.index', [
             'tab' => $tab,
             'counts' => $counts,

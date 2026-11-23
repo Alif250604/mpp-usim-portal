@@ -10,15 +10,23 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.volunteer.index', ['tab' => $status->value]) }}">Volunteer programs</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.volunteer.index', ['tab' => $status->value]) }}">Volunteer programs</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ \Illuminate\Support\Str::limit($program->title, 60) }}</li>
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">{{ $program->title }}</h1>
-        @include('partials.program-availability', ['availability' => $availability])
-    </div>
+    @include('partials.detail-head', [
+        'title' => $program->title,
+        'badges' => ['partials.program-availability' => ['availability' => $availability]],
+        'next' => match (true) {
+            $status === \App\Enums\ProgramStatus::Open => 'Follow registrations; close recruitment when ready',
+            $status === \App\Enums\ProgramStatus::Closed || $program->eventDateReached() => 'Mark the program completed after the event',
+            default => null,
+        },
+        'nextTarget' => $status !== \App\Enums\ProgramStatus::Completed ? 'recruitment-panel' : null,
+        'back' => \App\Support\QueueReturn::url('admin.volunteer.index', ['tab' => $status->value]),
+        'backLabel' => 'Back to volunteer programs',
+    ])
 
     <div class="row g-4">
         <div class="col-xl-9 col-lg-8">
@@ -129,7 +137,7 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card scroll-target" id="recruitment-panel">
                     <div class="card-header">Recruitment</div>
                     <div class="card-body d-grid gap-2">
                         @if (\App\Models\EmailBroadcast::itemIsSendable($program))

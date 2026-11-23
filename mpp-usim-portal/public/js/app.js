@@ -93,7 +93,9 @@
             btn.disabled = true;
             if (btn === submitter && btn.dataset.loadingText) {
                 if (!btn.dataset.originalLabel) { btn.dataset.originalLabel = btn.innerHTML; }
-                btn.textContent = btn.dataset.loadingText;
+                // data-loading-later: the busy text when the form's "when" choice is "later" (e-mail form).
+                var later = btn.dataset.loadingLater && form.querySelector('input[name="when"][value="later"]:checked');
+                btn.textContent = later ? btn.dataset.loadingLater : btn.dataset.loadingText;
                 btn.setAttribute('aria-busy', 'true');
             }
         });

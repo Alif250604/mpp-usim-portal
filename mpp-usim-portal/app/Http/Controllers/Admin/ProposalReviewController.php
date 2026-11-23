@@ -49,6 +49,8 @@ class ProposalReviewController extends Controller
             default => $query->where('status', $filter)->orderByDesc('last_submitted_at'),
         };
 
+        \App\Support\QueueReturn::remember($request, 'admin.proposals.index');
+
         return view('admin.proposals.index', [
             'proposals' => $query->orderBy('proposal_id')->paginate(15)->withQueryString(),
             'filter' => $filter,

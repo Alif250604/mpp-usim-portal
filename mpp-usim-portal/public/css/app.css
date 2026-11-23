@@ -436,3 +436,8 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 .notice-card:hover { box-shadow: 0 0 0 2px var(--mpp-border), var(--mpp-shadow); }
 .notice-card:focus-within { box-shadow: 0 0 0 3px var(--mpp-focus), var(--mpp-shadow); }
 .notice-card .stretched-link:focus-visible { outline: none; }
+
+/* Administrator detail pages: next step and back to the queue (UI pass, 24 Nov 2026). */
+.detail-next { color: var(--mpp-text); }
+.scroll-target { scroll-margin-top: 1rem; }
+.scroll-target:target { box-shadow: 0 0 0 3px var(--mpp-gold), var(--mpp-shadow); }

@@ -75,8 +75,8 @@ class EmailBroadcastController extends Controller
         }
 
         return redirect()->route('admin.email.index')->with('success', $data['when'] === 'now'
-            ? 'E-mail started. It goes out within a minute or two; large sends continue over the next days within the daily limit.'
-            : 'E-mail scheduled for '.$broadcast->scheduled_at->local()->format('j M Y, g:i A').'.');
+            ? 'Sending started. It goes out within a minute or two; large sends continue over the next days within the daily limit.'
+            : 'Email scheduled for '.$broadcast->scheduled_at->local()->format('j M Y, g:i A').'.');
     }
 
     public function edit(EmailBroadcast $broadcast): View|RedirectResponse
@@ -114,8 +114,8 @@ class EmailBroadcastController extends Controller
         }
 
         return redirect()->route('admin.email.index')->with('success', $data['when'] === 'now'
-            ? 'E-mail started. It goes out within a minute or two; large sends continue over the next days within the daily limit.'
-            : 'E-mail time changed to '.$at->copy()->setTimezone(config('app.display_timezone'))->format('j M Y, g:i A').'.');
+            ? 'Sending started. It goes out within a minute or two; large sends continue over the next days within the daily limit.'
+            : 'Email scheduled for '.$at->copy()->setTimezone(config('app.display_timezone'))->format('j M Y, g:i A').'.');
     }
 
     public function cancel(Request $request, EmailBroadcast $broadcast): RedirectResponse

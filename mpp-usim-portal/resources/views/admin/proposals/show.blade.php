@@ -5,15 +5,23 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.proposals.index') }}">Event proposals</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.proposals.index') }}">Event proposals</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ $proposal->title }}</li>
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">{{ $proposal->title }}</h1>
-        @include('partials.proposal-status', ['status' => $proposal->status])
-    </div>
+    @include('partials.detail-head', [
+        'title' => $proposal->title,
+        'badges' => ['partials.proposal-status' => ['status' => $proposal->status]],
+        'next' => match (true) {
+            $proposal->isReviewable() => 'Record a decision',
+            $proposal->status === \App\Enums\ProposalStatus::RevisionRequested => 'Waiting for the student to send a revision',
+            default => null,
+        },
+        'nextTarget' => $proposal->isReviewable() ? 'decision-panel' : null,
+        'back' => \App\Support\QueueReturn::url('admin.proposals.index'),
+        'backLabel' => 'Back to proposals',
+    ])
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -57,7 +65,7 @@
                 </div>
             </div>
 
-            <div class="card mb-4">
+            <div class="card mb-4 scroll-target" id="decision-panel">
                 <div class="card-header">Decision</div>
                 <div class="card-body">
                     @if (! $proposal->isReviewable())

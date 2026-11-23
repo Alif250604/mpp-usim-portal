@@ -37,6 +37,8 @@ class EAduanReviewController extends Controller
 
         $query->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id');
 
+        \App\Support\QueueReturn::remember($request, 'admin.aduan.index');
+
         return view('admin.aduan.index', [
             'tab' => $tab,
             'reports' => $query->paginate(15)->withQueryString(),

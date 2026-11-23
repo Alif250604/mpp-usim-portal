@@ -37,6 +37,8 @@ class LetterheadProcessController extends Controller
             ? $query->orderBy('date_needed')->orderBy('created_at')
             : $query->orderByDesc('updated_at');
 
+        \App\Support\QueueReturn::remember($request, 'admin.letterheads.index');
+
         return view('admin.letterheads.index', [
             'tab' => $tab,
             'requests' => $query->orderBy('request_id')->paginate(15)->withQueryString(),

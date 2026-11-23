@@ -7,7 +7,7 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.volunteer.index') }}">Volunteer programs</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.volunteer.index') }}">Volunteer programs</a></li>
             <li class="breadcrumb-item active" aria-current="page">New program</li>
         </ol>
     </nav>
@@ -69,7 +69,7 @@
 
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-primary" data-loading-text="Creating…">Open registration</button>
-            <a href="{{ route('admin.volunteer.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            <a href="{{ \App\Support\QueueReturn::url('admin.volunteer.index') }}" class="btn btn-outline-secondary">Cancel</a>
         </div>
     </form>
 @endsection

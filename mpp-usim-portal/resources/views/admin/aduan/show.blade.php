@@ -5,16 +5,25 @@
 @section('content')
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('admin.aduan.index') }}">E-Aduan reports</a></li>
+            <li class="breadcrumb-item"><a href="{{ \App\Support\QueueReturn::url('admin.aduan.index') }}">E-Aduan reports</a></li>
             <li class="breadcrumb-item active" aria-current="page">Report #{{ $report->complaint_id }}</li>
         </ol>
     </nav>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <h1 class="h3 page-title mb-0">{{ $report->title }}</h1>
-        @include('partials.aduan-status', ['status' => $report->status])
-        @include('partials.aduan-priority', ['priority' => $report->priority])
-    </div>
+    @php $closed = $report->status === \App\Enums\AduanStatus::Closed; @endphp
+    @include('partials.detail-head', [
+        'title' => $report->title,
+        'badges' => ['partials.aduan-status' => ['status' => $report->status], 'partials.aduan-priority' => ['priority' => $report->priority]],
+        'next' => match ($report->status) {
+            \App\Enums\AduanStatus::Open => 'Start handling the report',
+            \App\Enums\AduanStatus::InProgress => 'Record the outcome',
+            \App\Enums\AduanStatus::Resolved => 'Close the report when nothing more is needed',
+            default => null,
+        },
+        'nextTarget' => $closed ? null : 'status-panel',
+        'back' => \App\Support\QueueReturn::url('admin.aduan.index'),
+        'backLabel' => 'Back to E-Aduan reports',
+    ])
 
     <div class="row g-4">
         <div class="col-lg-7">
@@ -35,7 +44,7 @@
         </div>
 
         <div class="col-lg-5">
-            <div class="card">
+            <div class="card scroll-target" id="status-panel">
                 <div class="card-header">Update status</div>
                 <div class="card-body">
                     @if ($report->status === \App\Enums\AduanStatus::Closed)

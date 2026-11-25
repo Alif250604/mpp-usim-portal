@@ -15,13 +15,14 @@
             @foreach ($tabs as $key => $label)
                 <li class="nav-item">
                     <a class="nav-link {{ $filter === $key ? 'active' : '' }}" @if ($filter === $key) aria-current="page" @endif
-                       href="{{ route('admin.proposals.index', ['status' => $key, 'phase' => $phase]) }}">{{ $label }}</a>
+                       href="{{ route('admin.proposals.index', array_filter(['status' => $key, 'phase' => $phase, 'q' => $search])) }}">{{ $label }}</a>
                 </li>
             @endforeach
         </ul>
 
         <form method="GET" action="{{ route('admin.proposals.index') }}" class="d-flex align-items-center gap-2">
             <input type="hidden" name="status" value="{{ $filter }}">
+            @if ($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
             <label for="phase-filter" class="small fw-semibold text-secondary">Phase</label>
             <select id="phase-filter" name="phase" class="form-select form-select-sm w-auto">
                 <option value="all" @selected($phase === 'all')>All phases</option>
@@ -36,7 +37,12 @@
         @endif
         <a href="{{ route('admin.phases.index') }}" class="btn btn-outline-primary btn-sm text-nowrap">Manage phases</a>
     </div>
-    @if ($proposals->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.proposals.index', 'label' => 'Search event proposals', 'placeholder' => 'Event title, applicant, matric number, phase or venue', 'term' => $search, 'keep' => ['status' => $filter, 'phase' => $phase], 'results' => $proposals])
+
+    @if ($proposals->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.proposals.index', 'term' => $search, 'noun' => 'event proposals', 'keep' => ['status' => $filter, 'phase' => $phase]])
+    @elseif ($proposals->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No proposals here</h2>
             <p class="text-secondary mb-0">{{ $filter === 'open' ? 'There are no proposals waiting for a decision.' : 'No proposals match this filter.' }}</p>

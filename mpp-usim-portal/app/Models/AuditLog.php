@@ -67,6 +67,7 @@ class AuditLog extends Model
             'logout' => 'Signed out',
             'proposal_submitted' => 'Event proposal submitted',
             'proposal_resubmitted' => 'Event proposal resubmitted',
+            'proposal_report_submitted' => 'Post-program report submitted',
             'proposal_review_started' => 'Proposal review started',
             'proposal_approved' => 'Proposal approved',
             'proposal_revision_requested' => 'Proposal revision requested',

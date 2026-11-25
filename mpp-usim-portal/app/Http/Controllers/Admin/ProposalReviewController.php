@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Proposal;
 use App\Models\ProposalPhase;
 use App\Services\ProposalService;
+use App\Support\ListSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,7 @@ class ProposalReviewController extends Controller
         ]);
         $filter = $valid['status'] ?? 'open';
         $phase = $valid['phase'] ?? 'all';
+        $search = ListSearch::term($request);
 
         $query = Proposal::query()->with(['user', 'phase']);
         match ($phase) {
@@ -49,10 +51,17 @@ class ProposalReviewController extends Controller
             default => $query->where('status', $filter)->orderByDesc('last_submitted_at'),
         };
 
+        // Search within the chosen status and phase, before pagination (decision 34).
+        ListSearch::apply($query, $search, [
+            'title', 'category', 'venue', 'user.@name', 'user.matric_no', 'phase.name',
+            ListSearch::labelled('status', ProposalStatus::labels()),
+        ]);
+
         \App\Support\QueueReturn::remember($request, 'admin.proposals.index');
 
         return view('admin.proposals.index', [
-            'proposals' => $query->orderBy('proposal_id')->paginate(15)->withQueryString(),
+            'proposals' => ListSearch::paginate($query->orderBy('proposal_id'), 15),
+            'search' => $search,
             'filter' => $filter,
             'phases' => $phases,
             'phase' => $phase,
@@ -63,7 +72,7 @@ class ProposalReviewController extends Controller
     {
         $this->authorize('review', $proposal);
 
-        $proposal->load(['user', 'phase', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
+        $proposal->load(['user', 'phase', 'reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents', 'report.submitter']);
 
         return view('admin.proposals.show', [
             'proposal' => $proposal,

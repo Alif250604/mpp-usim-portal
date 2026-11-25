@@ -11,7 +11,12 @@
         <a href="{{ route('aduan.create') }}" class="btn btn-primary">Submit E-Aduan</a>
     </div>
 
-    @if ($reports->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'aduan.index', 'label' => 'Search my E-Aduan reports', 'placeholder' => 'Report title, category or status', 'term' => $search, 'keep' => [], 'results' => $reports])
+
+    @if ($reports->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'aduan.index', 'term' => $search, 'noun' => 'E-Aduan reports', 'keep' => []])
+    @elseif ($reports->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No reports yet</h2>
             <p class="text-secondary">Report a problem on campus or share feedback with the MPP.</p>

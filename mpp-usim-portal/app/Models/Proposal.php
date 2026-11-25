@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
@@ -64,6 +65,29 @@ class Proposal extends Model
         return $this->attachments()
             ->where('submission_version', $this->submission_version)
             ->orderBy('attachment_id');
+    }
+
+    /** Post-program report (decision 34); at most one per proposal. */
+    public function report(): HasOne
+    {
+        return $this->hasOne(ProposalReport::class, 'proposal_id', 'proposal_id');
+    }
+
+    /**
+     * The programme has finished: its (single) event date is before today in Malaysia time.
+     * Proposals have no separate end date or completion status, so the day after the event is the first
+     * day a post-program report can be sent.
+     */
+    public function eventHasEnded(): bool
+    {
+        return $this->event_date !== null
+            && $this->event_date->toDateString() < now()->setTimezone(config('app.display_timezone'))->toDateString();
+    }
+
+    /** An approved programme that has taken place: the post-program report is due or sent. */
+    public function reportIsDue(): bool
+    {
+        return $this->status === ProposalStatus::Approved && $this->eventHasEnded();
     }
 
     public function isReviewable(): bool

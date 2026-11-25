@@ -26,7 +26,12 @@
 
     @include('partials.proposal-documents')
 
-    @if ($proposals->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'proposals.index', 'label' => 'Search my event proposals', 'placeholder' => 'Event title, category, venue or status', 'term' => $search, 'keep' => [], 'results' => $proposals])
+
+    @if ($proposals->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'proposals.index', 'term' => $search, 'noun' => 'event proposals', 'keep' => []])
+    @elseif ($proposals->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No proposals yet</h2>
             <p class="text-secondary">When you submit a Kertas Kerja, it will appear here with its current status.</p>

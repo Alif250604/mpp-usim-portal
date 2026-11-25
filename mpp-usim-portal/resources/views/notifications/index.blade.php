@@ -19,7 +19,12 @@
         @endif
     </div>
 
-    @if ($notifications->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'notifications.index', 'label' => 'Search notifications', 'placeholder' => 'Words in the message, or the module (e.g. E-Aduan)', 'term' => $search, 'keep' => [], 'results' => $notifications])
+
+    @if ($notifications->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'notifications.index', 'term' => $search, 'noun' => 'notifications', 'keep' => []])
+    @elseif ($notifications->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">You are up to date</h2>
             <p class="text-secondary mb-0">You have no notifications yet.</p>

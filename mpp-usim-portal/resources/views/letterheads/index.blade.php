@@ -9,12 +9,17 @@
             <p class="text-secondary mb-0">Official MPP letterheads you have requested. Issued letters stay here so you can download them again.</p>
         </div>
         {{-- One Request action: in the header when there is a list, in the empty state otherwise (UI pass, 24 Nov 2026). --}}
-        @if ($requests->isNotEmpty())
+        @if ($requests->isNotEmpty() || $search !== '')
             <a href="{{ route('letterheads.create') }}" class="btn btn-primary">Request letterhead</a>
         @endif
     </div>
 
-    @if ($requests->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'letterheads.index', 'label' => 'Search my letterhead requests', 'placeholder' => 'Purpose, template, status or request number', 'term' => $search, 'keep' => [], 'results' => $requests])
+
+    @if ($requests->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'letterheads.index', 'term' => $search, 'noun' => 'letterhead requests', 'keep' => []])
+    @elseif ($requests->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No requests yet</h2>
             <p class="text-secondary">When you request an official MPP letterhead, it will appear here with its status.</p>

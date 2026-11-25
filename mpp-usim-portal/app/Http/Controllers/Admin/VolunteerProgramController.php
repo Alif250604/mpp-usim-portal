@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ListSearch;
 use App\Enums\ProgramStatus;
 use App\Exceptions\Domain\DomainException;
 use App\Exceptions\Domain\InvalidUploadException;
@@ -36,17 +37,21 @@ class VolunteerProgramController extends Controller
 
         $tab = $request->validate(['tab' => ['nullable', Rule::in(ProgramStatus::values())]])['tab'] ?? 'open';
 
+        $search = ListSearch::term($request);
+        $query = VolunteerProgram::query()
+            ->where('status', $tab)
+            ->withCount('capacityRegistrations')
+            ->orderBy($tab === 'completed' ? 'event_date' : 'deadline', $tab === 'completed' ? 'desc' : 'asc')
+            ->orderBy('program_id');
+        ListSearch::apply($query, $search, ['title', 'venue', 'description']);
+
         \App\Support\QueueReturn::remember($request, 'admin.volunteer.index');
 
         return view('admin.volunteer.index', [
             'tab' => $tab,
             'counts' => VolunteerProgram::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'programs' => VolunteerProgram::query()
-                ->where('status', $tab)
-                ->withCount('capacityRegistrations')
-                ->orderBy($tab === 'completed' ? 'event_date' : 'deadline', $tab === 'completed' ? 'desc' : 'asc')
-                ->orderBy('program_id')
-                ->paginate(15)->withQueryString(),
+            'programs' => ListSearch::paginate($query, 15),
+            'search' => $search,
         ]);
     }
 

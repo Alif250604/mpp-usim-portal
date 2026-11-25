@@ -46,6 +46,43 @@ final class NotificationText
         };
     }
 
+    /**
+     * Searchable wording per notification type (decision 34): the module name and the message as the
+     * list shows it, for every status the message can mention.
+     *
+     * @return array<string, string> type => text
+     */
+    public static function searchLabels(): array
+    {
+        $labels = [];
+        foreach (\App\Services\NotificationService::TYPES as $type) {
+            $texts = [];
+            foreach ([null, ...ProposalStatus::values(), ...AduanStatus::values(), 'issued', 'rejected', ...User::ROLES] as $status) {
+                foreach ([1, 2] as $version) {
+                    $n = new UserNotification;
+                    $n->forceFill(['type' => $type, 'data' => array_filter(['status' => $status, 'submission_version' => $version, 'entity_type' => self::entityFor($type)])]);
+                    $texts[self::message($n)] = true;
+                    $texts[self::module($n)] = true;
+                }
+            }
+            $labels[$type] = implode(' | ', array_keys($texts));
+        }
+
+        return $labels;
+    }
+
+    private static function entityFor(string $type): ?string
+    {
+        return match (true) {
+            str_starts_with($type, 'proposal_') => 'proposal',
+            str_starts_with($type, 'letterhead_') => 'letterhead_request',
+            str_starts_with($type, 'e_aduan_') => 'e_aduan',
+            str_starts_with($type, 'volunteer_') => 'volunteer_program',
+            str_starts_with($type, 'account_') => 'user',
+            default => null,
+        };
+    }
+
     public static function module(UserNotification $n): string
     {
         return match ($n->data['entity_type'] ?? null) {

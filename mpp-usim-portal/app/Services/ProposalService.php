@@ -9,6 +9,7 @@ use App\Exceptions\Domain\NotPermittedException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Models\Proposal;
 use App\Models\ProposalPhase;
+use App\Models\ProposalReport;
 use App\Models\ProposalReview;
 use App\Models\User;
 use App\Services\Concerns\ChecksActor;
@@ -293,6 +294,59 @@ class ProposalService
 
             return $proposal;
         }, $student);
+    }
+
+    /**
+     * Post-program report by the organising student (decision 34, 26 Nov 2026). Checked again here
+     * with the proposal row locked: owner, approved, event date passed, no report yet. A second
+     * request (double click, retry, second tab) waits for the lock and is then refused; the unique
+     * key on proposal_reports.proposal_id refuses it even if this check were bypassed.
+     *
+     * @param array{summary:string,outcomes:string,participants:int|null} $data
+     */
+    public function submitReport(User $student, int $proposalId, array $data): ProposalReport
+    {
+        return DB::transaction(function () use ($student, $proposalId, $data) {
+            $student = $this->requireActive($student, User::ROLE_STUDENT);
+            $proposal = $this->lock($proposalId);
+
+            if ($proposal->user_id !== $student->getKey()) {
+                throw new NotPermittedException;
+            }
+            if ($proposal->status !== ProposalStatus::Approved) {
+                throw new InvalidTransitionException('A post-program report can only be sent for an approved proposal.');
+            }
+            if (! $proposal->eventHasEnded()) {
+                throw new InvalidTransitionException('The post-program report opens the day after the event date ('.$proposal->event_date->format('j M Y').').');
+            }
+            if ($proposal->report()->exists()) {
+                throw new InvalidTransitionException('The post-program report for this proposal has already been submitted.');
+            }
+
+            $report = new ProposalReport;
+            $report->forceFill([
+                'proposal_id' => $proposal->getKey(),
+                'submitted_by' => $student->getKey(),
+                'summary' => trim($data['summary']),
+                'outcomes' => trim($data['outcomes']),
+                'participants' => $data['participants'] ?? null,
+                'submitted_at' => now(),
+            ]);
+
+            try {
+                $report->save();
+            } catch (UniqueConstraintViolationException) {
+                // uq_proposal_reports_proposal: a report already exists for this proposal.
+                throw new InvalidTransitionException('The post-program report for this proposal has already been submitted.');
+            }
+
+            AuditLogger::log($student, 'proposal_report_submitted', $proposal, [
+                'report_id' => $report->getKey(),
+                'submission_version' => $proposal->submission_version,
+            ]);
+
+            return $report;
+        });
     }
 
     private function lock(int $proposalId): Proposal

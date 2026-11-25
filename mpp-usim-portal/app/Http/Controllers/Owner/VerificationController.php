@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Owner;
 
+use App\Support\ListSearch;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AccountService;
@@ -14,12 +15,18 @@ use Illuminate\View\View;
 class VerificationController extends Controller
 {
     /** OWN-02 Pending registrations */
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = ListSearch::term($request);
+        $query = User::where('status', User::STATUS_PENDING)->orderBy('created_at')->orderBy('user_id');
+        ListSearch::apply($query, $search, [
+            '@name', 'email', 'matric_no',
+            ListSearch::labelled('role', array_combine(User::ROLES, array_map([User::class, 'roleLabel'], User::ROLES))),
+        ]);
+
         return view('owner.verifications.index', [
-            'pending' => User::where('status', User::STATUS_PENDING)
-                ->orderBy('created_at')->orderBy('user_id')
-                ->paginate(15),
+            'pending' => ListSearch::paginate($query, 15),
+            'search' => $search,
         ]);
     }
 

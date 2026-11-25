@@ -15,12 +15,17 @@
         @foreach (['draft' => 'Drafts', 'published' => 'Published', 'archived' => 'Archived'] as $key => $label)
             <li class="nav-item">
                 <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                   href="{{ route('admin.announcements.index', ['tab' => $key]) }}">{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
+                   href="{{ route('admin.announcements.index', array_filter(['tab' => $key, 'q' => $search])) }}">{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
             </li>
         @endforeach
     </ul>
 
-    @if ($announcements->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.announcements.index', 'label' => 'Search announcements', 'placeholder' => 'Title, text or author', 'term' => $search, 'keep' => ['tab' => $tab], 'results' => $announcements])
+
+    @if ($announcements->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.announcements.index', 'term' => $search, 'noun' => 'announcements', 'keep' => ['tab' => $tab]])
+    @elseif ($announcements->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No {{ $tab === 'draft' ? 'drafts' : $tab.' announcements' }}</h2>
             <p class="text-secondary mb-0">

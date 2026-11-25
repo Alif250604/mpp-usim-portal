@@ -23,7 +23,12 @@
         </div></div>
     </div>
 
-    @if ($broadcasts->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.email.index', 'label' => 'Search e-mails to students', 'placeholder' => 'Announcement or program title, or who sent it', 'term' => $search, 'keep' => [], 'results' => $broadcasts])
+
+    @if ($broadcasts->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.email.index', 'term' => $search, 'noun' => 'e-mails', 'keep' => []])
+    @elseif ($broadcasts->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No e-mails yet</h2>
             <p class="text-secondary mb-0">E-mails you send or schedule appear here with their progress.</p>

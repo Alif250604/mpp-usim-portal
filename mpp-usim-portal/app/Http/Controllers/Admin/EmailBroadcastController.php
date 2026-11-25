@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ListSearch;
+use App\Models\Announcement;
+use App\Models\VolunteerProgram;
 use App\Exceptions\Domain\InvalidTransitionException;
 use App\Exceptions\Domain\StaleRecordException;
 use App\Http\Controllers\Controller;
@@ -20,12 +23,27 @@ class EmailBroadcastController extends Controller
     {
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = ListSearch::term($request);
+        $query = EmailBroadcast::query()->with('creator')
+            ->orderByRaw("FIELD(status, 'sending', 'scheduled', 'sent', 'cancelled')")
+            ->orderByDesc('scheduled_at')->orderByDesc('broadcast_id');
+        // What the list shows: the item's title and type, and who sent it (decision 34).
+        ListSearch::apply($query, $search, [
+            'creator.@name',
+            ListSearch::labelled('entity_type', EmailBroadcast::ENTITY_TYPES),
+            function ($or, string $like) {
+                $or->orWhere(fn ($q) => $q->where('entity_type', 'announcement')->whereIn('entity_id',
+                    Announcement::query()->select('announcement_id')->whereRaw('LOWER(title) LIKE ?', [$like])))
+                    ->orWhere(fn ($q) => $q->where('entity_type', 'volunteer_program')->whereIn('entity_id',
+                        VolunteerProgram::query()->select('program_id')->whereRaw('LOWER(title) LIKE ?', [$like])));
+            },
+        ]);
+
         return view('admin.email.index', [
-            'broadcasts' => EmailBroadcast::query()->with('creator')
-                ->orderByRaw("FIELD(status, 'sending', 'scheduled', 'sent', 'cancelled')")
-                ->orderByDesc('scheduled_at')->orderByDesc('broadcast_id')->paginate(20),
+            'broadcasts' => ListSearch::paginate($query, 20),
+            'search' => $search,
             'eligible' => BroadcastService::eligibleStudents()->count(),
             'cap' => (int) config('portal.broadcast.daily_cap'),
             'queuedToday' => BroadcastService::queuedToday(),

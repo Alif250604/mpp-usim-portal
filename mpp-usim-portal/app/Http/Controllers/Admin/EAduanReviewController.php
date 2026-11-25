@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ListSearch;
 use App\Enums\AduanPriority;
 use App\Enums\AduanStatus;
 use App\Exceptions\Domain\DomainException;
@@ -35,13 +36,21 @@ class EAduanReviewController extends Controller
             default => $query->where('status', $tab),
         };
 
+        $search = ListSearch::term($request);
+        ListSearch::apply($query, $search, [
+            'title', 'category', 'user.@name', 'user.matric_no',
+            ListSearch::labelled('status', AduanStatus::labels()),
+            ListSearch::labelled('priority', ['high' => 'High', 'medium' => 'Medium', 'low' => 'Low']),
+        ]);
+
         $query->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id');
 
         \App\Support\QueueReturn::remember($request, 'admin.aduan.index');
 
         return view('admin.aduan.index', [
             'tab' => $tab,
-            'reports' => $query->paginate(15)->withQueryString(),
+            'reports' => ListSearch::paginate($query, 15),
+            'search' => $search,
             'counts' => EAduan::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }

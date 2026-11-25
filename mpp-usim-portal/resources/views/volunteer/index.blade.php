@@ -12,13 +12,18 @@
             @foreach ($views as $key => $label)
                 <li class="nav-item">
                     <a class="nav-link text-nowrap {{ $view === $key ? 'active' : '' }}" @if ($view === $key) aria-current="page" @endif
-                       href="{{ route('volunteer.index', ['view' => $key]) }}">{{ $label }}@if ($key === 'mine') <span class="badge rounded-pill text-bg-light ms-1">{{ $myCount }}</span>@endif</a>
+                       href="{{ route('volunteer.index', array_filter(['view' => $key, 'q' => $search])) }}">{{ $label }}@if ($key === 'mine') <span class="badge rounded-pill text-bg-light ms-1">{{ $myCount }}</span>@endif</a>
                 </li>
             @endforeach
         </ul>
     </nav>
 
-    @if ($programs->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'volunteer.index', 'label' => 'Search volunteer programs', 'placeholder' => 'Program title, venue or description', 'term' => $search, 'keep' => ['view' => $view], 'results' => $programs])
+
+    @if ($programs->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'volunteer.index', 'term' => $search, 'noun' => 'volunteer programs', 'keep' => ['view' => $view]])
+    @elseif ($programs->isEmpty())
         <div class="card card-body text-center py-5">
             @if ($view === 'mine')
                 <h2 class="h5">You have not registered for a program yet</h2>

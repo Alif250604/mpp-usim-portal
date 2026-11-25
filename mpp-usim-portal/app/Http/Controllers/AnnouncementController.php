@@ -2,18 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ListSearch;
+use Illuminate\Http\Request;
 use App\Models\Announcement;
 use Illuminate\View\View;
 
 /** Journey 4, reader side: ANN-03 Campus announcements, ANN-04 Announcement details. */
 class AnnouncementController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $this->authorize('viewFeed', Announcement::class);
+        $search = ListSearch::term($request);
+
+        // Only the live feed is searched: drafts, archived and expired notices stay out (decision 34).
+        $query = Announcement::query()->activeFeed();
+        ListSearch::apply($query, $search, ['title', 'content']);
 
         return view('announcements.index', [
-            'announcements' => Announcement::query()->activeFeed()->paginate(10),
+            'announcements' => ListSearch::paginate($query, 10),
+            'search' => $search,
         ]);
     }
 

@@ -74,7 +74,9 @@ class SchemaConstraintsTest extends TestCase
             'ck_aduan_revision',
             'ck_announcements_expiry', 'ck_announcements_publication', 'ck_announcements_revision', 'ck_attachment_file_size', 'ck_attachment_version',
             'ck_broadcasts_cancel_pair', 'ck_broadcasts_counts',
-            'ck_letterhead_issuance', 'ck_programs_deadline', 'ck_programs_slots', 'ck_proposals_budget',
+            'ck_letterhead_issuance', 'ck_programs_deadline', 'ck_programs_slots',
+            'ck_proposal_reports_outcomes', 'ck_proposal_reports_summary', // post-program report (decision 34)
+            'ck_proposals_budget',
             'ck_proposals_submission_times', 'ck_proposals_version', 'ck_reviews_comment', 'ck_reviews_version',
             'ck_template_documents_size', 'ck_template_documents_title',
             'ck_users_student_matric', 'ck_users_verification_pair',

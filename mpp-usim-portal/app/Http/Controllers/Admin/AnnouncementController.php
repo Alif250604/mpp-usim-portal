@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ListSearch;
 use App\Enums\AnnouncementStatus;
 use App\Exceptions\Domain\DomainException;
 use App\Exceptions\Domain\InvalidUploadException;
@@ -41,17 +42,21 @@ class AnnouncementController extends Controller
         $tab = $request->validate(['tab' => ['nullable', Rule::in(AnnouncementStatus::values())]])['tab'] ?? 'published';
 
         $counts = Announcement::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $search = ListSearch::term($request);
+
+        $query = Announcement::with('author')
+            ->where('status', $tab)
+            ->orderByDesc($tab === 'draft' ? 'updated_at' : 'published_at')
+            ->orderByDesc('announcement_id');
+        ListSearch::apply($query, $search, ['title', 'content', 'author.@name']);
 
         \App\Support\QueueReturn::remember($request, 'admin.announcements.index');
 
         return view('admin.announcements.index', [
             'tab' => $tab,
             'counts' => $counts,
-            'announcements' => Announcement::with('author')
-                ->where('status', $tab)
-                ->orderByDesc($tab === 'draft' ? 'updated_at' : 'published_at')
-                ->orderByDesc('announcement_id')
-                ->paginate(15)->withQueryString(),
+            'announcements' => ListSearch::paginate($query, 15),
+            'search' => $search,
         ]);
     }
 

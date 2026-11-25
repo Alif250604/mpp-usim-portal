@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Support\ListSearch;
+use App\Enums\LetterheadStatus;
 use App\Exceptions\Domain\InvalidUploadException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LetterheadRequestForm;
@@ -24,10 +26,18 @@ class LetterheadController extends Controller
     {
         $this->authorize('create', LetterheadRequest::class);
 
+        $search = ListSearch::term($request);
+        $query = $request->user()->letterheadRequests()->orderByDesc('created_at')->orderByDesc('request_id');
+        ListSearch::apply($query, $search, [
+            'purpose',
+            ListSearch::labelled('template_type', config('portal.letterhead_templates')),
+            ListSearch::labelled('status', LetterheadStatus::labels()),
+            ListSearch::reference('request_id'),
+        ]);
+
         return view('letterheads.index', [
-            'requests' => $request->user()->letterheadRequests()
-                ->orderByDesc('created_at')->orderByDesc('request_id')
-                ->paginate(10),
+            'requests' => ListSearch::paginate($query, 10),
+            'search' => $search,
         ]);
     }
 

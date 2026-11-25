@@ -13,7 +13,12 @@
         @endcan
     </div>
 
-    @if ($announcements->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'announcements.index', 'label' => 'Search announcements', 'placeholder' => 'Title or text of the notice', 'term' => $search, 'keep' => [], 'results' => $announcements])
+
+    @if ($announcements->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'announcements.index', 'term' => $search, 'noun' => 'announcements', 'keep' => []])
+    @elseif ($announcements->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No announcements right now</h2>
             <p class="text-secondary mb-0">New MPP notices will appear here. Check back later.</p>

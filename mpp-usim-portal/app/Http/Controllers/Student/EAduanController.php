@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Support\ListSearch;
+use App\Enums\AduanStatus;
 use App\Exceptions\Domain\InvalidUploadException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EAduanRequest;
@@ -24,10 +26,13 @@ class EAduanController extends Controller
     {
         $this->authorize('create', EAduan::class);
 
+        $search = ListSearch::term($request);
+        $query = $request->user()->eAduanReports()->orderByDesc('created_at')->orderByDesc('complaint_id');
+        ListSearch::apply($query, $search, ['title', 'category', ListSearch::labelled('status', AduanStatus::labels())]);
+
         return view('aduan.index', [
-            'reports' => $request->user()->eAduanReports()
-                ->orderByDesc('created_at')->orderByDesc('complaint_id')
-                ->paginate(10),
+            'reports' => ListSearch::paginate($query, 10),
+            'search' => $search,
         ]);
     }
 

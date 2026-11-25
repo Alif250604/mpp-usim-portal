@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ListSearch;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\RecordLinks;
@@ -38,16 +39,23 @@ class AuditLogController extends Controller
             'area' => ['nullable', 'string', 'in:'.implode(',', array_keys(self::AREAS))],
         ]);
 
-        $logs = AuditLog::with('user')
+        $search = ListSearch::term($request);
+        $query = AuditLog::with('user')
             ->when($filters['action'] ?? null, fn ($q, $a) => $q->where('action_performed', $a))
             ->when($filters['area'] ?? null, fn ($q, $a) => $q->where('target_entity', $a))
-            ->orderByDesc('timestamp')->orderByDesc('log_id')
-            ->paginate(20)
-            ->withQueryString();
+            ->orderByDesc('timestamp')->orderByDesc('log_id');
+        // The words the list shows: action, user responsible, target area and number (decision 34).
+        ListSearch::apply($query, $search, [
+            'user.@name', 'user.email', 'user.matric_no',
+            ListSearch::labelled('action_performed', $actions->mapWithKeys(fn ($a) => [$a => AuditLog::actionLabel($a)])->all()),
+            ListSearch::labelled('target_entity', self::AREAS),
+            ListSearch::reference('target_id'),
+        ]);
+        $logs = ListSearch::paginate($query, 20);
 
         \App\Support\QueueReturn::remember($request, 'audit.index');
 
-        return view('audit.index', ['logs' => $logs, 'actions' => $actions, 'filters' => $filters, 'areas' => self::AREAS]);
+        return view('audit.index', ['logs' => $logs, 'actions' => $actions, 'filters' => $filters, 'areas' => self::AREAS, 'search' => $search]);
     }
 
     public function show(Request $request, AuditLog $log): View

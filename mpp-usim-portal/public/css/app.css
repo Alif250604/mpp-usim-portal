@@ -472,3 +472,16 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
    Capped at 768 px wide (about 320 px tall) and centred, so the dashboard starts in the first screen (26 Nov 2026). */
 .mpp-banner { display: block; width: 100%; max-width: 768px; height: auto; margin: 0 auto 1.5rem; border-radius: var(--bs-border-radius-lg, .5rem); box-shadow: var(--mpp-shadow); }
 @media print { .mpp-banner { display: none; } }
+
+/* Decision 34: search bar, pager and post-program report. */
+.list-search .input-group { max-width: 40rem; }
+.list-pager .pagination {
+    row-gap: .25rem;
+    --bs-pagination-color: var(--mpp-action-text);
+    --bs-pagination-hover-color: var(--mpp-action-text);
+    --bs-pagination-focus-color: var(--mpp-action-text);
+    --bs-pagination-active-bg: var(--mpp-action);
+    --bs-pagination-active-border-color: var(--mpp-action);
+    --bs-pagination-active-color: #fff;
+}
+.report-participants { max-width: 12rem; }

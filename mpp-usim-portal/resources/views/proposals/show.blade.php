@@ -56,6 +56,8 @@
             @break
     @endswitch
 
+    @include('proposals.partials.report', ['canSubmitReport' => auth()->user()->can('submitReport', $proposal)])
+
     <div class="row g-4">
         <div class="col-lg-7">@include('proposals.partials.details')</div>
         <div class="col-lg-5">@include('proposals.partials.history')</div>

@@ -39,6 +39,7 @@
                 </div>
             </div>
             @include('proposals.partials.details')
+            @include('proposals.partials.report', ['canSubmitReport' => false])
         </div>
 
         <div class="col-lg-5">

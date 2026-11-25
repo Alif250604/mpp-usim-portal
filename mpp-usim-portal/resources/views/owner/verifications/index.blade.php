@@ -6,7 +6,12 @@
     <h1 class="h3 page-title mb-1 d-flex align-items-center gap-2"><span class="page-icon">@include('partials.icon', ['name' => 'user-check', 'size' => 22])</span>Verify new users</h1>
     <p class="text-secondary mb-4">Registrations awaiting verification, oldest first. Review each one before approving or rejecting it.</p>
 
-    @if ($pending->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'owner.verifications.index', 'label' => 'Search pending registrations', 'placeholder' => 'Name, matric number or email', 'term' => $search, 'keep' => [], 'results' => $pending])
+
+    @if ($pending->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'owner.verifications.index', 'term' => $search, 'noun' => 'pending registrations', 'keep' => []])
+    @elseif ($pending->isEmpty())
         <div class="card">
             <div class="card-body text-center py-5">
                 <h2 class="h5">No pending registrations</h2>

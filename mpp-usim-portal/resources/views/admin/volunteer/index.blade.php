@@ -15,12 +15,17 @@
         @foreach (['open' => 'Open', 'closed' => 'Closed', 'completed' => 'Completed'] as $key => $label)
             <li class="nav-item">
                 <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                   href="{{ route('admin.volunteer.index', ['tab' => $key]) }}">{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
+                   href="{{ route('admin.volunteer.index', array_filter(['tab' => $key, 'q' => $search])) }}">{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
             </li>
         @endforeach
     </ul>
 
-    @if ($programs->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.volunteer.index', 'label' => 'Search volunteer programs', 'placeholder' => 'Program title, venue or description', 'term' => $search, 'keep' => ['tab' => $tab], 'results' => $programs])
+
+    @if ($programs->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.volunteer.index', 'term' => $search, 'noun' => 'volunteer programs', 'keep' => ['tab' => $tab]])
+    @elseif ($programs->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No {{ $tab }} programs</h2>
             <p class="text-secondary mb-0"><a href="{{ route('admin.volunteer.create') }}">Create a volunteer program</a> to start recruiting.</p>

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ListSearch;
+use App\Support\NotificationText;
 use App\Models\UserNotification;
 use App\Services\NotificationService;
 use App\Support\RecordLinks;
@@ -24,15 +26,21 @@ class NotificationController extends Controller
     {
         $user = $request->user();
 
-        $notifications = UserNotification::query()
+        $search = ListSearch::term($request);
+        $query = UserNotification::query()
             ->where('user_id', $user->getKey())
             ->orderByDesc('created_at')
-            ->orderByDesc('notification_id')
-            ->paginate(20);
+            ->orderByDesc('notification_id');
+        // Own notifications only. Message and module are fixed wording per type (decision 34).
+        ListSearch::apply($query, $search, [
+            ListSearch::labelled('type', NotificationText::searchLabels()),
+        ]);
+        $notifications = ListSearch::paginate($query, 20);
 
         return view('notifications.index', [
             'notifications' => $notifications,
             'unread' => $this->notifications->unreadCount($user),
+            'search' => $search,
         ]);
     }
 

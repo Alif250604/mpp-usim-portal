@@ -14,6 +14,17 @@ trait EnumHelpers
         return array_map(fn (self $case) => $case->value, self::cases());
     }
 
+    /** @return array<string, string> value => label, as the interface shows it (list search, decision 34). */
+    public static function labels(): array
+    {
+        $labels = [];
+        foreach (self::cases() as $case) {
+            $labels[$case->value] = $case->label();
+        }
+
+        return $labels;
+    }
+
     public function label(): string
     {
         return ucfirst(str_replace('_', ' ', $this->value));

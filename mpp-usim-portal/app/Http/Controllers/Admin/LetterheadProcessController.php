@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\ListSearch;
 use App\Enums\LetterheadStatus;
 use App\Exceptions\Domain\DomainException;
 use App\Exceptions\Domain\InvalidUploadException;
@@ -32,6 +33,14 @@ class LetterheadProcessController extends Controller
         if ($tab !== 'all') {
             $query->where('status', $tab);
         }
+        $search = ListSearch::term($request);
+        ListSearch::apply($query, $search, [
+            'purpose', 'user.@name', 'user.matric_no',
+            ListSearch::labelled('template_type', config('portal.letterhead_templates')),
+            ListSearch::labelled('status', LetterheadStatus::labels()),
+            ListSearch::reference('request_id'),
+        ]);
+
         // Pending: the most urgent "date needed" first; otherwise newest first.
         $tab === 'pending'
             ? $query->orderBy('date_needed')->orderBy('created_at')
@@ -41,7 +50,8 @@ class LetterheadProcessController extends Controller
 
         return view('admin.letterheads.index', [
             'tab' => $tab,
-            'requests' => $query->orderBy('request_id')->paginate(15)->withQueryString(),
+            'requests' => ListSearch::paginate($query->orderBy('request_id'), 15),
+            'search' => $search,
             'counts' => LetterheadRequest::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
         ]);
     }

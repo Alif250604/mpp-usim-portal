@@ -16,12 +16,17 @@
         @foreach (['pending' => 'Pending', 'issued' => 'Issued', 'rejected' => 'Rejected', 'all' => 'All'] as $key => $label)
             <li class="nav-item">
                 <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                   href="{{ route('admin.letterheads.index', ['tab' => $key]) }}">{{ $label }}@if ($key !== 'all') ({{ $counts[$key] ?? 0 }})@endif</a>
+                   href="{{ route('admin.letterheads.index', array_filter(['tab' => $key, 'q' => $search])) }}">{{ $label }}@if ($key !== 'all') ({{ $counts[$key] ?? 0 }})@endif</a>
             </li>
         @endforeach
     </ul>
 
-    @if ($requests->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.letterheads.index', 'label' => 'Search letterhead requests', 'placeholder' => 'Student, matric number, template, purpose or request number', 'term' => $search, 'keep' => ['tab' => $tab], 'results' => $requests])
+
+    @if ($requests->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.letterheads.index', 'term' => $search, 'noun' => 'letterhead requests', 'keep' => ['tab' => $tab]])
+    @elseif ($requests->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No requests here</h2>
             <p class="text-secondary mb-0">{{ $tab === 'pending' ? 'There are no letterhead requests waiting to be processed.' : 'No requests match this filter.' }}</p>

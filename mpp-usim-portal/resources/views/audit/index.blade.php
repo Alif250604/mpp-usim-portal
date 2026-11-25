@@ -27,17 +27,23 @@
                 </select>
             </div>
             <div class="col-md-3 d-flex gap-2">
+                @if ($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
                 <button type="submit" class="btn btn-primary flex-fill">Filter</button>
                 <a href="{{ route('audit.index') }}" class="btn btn-outline-secondary flex-fill">Clear</a>
             </div>
         </div>
     </form>
 
-    @if (($filters['area'] ?? null) || ($filters['action'] ?? null))
+    @if ($search === '' && (($filters['area'] ?? null) || ($filters['action'] ?? null)))
         <p class="small mb-2" role="status">{{ $logs->total() }} {{ $logs->total() === 1 ? 'entry matches' : 'entries match' }} these filters.</p>
     @endif
 
-    @if ($logs->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'audit.index', 'label' => 'Search the audit log', 'placeholder' => 'Action, user, area or record number', 'term' => $search, 'keep' => ['area' => $filters['area'] ?? null, 'action' => $filters['action'] ?? null], 'results' => $logs])
+
+    @if ($logs->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'audit.index', 'term' => $search, 'noun' => 'audit log entries', 'keep' => ['area' => $filters['area'] ?? null, 'action' => $filters['action'] ?? null]])
+    @elseif ($logs->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No entries</h2>
             <p class="text-secondary mb-0">No recorded actions match this filter.</p>

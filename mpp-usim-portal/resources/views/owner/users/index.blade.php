@@ -9,12 +9,12 @@
         <p class="small mb-2" role="status">{{ $users->total() }} {{ $users->total() === 1 ? 'account matches' : 'accounts match' }} these filters.</p>
     @endif
 
-    <form method="GET" action="{{ route('owner.users.index') }}" class="card card-body mb-3" role="search">
+    <form method="GET" action="{{ route('owner.users.index') }}" class="card card-body mb-3" role="search" aria-label="Search users">
         <div class="row g-2 align-items-end">
             <div class="col-md-5">
-                <label for="q" class="form-label">Search</label>
+                <label for="q" class="form-label">Search users</label>
                 <input type="search" id="q" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control"
-                       placeholder="Name, email or matric number" maxlength="100">
+                       placeholder="Name, email or matric number" maxlength="{{ \App\Support\ListSearch::MAX }}">
             </div>
             <div class="col-6 col-md-2">
                 <label for="role" class="form-label">Role</label>
@@ -41,10 +41,12 @@
         </div>
     </form>
 
-    @if ($users->isEmpty())
+    @if ($users->isEmpty() && ($filters['q'] ?? '') !== '')
+        @include('partials.search-empty', ['route' => 'owner.users.index', 'term' => $filters['q'], 'noun' => 'accounts', 'keep' => ['role' => $filters['role'] ?? null, 'status' => $filters['status'] ?? null]])
+    @elseif ($users->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No accounts found</h2>
-            <p class="text-secondary mb-0">Try a different search or clear the filters.</p>
+            <p class="text-secondary mb-0">Try a different filter, or <a href="{{ route('owner.users.index') }}">clear the filters</a>.</p>
         </div>
     @else
         <div class="card">

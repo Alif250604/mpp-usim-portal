@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Support\ListSearch;
 use App\Enums\ProgramStatus;
 use App\Exceptions\Domain\AlreadyRegisteredException;
 use App\Exceptions\Domain\DomainException;
@@ -55,7 +56,9 @@ class VolunteerController extends Controller
             $query->orderByRaw("FIELD(status, 'open', 'closed', 'completed')")->orderBy('event_date');
         }
 
-        $programs = $query->orderBy('program_id')->paginate(12)->withQueryString();
+        $search = ListSearch::term($request);
+        ListSearch::apply($query, $search, ['title', 'venue', 'description']);
+        $programs = ListSearch::paginate($query->orderBy('program_id'), 12);
 
         return view('volunteer.index', [
             'programs' => $programs,
@@ -63,6 +66,7 @@ class VolunteerController extends Controller
             'view' => $view,
             'views' => self::VIEWS,
             'myCount' => $taking->count(),
+            'search' => $search,
         ]);
     }
 

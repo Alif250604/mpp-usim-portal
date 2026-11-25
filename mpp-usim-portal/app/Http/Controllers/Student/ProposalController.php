@@ -11,6 +11,7 @@ use App\Http\Requests\ProposalFormRequest;
 use App\Models\Proposal;
 use App\Models\ProposalPhase;
 use App\Services\ProposalService;
+use App\Support\ListSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -27,13 +28,18 @@ class ProposalController extends Controller
     public function index(Request $request): View
     {
         $this->authorize('create', Proposal::class);
+        $search = ListSearch::term($request);
+
+        // Own records only; the search narrows them before pagination (decision 34).
+        $query = $request->user()->proposals()
+            ->orderByDesc('last_submitted_at')->orderByDesc('proposal_id');
+        ListSearch::apply($query, $search, ['title', 'category', 'venue', ListSearch::labelled('status', ProposalStatus::labels())]);
 
         return view('proposals.index', [
             'phase' => ProposalPhase::current(),
             'closedMessage' => ProposalPhase::closedMessage(),
-            'proposals' => $request->user()->proposals()
-                ->orderByDesc('last_submitted_at')->orderByDesc('proposal_id')
-                ->paginate(10),
+            'proposals' => ListSearch::paginate($query, 10),
+            'search' => $search,
         ]);
     }
 
@@ -110,9 +116,39 @@ class ProposalController extends Controller
             ->with('success', 'Your revised proposal was resubmitted and is Pending review again.');
     }
 
+    /** Post-program report (decision 34). The form is on the proposal page; checks repeat in the service. */
+    public function submitReport(Request $request, Proposal $proposal): RedirectResponse
+    {
+        $this->authorize('view', $proposal);
+
+        if ($proposal->report()->exists()) {
+            return redirect()->route('proposals.show', $proposal)
+                ->with('warning', 'The post-program report for this proposal has already been submitted. It is shown below.');
+        }
+        $this->authorize('submitReport', $proposal);
+
+        $data = $request->validate([
+            'summary' => ['required', 'string', 'max:5000'],
+            'outcomes' => ['required', 'string', 'max:5000'],
+            'participants' => ['nullable', 'integer', 'min:0', 'max:100000'],
+        ], [
+            'summary.required' => 'Describe what took place in the programme.',
+            'outcomes.required' => 'Describe the outcomes of the programme.',
+        ]);
+
+        try {
+            $this->proposals->submitReport($request->user(), $proposal->getKey(), $data);
+        } catch (DomainException $e) {
+            return redirect()->route('proposals.show', $proposal)->with('warning', $e->getMessage());
+        }
+
+        return redirect()->route('proposals.show', $proposal)
+            ->with('success', 'Your post-program report was submitted. MPP administrators can now read it on this proposal.');
+    }
+
     private function detail(Proposal $proposal): array
     {
-        $proposal->load(['reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents']);
+        $proposal->load(['reviews' => fn ($q) => $q->orderByDesc('submission_version'), 'reviews.reviewer', 'reviews.documents', 'report.submitter']);
 
         return [
             'proposal' => $proposal,

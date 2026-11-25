@@ -21,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+        // One pager for every list: at most 10 numbered pages that slide with the current page (decision 34).
+        Paginator::defaultView('partials.pagination');
 
         // Verify the real database server (version + CHECK enforcement) before the first
         // migration of any migrate/rollback run, so an unsupported server fails before any

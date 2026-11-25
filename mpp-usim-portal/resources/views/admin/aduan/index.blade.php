@@ -15,12 +15,17 @@
         @foreach ($tabs as $key => $label)
             <li class="nav-item">
                 <a class="nav-link {{ $tab === $key ? 'active' : '' }}" @if ($tab === $key) aria-current="page" @endif
-                   href="{{ route('admin.aduan.index', ['tab' => $key]) }}">{{ $label }}</a>
+                   href="{{ route('admin.aduan.index', array_filter(['tab' => $key, 'q' => $search])) }}">{{ $label }}</a>
             </li>
         @endforeach
     </ul>
 
-    @if ($reports->isEmpty())
+    {{-- Search bar (decision 34): searches every page of this list, keeps its filters, starts again on page 1. --}}
+    @include('partials.list-search', ['route' => 'admin.aduan.index', 'label' => 'Search E-Aduan reports', 'placeholder' => 'Report title, category, student or priority', 'term' => $search, 'keep' => ['tab' => $tab], 'results' => $reports])
+
+    @if ($reports->isEmpty() && $search !== '')
+        @include('partials.search-empty', ['route' => 'admin.aduan.index', 'term' => $search, 'noun' => 'E-Aduan reports', 'keep' => ['tab' => $tab]])
+    @elseif ($reports->isEmpty())
         <div class="card card-body text-center py-5">
             <h2 class="h5">No reports here</h2>
             <p class="text-secondary mb-0">{{ $tab === 'active' ? 'There are no reports waiting to be handled.' : 'No reports match this filter.' }}</p>

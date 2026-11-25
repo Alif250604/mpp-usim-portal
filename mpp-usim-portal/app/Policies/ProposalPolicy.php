@@ -25,6 +25,18 @@ class ProposalPolicy
         return $user->isActiveAdmin();
     }
 
+    /**
+     * Post-program report (decision 34): only the organising student, once the approved programme has
+     * finished, and only once. MPP administrators read it on their proposal page but do not write it.
+     */
+    public function submitReport(User $user, Proposal $proposal): bool
+    {
+        return $user->isActiveStudent()
+            && $proposal->user_id === $user->getKey()
+            && $proposal->reportIsDue()
+            && ! $proposal->report()->exists();
+    }
+
     public function resubmit(User $user, Proposal $proposal): bool
     {
         return $user->isActiveStudent()

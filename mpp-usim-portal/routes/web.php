@@ -102,6 +102,9 @@ Route::middleware(['auth', 'active', 'verified.email', 'profile.complete'])->gro
         Route::get('/proposals/{proposal}/revise', [StudentProposalController::class, 'edit'])->name('proposals.edit');
         Route::post('/proposals/{proposal}/resubmit', [StudentProposalController::class, 'resubmit'])
             ->middleware('throttle:20,1')->name('proposals.resubmit');
+        // Post-program report after the approved programme (decision 34, 26 Nov 2026).
+        Route::post('/proposals/{proposal}/report', [StudentProposalController::class, 'submitReport'])
+            ->middleware('throttle:20,1')->name('proposals.report.store');
 
         // Journey 3: LTR-01, 02, 03, 05, 06
         Route::get('/letterheads', [StudentLetterheadController::class, 'index'])->name('letterheads.index');

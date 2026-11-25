@@ -43,8 +43,8 @@ class AnnouncementJourneyTest extends TestCase
         $this->actingAs($this->student)->get(route('announcements.index'))
             ->assertOk()
             ->assertSeeInOrder(['Pendaftaran Kursus Kepimpinan', 'Older notice']);
-        // Decision 31: the dashboard no longer lists announcements; the Announcement page (above) does.
-        $this->get(route('student.home'))->assertOk()->assertDontSee('Pendaftaran Kursus Kepimpinan');
+        // Decision 35: the newest notices are back on the student home, newest first.
+        $this->get(route('student.home'))->assertOk()->assertSeeInOrder(['Latest announcements', 'Pendaftaran Kursus Kepimpinan', 'Older notice']);
     }
 
     public function test_ann04_details_show_full_content(): void

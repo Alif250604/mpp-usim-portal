@@ -29,13 +29,16 @@ class UiCleanupTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
-    /** 1. No "Latest announcements" panel on the dashboards; the Announcement pages still work. */
-    public function test_dashboards_have_no_latest_announcements_panel(): void
+    /**
+     * 1. Decision 31 removed the "Latest announcements" panel; decision 35 (26 Nov 2026) brought it back to the
+     * student home at the researcher's request. The administrator dashboard still has none.
+     */
+    public function test_latest_announcements_panel_is_on_the_student_home_only(): void
     {
         $a = Announcement::factory()->published()->create(['published_by' => $this->admin->user_id, 'title' => 'Majlis Ilmu Bulanan']);
 
         $this->actingAs($this->student)->get(route('student.home'))->assertOk()
-            ->assertDontSee('Latest announcements')->assertDontSee('Majlis Ilmu Bulanan')->assertDontSee('View all announcements');
+            ->assertSee('Latest announcements')->assertSee('Majlis Ilmu Bulanan')->assertSee(route('announcements.show', $a), false);
         $this->get(route('announcements.index'))->assertOk()->assertSee('Majlis Ilmu Bulanan');
         $this->get(route('announcements.show', $a))->assertOk();
 

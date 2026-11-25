@@ -7,7 +7,15 @@
             @if ($tile['value'] !== null)
                 <div class="stat-value">{{ $tile['value'] }}</div>
             @endif
-            <div class="small text-secondary mb-3 flex-grow-1">{{ $tile['note'] }}</div>
+            <div class="small text-secondary {{ empty($tile['chips']) ? 'mb-3 flex-grow-1' : 'mb-2' }}">{{ $tile['note'] }}</div>
+            @if (! empty($tile['chips']))
+                {{-- Live status chips (decision 35): words and colour together. --}}
+                <div class="d-flex flex-wrap gap-1 mb-3 flex-grow-1 align-content-start tile-chips">
+                    @foreach ($tile['chips'] as $c)
+                        <span class="badge status-badge {{ $c['class'] }}">{{ $c['text'] }}</span>
+                    @endforeach
+                </div>
+            @endif
             <div>
                 <a href="{{ $tile['href'] ?? route($tile['route']) }}" class="btn {{ $tile['waiting'] ? 'btn-primary' : 'btn-outline-primary' }} btn-sm stretched-link">{{ $tile['action'] }}</a>
             </div>

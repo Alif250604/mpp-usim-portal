@@ -36,4 +36,74 @@
             @include('partials.dash-tile', ['tile' => $tile + ['waiting' => $tile['queue'] && $tile['value'] > 0]])
         @endforeach
     </div>
+
+    {{-- Decision 35 (26 Nov 2026): what to open first in each queue, and the week's events. --}}
+    @php
+        $urgentDays = $urgentLetter?->date_needed
+            ? (int) \Carbon\CarbonImmutable::parse($today)->diffInDays(\Carbon\CarbonImmutable::parse($urgentLetter->date_needed->toDateString()), false)
+            : null;
+        $items = array_filter([
+            $oldestProposal ? [
+                'icon' => 'proposal', 'label' => 'Oldest proposal waiting',
+                'title' => $oldestProposal->title, 'url' => route('admin.proposals.show', $oldestProposal),
+                'meta' => $oldestProposal->user->fullName().' · submitted '.$oldestProposal->last_submitted_at->local()->format('j M Y'),
+                'badge' => $oldestProposal->status === \App\Enums\ProposalStatus::UnderReview ? ['Under review', 'status-progress'] : ['Pending', 'status-action'],
+            ] : null,
+            $urgentLetter ? [
+                'icon' => 'letterhead', 'label' => 'Most urgent letterhead request',
+                'title' => 'Request from '.$urgentLetter->user->fullName(), 'url' => route('admin.letterheads.show', $urgentLetter),
+                'meta' => $urgentLetter->date_needed ? 'Needed by '.$urgentLetter->date_needed->format('j M Y') : 'No date needed given',
+                'badge' => $urgentDays !== null && $urgentDays < 0 ? ['Overdue', 'status-action'] : ($urgentDays !== null && $urgentDays <= 3 ? ['Due soon', 'status-action'] : null),
+            ] : null,
+            $urgentReport ? [
+                'icon' => 'aduan', 'label' => 'E-Aduan to handle first',
+                'title' => \Illuminate\Support\Str::limit($urgentReport->title, 60), 'url' => route('admin.aduan.show', $urgentReport),
+                'meta' => $urgentReport->user->fullName().' · submitted '.$urgentReport->created_at->local()->format('j M Y'),
+                'priority' => $urgentReport->priority,
+            ] : null,
+        ]);
+    @endphp
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <section class="card dash-panel" aria-labelledby="waiting-title">
+                <div class="card-header"><h2 class="h6 mb-0" id="waiting-title">Waiting for you</h2></div>
+                <div class="card-body">
+                    @if ($items === [])
+                        <div class="panel-empty text-center py-4"><p class="text-secondary mb-0">Nothing is waiting. New proposals, requests and reports will appear here.</p></div>
+                    @else
+                        <ul class="list-unstyled mb-0 event-list">
+                            @foreach ($items as $item)
+                                <li class="event-row is-link">
+                                    <div class="event-icon" aria-hidden="true">@include('partials.icon', ['name' => $item['icon'], 'size' => 20])</div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <span class="d-block small text-secondary">{{ $item['label'] }}</span>
+                                        <a href="{{ $item['url'] }}" class="event-title stretched-link">{{ $item['title'] }}</a>
+                                        <span class="d-block small text-secondary">{{ $item['meta'] }}</span>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        @isset($item['priority'])
+                                            @include('partials.aduan-priority', ['priority' => $item['priority']])
+                                        @elseif (! empty($item['badge']))
+                                            <span class="badge status-badge {{ $item['badge'][1] }}">{{ $item['badge'][0] }}</span>
+                                        @endisset
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="card dash-panel" aria-labelledby="week-title">
+                <div class="card-header d-flex justify-content-between align-items-center gap-2">
+                    <h2 class="h6 mb-0 d-flex align-items-center gap-2" id="week-title">@include('partials.icon', ['name' => 'calendar', 'size' => 18])Events this week</h2>
+                    <a href="{{ route('calendar.index') }}" class="small fw-semibold">See all<span class="visually-hidden"> in the calendar</span></a>
+                </div>
+                <div class="card-body">
+                    @include('partials.event-list', ['events' => $weekEvents, 'empty' => 'No events in the next seven days.', 'emptyLink' => ['Open the calendar', route('calendar.index')]])
+                </div>
+            </section>
+        </div>
+    </div>
 @endsection

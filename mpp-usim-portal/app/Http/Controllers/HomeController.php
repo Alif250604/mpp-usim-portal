@@ -7,8 +7,10 @@ use App\Models\AuditLog;
 use App\Models\EAduan;
 use App\Models\LetterheadRequest;
 use App\Models\Proposal;
+use App\Models\ProposalPhase;
 use App\Models\User;
 use App\Models\VolunteerProgram;
+use App\Support\CalendarEntries;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -35,7 +37,25 @@ class HomeController extends Controller
         $proposalCounts = $student->proposals()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
 
+        // Approved programmes that have taken place and still need their post-program report (decision 34).
+        $reportsDue = $student->proposals()->where('status', 'approved')->whereDate('event_date', '<', $today)
+            ->whereDoesntHave('report')->orderBy('event_date')->get(['proposal_id', 'title', 'event_date']);
+        $letterCounts = $student->letterheadRequests()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $aduanCounts = $student->eAduanReports()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+
         return view('student.home', [
+            // Interactive home (decision 35, 26 Nov 2026): greeting, to-do list, events, notices and quick links.
+            'unread' => $student->portalNotifications()->whereNull('read_at')->count(),
+            'reportsDue' => $reportsDue,
+            'revisionProposal' => ($proposalCounts['revision_requested'] ?? 0) === 1
+                ? $student->proposals()->where('status', 'revision_requested')->first(['proposal_id', 'title']) : null,
+            'proposalCounts' => $proposalCounts,
+            'letterCounts' => $letterCounts,
+            'aduanCounts' => $aduanCounts,
+            'upcoming' => CalendarEntries::upcoming($student, 5, 60),
+            // Latest notices (back on the home page, decision 35 changes decision 31 (1)).
+            'latestNotices' => Announcement::query()->activeFeed()->limit(3)->get(),
+            'phase' => ProposalPhase::current(),
             'submitted' => (int) $proposalCounts->sum(),
             'needsAction' => (int) ($proposalCounts['revision_requested'] ?? 0),
             'lettersWaiting' => $student->letterheadRequests()->where('status', 'pending')->count(),
@@ -53,9 +73,20 @@ class HomeController extends Controller
     }
 
     /** MPP Administrator dashboard: the queues and what is waiting. The view only draws (22 Nov 2026). */
-    public function admin(): View
+    public function admin(Request $request): View
     {
+        $tz = config('app.display_timezone');
+
         return view('admin.dashboard', [
+            // "Waiting for you" (decision 35): the item that has waited longest or is most urgent in each queue.
+            'oldestProposal' => Proposal::with('user')->whereIn('status', ['pending', 'under_review'])
+                ->orderBy('last_submitted_at')->orderBy('proposal_id')->first(),
+            'urgentLetter' => LetterheadRequest::with('user')->where('status', 'pending')
+                ->orderByRaw('date_needed IS NULL')->orderBy('date_needed')->orderBy('created_at')->orderBy('request_id')->first(),
+            'urgentReport' => EAduan::with('user')->whereIn('status', ['open', 'in_progress'])
+                ->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id')->first(),
+            'weekEvents' => CalendarEntries::upcoming($request->user(), 6, 7),
+            'today' => now()->setTimezone($tz)->toDateString(),
             'awaiting' => Proposal::whereIn('status', ['pending', 'under_review'])->count(),
             'activeReports' => EAduan::whereIn('status', ['open', 'in_progress'])->count(),
             'openPrograms' => VolunteerProgram::where('status', 'open')->count(),

@@ -485,3 +485,28 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
     --bs-pagination-active-color: #fff;
 }
 .report-participants { max-width: 12rem; }
+
+/* Interactive dashboards (decision 35, 26 Nov 2026): event and notice rows, the to-do card and quick links.
+   Each row is one link (stretched); hover and keyboard focus show the same gold ring as the dashboard cards. */
+.dash-panel .card-header { background: transparent; }
+.event-list, .notice-list { display: flex; flex-direction: column; gap: .5rem; }
+.event-row, .notice-row { position: relative; display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem; border: 1px solid var(--mpp-border); border-radius: var(--bs-border-radius); transition: box-shadow .15s ease, border-color .15s ease; }
+.notice-row { display: block; }
+.event-row.is-link:hover, .notice-row.is-link:hover { border-color: var(--mpp-gold); box-shadow: 0 0 0 1px var(--mpp-gold); }
+.event-row.is-link:focus-within, .notice-row.is-link:focus-within { box-shadow: 0 0 0 3px var(--mpp-focus); }
+.event-row .stretched-link:focus-visible, .notice-row .stretched-link:focus-visible { outline: none; }
+.event-title { font-weight: 600; color: var(--mpp-heading); text-decoration: none; overflow-wrap: anywhere; }
+.event-row.is-link:hover .event-title, .notice-row.is-link:hover .event-title { text-decoration: underline; }
+.event-date { flex: 0 0 auto; width: 3rem; text-align: center; border-radius: var(--bs-border-radius); background: var(--mpp-unread-bg); border: 1px solid var(--mpp-border); padding: .2rem 0; line-height: 1.1; }
+.event-day { display: block; font-size: 1.15rem; font-weight: 700; color: var(--mpp-heading); }
+.event-month { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--mpp-muted); }
+.event-icon { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--mpp-unread-bg); color: var(--mpp-heading); }
+.notice-excerpt { color: var(--mpp-text); margin-top: .15rem; }
+.panel-empty { border: 1px dashed var(--mpp-border); border-radius: var(--bs-border-radius); }
+.home-todo { border-left: 4px solid var(--mpp-gold); background: var(--mpp-unread-bg); }
+.todo-list li + li { margin-top: .35rem; }
+.todo-list a { font-weight: 600; }
+.tile-chips .badge { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+    .event-row, .notice-row { transition: none; }
+}

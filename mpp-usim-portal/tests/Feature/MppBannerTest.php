@@ -23,7 +23,8 @@ class MppBannerTest extends TestCase
     public function test_each_role_sees_the_banner_on_its_main_page_above_the_title(): void
     {
         $pages = [
-            'student.home' => [User::factory()->create(), 'Home</h1>'],
+            // Decision 35: the student home greets by name.
+            'student.home' => [User::factory()->create(['first_name' => 'Siti', 'last_name' => 'Aminah']), 'Selamat datang, Siti Aminah</h1>'],
             'admin.dashboard' => [User::factory()->admin()->create(), 'MPP Administrator dashboard</h1>'],
             'owner.dashboard' => [User::factory()->owner()->create(), 'System Owner dashboard</h1>'],
         ];

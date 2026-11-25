@@ -443,14 +443,23 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 .scroll-target:target { box-shadow: 0 0 0 3px var(--mpp-gold), var(--mpp-shadow); }
 .verify-callout { border-left: 4px solid var(--mpp-gold); background: var(--mpp-unread-bg); }
 
-/* Menu bar width (UI pass, 24 Nov 2026): slightly tighter items, and on the MPP Administrator bar the name
-   beside the avatar and the "MPP USIM Portal" wordmark show only from 1,800 px (the name is also in the account menu). */
+/* Menu bar width (UI pass, 24 Nov 2026): slightly tighter items. On the MPP Administrator bar between 1,400 and
+   1,799 px the "MPP USIM Portal" wordmark is hidden and the account button shows the full name without the role line. */
 @media (min-width: 1200px) {
     .navbar-mpp .navbar-nav .nav-link { padding-left: .45rem; padding-right: .45rem; gap: .35rem !important; }
 }
 @media (min-width: 1400px) and (max-width: 1799.98px) {
     .navbar-compact-chip .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .navbar-compact-chip .user-chip .user-chip-text { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+    /* The full name stays beside the avatar (26 Nov 2026); the role line moves to the account menu only,
+       and a long name wraps onto two lines instead of widening the bar. */
+    .navbar-compact-chip .user-chip { white-space: normal; flex-shrink: 0; }
+    .navbar-compact-chip .user-chip .user-chip-text { width: max-content; max-width: 8.5rem; overflow-wrap: break-word; line-height: 1.15; }
+    .navbar-compact-chip .user-chip .user-chip-text .small { display: none !important; }
+    .navbar-compact-chip .navbar-nav .nav-link { padding-left: .3rem; padding-right: .3rem; }
+}
+/* Tightest admin widths: slightly smaller menu text so the name fits beside the menu (26 Nov 2026). */
+@media (min-width: 1400px) and (max-width: 1599.98px) {
+    .navbar-compact-chip .navbar-nav .nav-link { font-size: .8125rem; padding-left: .2rem; padding-right: .2rem; gap: .25rem !important; }
 }
 /* Very narrow phones (under 360 px): the menu button keeps its icon; "Menu" stays for screen readers, so the
    bar stays one row next to the logo and theme toggle. */
@@ -459,6 +468,7 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 }
 
 /* MPP banner on each role's main page, above the title and inside the content column (decision 33, 26 Nov 2026).
-   The same image at every width; width and height in the markup reserve its space while it loads. */
-.mpp-banner { display: block; width: 100%; height: auto; border-radius: var(--bs-border-radius-lg, .5rem); margin-bottom: 1.5rem; box-shadow: var(--mpp-shadow); }
+   The same image at every width; width and height in the markup reserve its space while it loads.
+   Capped at 768 px wide (about 320 px tall) and centred, so the dashboard starts in the first screen (26 Nov 2026). */
+.mpp-banner { display: block; width: 100%; max-width: 768px; height: auto; margin: 0 auto 1.5rem; border-radius: var(--bs-border-radius-lg, .5rem); box-shadow: var(--mpp-shadow); }
 @media print { .mpp-banner { display: none; } }

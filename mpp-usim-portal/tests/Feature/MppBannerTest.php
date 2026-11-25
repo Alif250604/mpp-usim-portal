@@ -11,7 +11,7 @@ class MppBannerTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const FILE = 'images/mpp-banner-2025-2026.webp';
+    private const FILE = 'images/mpp-banner-2025-2026-wide.webp';
 
     private const ALT = 'Majlis Perwakilan Pelajar, Universiti Sains Islam Malaysia, Sesi 2025/2026: the MPP committee';
 

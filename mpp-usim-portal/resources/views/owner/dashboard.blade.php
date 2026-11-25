@@ -3,6 +3,7 @@
 @section('title', 'Owner dashboard')
 
 @section('content')
+    @include('partials.mpp-banner')
     <h1 class="h3 page-title mb-1">System Owner dashboard</h1>
     <p class="text-secondary mb-4">Account governance: verify registrations, manage account access and review the audit log.</p>
 

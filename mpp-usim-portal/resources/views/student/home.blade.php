@@ -4,6 +4,7 @@
 
 @section('content')
     {{-- Named for the page, not a greeting (22 Nov 2026). A signed-in student is always active, so no status badge. --}}
+    @include('partials.mpp-banner')
     <h1 class="h3 page-title mb-1">Home</h1>
     <p class="text-secondary mb-4">{{ auth()->user()->fullName() }} · only your own submissions and requests are shown here.</p>
 

@@ -14,6 +14,7 @@
             : 'Waiting for you: '.\Illuminate\Support\Arr::join($waiting, ', ', ' and ').'.';
     @endphp
 
+    @include('partials.mpp-banner')
     <h1 class="h3 page-title mb-1">MPP Administrator dashboard</h1>
     <p class="text-secondary mb-4">{{ $waitingText }}</p>
 

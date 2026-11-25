@@ -457,3 +457,8 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 @media (max-width: 359.98px) {
     .navbar-mpp .toggler-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* MPP banner on each role's main page, above the title and inside the content column (decision 33, 26 Nov 2026).
+   The same image at every width; width and height in the markup reserve its space while it loads. */
+.mpp-banner { display: block; width: 100%; height: auto; border-radius: var(--bs-border-radius-lg, .5rem); margin-bottom: 1.5rem; box-shadow: var(--mpp-shadow); }
+@media print { .mpp-banner { display: none; } }

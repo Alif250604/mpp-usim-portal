@@ -20,20 +20,21 @@ class MppBannerTest extends TestCase
         $this->assertFileExists(public_path(self::FILE));
     }
 
-    public function test_each_role_sees_the_banner_on_its_main_page_above_the_title(): void
+    /** Decision 36: the banner sits beside the heading (after it in the page), before the first panel. */
+    public function test_each_role_sees_the_banner_beside_the_title_before_the_first_panel(): void
     {
         $pages = [
             // Decision 35: the student home greets by name.
-            'student.home' => [User::factory()->create(['first_name' => 'Siti', 'last_name' => 'Aminah']), 'Selamat datang, Siti Aminah</h1>'],
-            'admin.dashboard' => [User::factory()->admin()->create(), 'MPP Administrator dashboard</h1>'],
-            'owner.dashboard' => [User::factory()->owner()->create(), 'System Owner dashboard</h1>'],
+            'student.home' => [User::factory()->create(['first_name' => 'Siti', 'last_name' => 'Aminah']), 'Selamat datang, Siti Aminah</h1>', 'id="todo-title"'],
+            'admin.dashboard' => [User::factory()->admin()->create(), 'MPP Administrator dashboard</h1>', 'id="queue-title"'],
+            'owner.dashboard' => [User::factory()->owner()->create(), 'System Owner dashboard</h1>', 'Account overview'],
         ];
 
-        foreach ($pages as $route => [$user, $title]) {
+        foreach ($pages as $route => [$user, $title, $firstPanel]) {
             $this->actingAs($user)->get(route($route))->assertOk()
                 ->assertSee(self::FILE, false)
                 ->assertSee(self::ALT)
-                ->assertSeeInOrder(['class="mpp-banner"', $title], false);
+                ->assertSeeInOrder([$title, 'class="mpp-banner"', $firstPanel], false);
         }
     }
 

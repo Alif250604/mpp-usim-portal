@@ -16,7 +16,8 @@ use Illuminate\Support\Collection;
  * programs plus their own registrations).
  *
  * Each entry: type (announcement|volunteer), date (Y-m-d), title, url (null for the System Owner's
- * programs), mine (true for a program the student is registered for or attended).
+ * programs), venue (programs only; announcements have none), mine (true for a program the student is
+ * registered for or attended).
  */
 final class CalendarEntries
 {
@@ -54,6 +55,7 @@ final class CalendarEntries
                 'date' => $a->event_date->toDateString(),
                 'title' => $a->title,
                 'url' => route('announcements.show', $a),
+                'venue' => null,
                 'mine' => false,
             ]);
     }
@@ -79,6 +81,7 @@ final class CalendarEntries
                 User::ROLE_ADMIN => route('admin.volunteer.show', $p),
                 default => null,
             },
+            'venue' => $p->venue,
             'mine' => $taking->contains($p->program_id),
         ]);
     }

@@ -3,9 +3,7 @@
 @section('title', 'Owner dashboard')
 
 @section('content')
-    @include('partials.mpp-banner')
-    <h1 class="h3 page-title mb-1">System Owner dashboard</h1>
-    <p class="text-secondary mb-4">Account governance: verify registrations, manage account access and review the audit log.</p>
+    @include('partials.dash-hero', ['title' => 'System Owner dashboard', 'lead' => 'Account governance: verify registrations, manage account access and review the audit log.'])
 
     {{-- Verification comes first when anyone is waiting (UI pass, 24 Nov 2026). --}}
     @if ($pendingCount > 0)
@@ -31,26 +29,53 @@
         $students = $active('student');
         $admins = $active('admin');
 
-        // The same cards as the student home and the MPP dashboard (22 Nov 2026): the number leads; a gold edge marks waiting work.
+        // Decision 36 (26 Nov 2026): four account metrics, the only records the System Owner governs. Each opens the
+        // owner list with exactly the filter the number counts, so the list's total matches the number.
         $tiles = [
             ['icon' => 'user-check', 'label' => 'Pending registrations', 'value' => $pendingCount, 'note' => 'waiting for your decision',
                 'action' => 'Verify new users', 'route' => 'owner.verifications.index', 'waiting' => $pendingCount > 0],
-            ['icon' => 'users', 'label' => 'Active accounts', 'value' => $students + $admins,
-                'note' => $students.' '.($students === 1 ? 'student' : 'students').' · '.$admins.' MPP '.($admins === 1 ? 'administrator' : 'administrators'),
-                'action' => 'Manage users', 'route' => 'owner.users.index', 'waiting' => false],
-            ['icon' => 'audit', 'label' => 'Audit log', 'value' => null, 'note' => 'Every account decision, with who made it and when',
-                'action' => 'View audit log', 'route' => 'audit.index', 'waiting' => false],
+            ['icon' => 'users', 'label' => 'Active students', 'value' => $students, 'note' => 'student accounts that can sign in',
+                'action' => 'View active students', 'route' => 'owner.users.index', 'href' => route('owner.users.index', ['role' => 'student', 'status' => 'active']), 'waiting' => false],
+            ['icon' => 'dashboard', 'label' => 'Active MPP administrators', 'value' => $admins, 'note' => 'administrator accounts that can sign in',
+                'action' => 'View administrators', 'route' => 'owner.users.index', 'href' => route('owner.users.index', ['role' => 'admin', 'status' => 'active']), 'waiting' => false],
+            ['icon' => 'audit', 'label' => 'Suspended accounts', 'value' => $suspendedCount, 'note' => 'cannot sign in until reactivated',
+                'action' => 'View suspended accounts', 'route' => 'owner.users.index', 'href' => route('owner.users.index', ['status' => 'suspended']), 'waiting' => false],
         ];
     @endphp
 
-    <div class="row g-3 mb-4">
+    <h2 class="h5 mb-3">Account overview</h2>
+    <div class="row g-3 mb-4 owner-metrics">
         @foreach ($tiles as $tile)
-            @include('partials.dash-tile', ['tile' => $tile])
+            @include('partials.dash-tile', ['tile' => $tile, 'cols' => 'col-sm-6 col-xl-3'])
         @endforeach
     </div>
 
-    <div class="card">
-        <div class="card-header">Recent account activity</div>
+    {{-- The records behind the main metric, in the verification list's order (oldest first). --}}
+    <section class="card dash-panel mb-4" aria-labelledby="pending-title">
+        @include('partials.panel-head', ['id' => 'pending-title', 'title' => 'Registrations waiting longest', 'icon' => 'user-check',
+            'all' => $pendingCount > 0 ? ['All '.$pendingCount.' pending', route('owner.verifications.index'), 'registrations'] : null])
+        <div class="card-body">
+            @if ($pendingList->isEmpty())
+                @include('partials.panel-empty', ['compact' => true, 'text' => 'No registrations awaiting your decision.', 'link' => ['Manage users', route('owner.users.index')]])
+            @else
+                <ul class="list-unstyled mb-0 action-list">
+                    @foreach ($pendingList as $u)
+                        @include('partials.action-row', ['row' => [
+                            'icon' => 'user-check', 'type' => \App\Models\User::roleLabel($u->role).' registration · '.$u->loginIdentifier(),
+                            'title' => $u->fullName(), 'url' => route('owner.verifications.show', $u),
+                            'meta' => 'Registered '.$u->created_at->local()->format('j M Y, g:i A').' ('.$u->created_at->diffForHumans().')'
+                                .($u->email_verified_at ? '' : ' · e-mail not yet confirmed'),
+                            'badge' => ['Pending', 'status-action'],
+                            'action' => ['Review registration', route('owner.verifications.show', $u)],
+                        ]])
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </section>
+
+    <section class="card dash-panel" aria-labelledby="activity-title">
+        @include('partials.panel-head', ['id' => 'activity-title', 'title' => 'Recent account activity', 'icon' => 'audit', 'all' => ['View audit log', route('audit.index', ['area' => 'user'])]])
         @if ($recentLogs->isEmpty())
             <div class="card-body text-secondary">No account activity has been recorded yet.</div>
         @else
@@ -66,5 +91,5 @@
                 @endforeach
             </ul>
         @endif
-    </div>
+    </section>
 @endsection

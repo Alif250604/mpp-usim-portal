@@ -510,3 +510,26 @@ details.mpp-collapse[open] > summary::after { transform: rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) {
     .event-row, .notice-row { transition: none; }
 }
+
+/* Decision 36: role dashboards. The heading sits beside the banner on wide screens so the first action stays high. */
+.dash-hero .mpp-banner { margin-bottom: 0; margin-top: 1rem; }
+@media (min-width: 992px) {
+    .dash-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 1.5rem; }
+    .dash-hero .mpp-banner { margin: 0; max-width: 100%; }
+}
+/* Phones: crop the decorative sides so the committee photo is taller and easier to see. */
+@media (max-width: 575.98px) {
+    .mpp-banner { aspect-ratio: 3 / 1; object-fit: cover; object-position: center; }
+}
+.action-list { display: grid; gap: .5rem; }
+.action-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .6rem .75rem; border: 1px solid var(--mpp-border); border-radius: var(--bs-border-radius); background: var(--bs-body-bg); }
+.action-row-main { flex: 1 1 14rem; min-width: 0; }
+.action-row-main .event-title { overflow-wrap: anywhere; }
+.action-row-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-left: auto; }
+.action-row a:focus-visible { outline: 3px solid var(--mpp-focus); outline-offset: 2px; }
+@media (max-width: 575.98px) {
+    .action-row-end { width: 100%; justify-content: space-between; }
+}
+.queue-group + .queue-group { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--mpp-border); }
+.panel-empty-compact { padding: .6rem .75rem; color: var(--mpp-muted); }
+.action-row .event-title:hover { text-decoration: underline; }

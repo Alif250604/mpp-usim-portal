@@ -38,8 +38,10 @@ class HomeController extends Controller
         $today = now()->setTimezone(config('app.display_timezone'))->toDateString();
 
         // Approved programmes that have taken place and still need their post-program report (decision 34).
+        // The query narrows; Proposal::reportIsDue() (the rule the report form and its policy use) decides.
         $reportsDue = $student->proposals()->where('status', 'approved')->whereDate('event_date', '<', $today)
-            ->whereDoesntHave('report')->orderBy('event_date')->get(['proposal_id', 'title', 'event_date']);
+            ->whereDoesntHave('report')->orderBy('event_date')->get(['proposal_id', 'user_id', 'title', 'status', 'event_date'])
+            ->filter(fn (Proposal $p) => $p->reportIsDue())->values();
         $letterCounts = $student->letterheadRequests()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
         $aduanCounts = $student->eAduanReports()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
@@ -47,12 +49,14 @@ class HomeController extends Controller
             // Interactive home (decision 35, 26 Nov 2026): greeting, to-do list, events, notices and quick links.
             'unread' => $student->portalNotifications()->whereNull('read_at')->count(),
             'reportsDue' => $reportsDue,
-            'revisionProposal' => ($proposalCounts['revision_requested'] ?? 0) === 1
-                ? $student->proposals()->where('status', 'revision_requested')->first(['proposal_id', 'title']) : null,
+            // Decision 36: every proposal sent back for revision (up to 5), each with its own Revise button.
+            'revisions' => $student->proposals()->where('status', 'revision_requested')
+                ->orderBy('updated_at')->orderBy('proposal_id')->limit(5)->get(['proposal_id', 'title', 'status', 'updated_at']),
+            'recent' => $this->recentSubmissions($student),
             'proposalCounts' => $proposalCounts,
             'letterCounts' => $letterCounts,
             'aduanCounts' => $aduanCounts,
-            'upcoming' => CalendarEntries::upcoming($student, 5, 60),
+            'upcoming' => CalendarEntries::upcoming($student, 3, 60),
             // Latest notices (back on the home page, decision 35 changes decision 31 (1)).
             'latestNotices' => Announcement::query()->activeFeed()->limit(3)->get(),
             'phase' => ProposalPhase::current(),
@@ -78,13 +82,14 @@ class HomeController extends Controller
         $tz = config('app.display_timezone');
 
         return view('admin.dashboard', [
-            // "Waiting for you" (decision 35): the item that has waited longest or is most urgent in each queue.
-            'oldestProposal' => Proposal::with('user')->whereIn('status', ['pending', 'under_review'])
-                ->orderBy('last_submitted_at')->orderBy('proposal_id')->first(),
-            'urgentLetter' => LetterheadRequest::with('user')->where('status', 'pending')
-                ->orderByRaw('date_needed IS NULL')->orderBy('date_needed')->orderBy('created_at')->orderBy('request_id')->first(),
-            'urgentReport' => EAduan::with('user')->whereIn('status', ['open', 'in_progress'])
-                ->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id')->first(),
+            // Review queue (decision 36): the first three of each queue, in the same scope and order as its list
+            // (proposals: oldest submission first; letterheads: soonest date needed; E-Aduan: priority, then oldest).
+            'proposalQueue' => Proposal::with('user')->whereIn('status', ['pending', 'under_review'])
+                ->orderBy('last_submitted_at')->orderBy('proposal_id')->limit(3)->get(),
+            'letterQueue' => LetterheadRequest::orderPendingQueue(LetterheadRequest::with('user')->where('status', 'pending'))
+                ->orderBy('request_id')->limit(3)->get(),
+            'aduanQueue' => EAduan::with('user')->whereIn('status', ['open', 'in_progress'])
+                ->orderByRaw("FIELD(priority, 'high', 'medium', 'low')")->orderBy('created_at')->orderBy('complaint_id')->limit(3)->get(),
             'weekEvents' => CalendarEntries::upcoming($request->user(), 6, 7),
             'today' => now()->setTimezone($tz)->toDateString(),
             'awaiting' => Proposal::whereIn('status', ['pending', 'under_review'])->count(),
@@ -96,13 +101,22 @@ class HomeController extends Controller
         ]);
     }
 
-    /** OWN-01 Owner dashboard */
+    /**
+     * OWN-01 Owner dashboard. The System Owner governs accounts (verification, status, role) and reads the
+     * audit log; proposals, letterheads, E-Aduan and volunteer records are not theirs (thesis Table 4.1), so the
+     * overview counts accounts only. Each metric opens the owner list with the same filter (decision 36).
+     */
     public function owner(): View
     {
+        $pending = User::where('status', User::STATUS_PENDING)->orderBy('created_at')->orderBy('user_id');
+
         return view('owner.dashboard', [
-            'pendingCount' => User::where('status', User::STATUS_PENDING)->count(),
+            'pendingCount' => (clone $pending)->count(),
             // The registration waiting longest, opened by "Start verifying" (UI pass, 24 Nov 2026).
-            'oldestPending' => User::where('status', User::STATUS_PENDING)->orderBy('created_at')->orderBy('user_id')->first(),
+            'oldestPending' => (clone $pending)->first(),
+            // The records behind the main metric: the five registrations waiting longest, as the list orders them.
+            'pendingList' => (clone $pending)->limit(5)->get(),
+            'suspendedCount' => User::where('status', User::STATUS_SUSPENDED)->count(),
             'counts' => User::query()
                 ->selectRaw('role, status, count(*) as total')
                 ->groupBy('role', 'status')
@@ -112,5 +126,34 @@ class HomeController extends Controller
                 ->latest('timestamp')->latest('log_id')
                 ->limit(5)->get(),
         ]);
+    }
+
+    /**
+     * The student's five most recent submissions across proposals, letterhead requests and E-Aduan, newest first
+     * (decision 36). Only their own records; each row opens the record's own page.
+     */
+    private function recentSubmissions(User $student): \Illuminate\Support\Collection
+    {
+        $proposals = $student->proposals()->latest('created_at')->latest('proposal_id')->limit(5)
+            ->get(['proposal_id', 'title', 'status', 'created_at', 'submitted_at'])
+            ->map(fn (Proposal $p) => [
+                'type' => 'Event proposal', 'icon' => 'proposal', 'kind' => 'proposal', 'status' => $p->status,
+                'title' => $p->title, 'url' => route('proposals.show', $p), 'at' => $p->submitted_at ?? $p->created_at,
+            ]);
+        $letters = $student->letterheadRequests()->latest('created_at')->latest('request_id')->limit(5)
+            ->get(['request_id', 'purpose', 'status', 'created_at'])
+            ->map(fn (LetterheadRequest $r) => [
+                'type' => 'Letterhead request', 'icon' => 'letterhead', 'kind' => 'letterhead', 'status' => $r->status,
+                'title' => \Illuminate\Support\Str::limit($r->purpose, 60), 'url' => route('letterheads.show', $r), 'at' => $r->created_at,
+            ]);
+        $reports = $student->eAduanReports()->latest('created_at')->latest('complaint_id')->limit(5)
+            ->get(['complaint_id', 'title', 'status', 'created_at'])
+            ->map(fn (EAduan $a) => [
+                'type' => 'E-Aduan report', 'icon' => 'aduan', 'kind' => 'aduan', 'status' => $a->status,
+                'title' => $a->title, 'url' => route('aduan.show', $a), 'at' => $a->created_at,
+            ]);
+
+        return $proposals->concat($letters)->concat($reports)
+            ->sortByDesc(fn (array $r) => $r['at']->getTimestamp())->take(5)->values();
     }
 }

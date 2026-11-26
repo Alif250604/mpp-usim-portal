@@ -1,6 +1,6 @@
 {{-- Lobby card for the admin dashboard and the student home (option C, decided by the researcher, 20 Nov 2026).
-     Needs $tile: icon, label, value (int or null), note, action, route (or href), waiting (bool: gold edge and filled button). --}}
-<div class="col-sm-6 col-lg-4">
+     Optional $cols (column classes, decision 36). Needs $tile: icon, label, value (int or null), note, action, route (or href), waiting (bool: gold edge and filled button). --}}
+<div class="{{ $cols ?? 'col-sm-6 col-lg-4' }}">
     <div class="card stat-card module-tile dash-tile {{ $tile['waiting'] ? 'is-waiting' : '' }}">
         <div class="card-body d-flex flex-column">
             <h2 class="h6 mb-2 d-flex align-items-center gap-2 tile-label">@include('partials.icon', ['name' => $tile['icon'], 'size' => 20]){{ $tile['label'] }}</h2>

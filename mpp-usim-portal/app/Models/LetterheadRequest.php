@@ -49,6 +49,15 @@ class LetterheadRequest extends Model
         return $this->morphMany(Attachment::class, 'entity', 'entity_type', 'entity_id', 'request_id');
     }
 
+    /**
+     * The pending queue's order, shared by the administrator's list and the dashboard (decision 36): the soonest
+     * "date needed" first, requests without one after them, then the oldest.
+     */
+    public static function orderPendingQueue(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return $query->orderByRaw('date_needed IS NULL')->orderBy('date_needed')->orderBy('created_at');
+    }
+
     public function isIssued(): bool
     {
         return $this->status === LetterheadStatus::Issued;

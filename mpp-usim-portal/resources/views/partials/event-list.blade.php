@@ -1,17 +1,12 @@
 {{-- Upcoming events on the dashboards (decision 35, 26 Nov 2026). Needs $events (App\Support\CalendarEntries entries)
-     and $empty (text when there are none); optional $emptyLink ([label, url]).
+     and $empty (text when there are none); optional $emptyLink ([label, url]). Programs show their venue (decision 36).
      Each row opens its record; the date block, the type and a When badge (Today, Tomorrow, This week) and Your duty. --}}
 @php
     $tz = config('app.display_timezone');
     $today = \Carbon\CarbonImmutable::now($tz)->startOfDay();
 @endphp
 @if ($events->isEmpty())
-    <div class="panel-empty text-center py-4">
-        <p class="text-secondary mb-2">{{ $empty }}</p>
-        @isset($emptyLink)
-            <a href="{{ $emptyLink[1] }}" class="btn btn-outline-primary btn-sm">{{ $emptyLink[0] }}</a>
-        @endisset
-    </div>
+    @include('partials.panel-empty', ['text' => $empty, 'link' => $emptyLink ?? null])
 @else
     <ul class="list-unstyled mb-0 event-list">
         @foreach ($events as $e)
@@ -39,6 +34,10 @@
                     <span class="d-block small text-secondary">
                         <span class="visually-hidden">{{ $date->format('l, j F Y') }} · </span>{{ $date->format('D') }} · {{ $e['type'] === 'volunteer' ? 'Volunteer program' : 'Announcement' }}
                     </span>
+                    @if (! empty($e['venue']))
+                        {{-- Decision 36: where it happens (volunteer programs; announcements have no venue field). --}}
+                        <span class="d-block small text-secondary text-truncate"><span class="visually-hidden">Venue: </span>{{ $e['venue'] }}</span>
+                    @endif
                 </div>
                 <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
                     @if ($e['mine'])

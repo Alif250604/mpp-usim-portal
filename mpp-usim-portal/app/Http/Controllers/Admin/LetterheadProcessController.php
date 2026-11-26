@@ -41,9 +41,10 @@ class LetterheadProcessController extends Controller
             ListSearch::reference('request_id'),
         ]);
 
-        // Pending: the most urgent "date needed" first; otherwise newest first.
+        // Pending: the most urgent "date needed" first, requests with no date after them (decision 36:
+        // MariaDB sorts NULL first, which put undated requests on top); otherwise newest first.
         $tab === 'pending'
-            ? $query->orderBy('date_needed')->orderBy('created_at')
+            ? LetterheadRequest::orderPendingQueue($query)
             : $query->orderByDesc('updated_at');
 
         \App\Support\QueueReturn::remember($request, 'admin.letterheads.index');
